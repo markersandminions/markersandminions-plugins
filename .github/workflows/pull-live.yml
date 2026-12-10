@@ -1,0 +1,55 @@
+# Copies the plugins that are on the LIVE site into a branch called "live-copy".
+# It only reads from the server; it never changes the site.
+# Use it once to start the repo, and any time you want to check the site matches GitHub.
+name: Copy live plugins into GitHub
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    environment: live
+    env:
+      SSH_HOST: ${{ vars.SG_SSH_HOST }}
+      SSH_USER: ${{ vars.SG_SSH_USER }}
+      SSH_PORT: ${{ vars.SG_SSH_PORT }}
+      SITE_ROOT: ${{ vars.SG_SITE_ROOT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Load SSH key
+        env:
+          KEY: ${{ secrets.SG_SSH_KEY }}
+          PASSPHRASE: ${{ secrets.SG_SSH_PASSPHRASE }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_sg
+          chmod 600 ~/.ssh/id_sg
+          eval "$(ssh-agent -s)"
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          printf '#!/bin/sh\nprintf "%%s" "$PASSPHRASE"\n' > ~/.ssh/askpass && chmod 700 ~/.ssh/askpass
+          SSH_ASKPASS=~/.ssh/askpass SSH_ASKPASS_REQUIRE=force DISPLAY=none ssh-add ~/.ssh/id_sg </dev/null
+          rm -f ~/.ssh/askpass ~/.ssh/id_sg
+          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Copy mm- plugins from the live site
+        run: |
+          mkdir -p plugins
+          rsync -az --delete -e "ssh -p $SSH_PORT" \
+            --include='/mm-*/***' --exclude='/mm-*-DISABLED/' --exclude='*' \
+            --exclude='.DS_Store' --exclude='*.zip' --exclude='node_modules/' \
+            "$SSH_USER@$SSH_HOST:$SITE_ROOT/wp-content/plugins/" plugins/
+          ls plugins
+
+      - name: Save to the live-copy branch
+        run: |
+          git config user.name "live-copy bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B live-copy
+          git add -A plugins
+          git commit -m "Copy of live plugins $(date -u +%Y-%m-%d)" || echo "Nothing changed"
+          git push -f origin live-copy

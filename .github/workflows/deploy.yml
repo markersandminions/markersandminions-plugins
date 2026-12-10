@@ -1,0 +1,96 @@
+# Sends Markers and Minions plugins to SiteGround.
+# - Every change merged into "main" goes to the STAGING copy automatically.
+# - Going LIVE is one click: Actions tab > "Deploy plugins" > Run workflow > target: live.
+# Before each upload it zips the plugin that is already on the server into ~/plugin-backups,
+# so any update can be rolled back even outside GitHub.
+name: Deploy plugins
+
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/**"]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to send the plugins"
+        type: choice
+        options: [staging, live]
+        default: staging
+      plugin:
+        description: "One plugin folder name, or 'all'"
+        default: all
+
+concurrency:
+  group: deploy-${{ github.event.inputs.target || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.target || 'staging' }}
+    env:
+      TARGET: ${{ github.event.inputs.target || 'staging' }}
+      ONLY: ${{ github.event.inputs.plugin || 'all' }}
+      SSH_HOST: ${{ vars.SG_SSH_HOST }}
+      SSH_USER: ${{ vars.SG_SSH_USER }}
+      SSH_PORT: ${{ vars.SG_SSH_PORT }}
+      # Folder that holds wp-content/plugins on the server, set per environment
+      SITE_ROOT: ${{ vars.SG_SITE_ROOT }}
+      SITE_URL: ${{ vars.SG_SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Load SSH key
+        env:
+          KEY: ${{ secrets.SG_SSH_KEY }}
+          PASSPHRASE: ${{ secrets.SG_SSH_PASSPHRASE }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_sg
+          chmod 600 ~/.ssh/id_sg
+          eval "$(ssh-agent -s)"
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          printf '#!/bin/sh\nprintf "%%s" "$PASSPHRASE"\n' > ~/.ssh/askpass && chmod 700 ~/.ssh/askpass
+          SSH_ASKPASS=~/.ssh/askpass SSH_ASKPASS_REQUIRE=force DISPLAY=none ssh-add ~/.ssh/id_sg </dev/null
+          rm -f ~/.ssh/askpass ~/.ssh/id_sg
+          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Pick plugins to send
+        id: pick
+        run: |
+          if [ "$ONLY" != "all" ]; then
+            list="$ONLY"
+          elif [ "${{ github.event_name }}" = "push" ] && ! echo "${{ github.event.before }}" | grep -q '^0*$'; then
+            list=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} -- plugins/ | cut -d/ -f2 | sort -u)
+          else
+            list=$(ls plugins)
+          fi
+          for p in $list; do
+            case "$p" in *[!a-z0-9-]*|"") echo "Bad plugin name: $p"; exit 1;; esac
+            [ -d "plugins/$p" ] || { echo "No folder plugins/$p"; exit 1; }
+          done
+          echo "list=$(echo $list | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+          echo "Sending to $TARGET: $list"
+
+      - name: Back up, then upload
+        run: |
+          S="ssh -p $SSH_PORT"
+          stamp=$(date -u +%Y%m%d-%H%M%S)
+          for p in ${{ steps.pick.outputs.list }}; do
+            $S "$SSH_USER@$SSH_HOST" "mkdir -p ~/plugin-backups && cd '$SITE_ROOT/wp-content/plugins' && if [ -d '$p' ]; then tar czf ~/plugin-backups/$p-$TARGET-$stamp.tgz '$p'; fi"
+            rsync -az --delete -e "$S" "plugins/$p/" "$SSH_USER@$SSH_HOST:$SITE_ROOT/wp-content/plugins/$p/"
+            echo "Sent $p"
+          done
+
+      - name: Clear SiteGround cache
+        run: |
+          ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "cd '$SITE_ROOT' && wp sg purge || true"
+
+      - name: Check the site still loads
+        run: |
+          url="$SITE_URL"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+          echo "Home page answered $code"
+          [ "$code" = "200" ] || { echo "Site did not load after the update. Roll back from ~/plugin-backups."; exit 1; }
