@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Markers and Minions Teacher Grade
  * Description: Asks "What grade do you teach?" when a teacher makes an account or checks out, saves it on their account, and tags them in Kit with the matching grade tag.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
  */
@@ -272,7 +272,28 @@ add_action( 'admin_menu', function () {
 				}
 			}
 		}
-		echo '<div class="wrap"><h1>Teacher grades</h1><p>' . count( $rows ) . ' accounts have told us their grade.</p><table class="widefat striped" style="max-width:420px"><tbody>';
+		$notice = '';
+		if ( isset( $_POST['mmtg_send_now'] ) && check_admin_referer( 'mmtg_send_now' ) ) {
+			$ids = get_users( array( 'meta_key' => MMTG_META, 'fields' => 'ID', 'number' => 500 ) );
+			$n   = 0;
+			foreach ( $ids as $id ) {
+				if ( mmtg_unsent_tags( $id ) ) {
+					mmtg_send_to_kit( $id );
+					$n++;
+				}
+			}
+			$notice = '<div class="notice notice-success"><p>Sent ' . (int) $n . ' waiting account(s) to Kit. See the log below.</p></div>';
+		}
+		$waiting = 0;
+		foreach ( get_users( array( 'meta_key' => MMTG_META, 'fields' => 'ID', 'number' => 500 ) ) as $id ) {
+			if ( mmtg_unsent_tags( $id ) ) {
+				$waiting++;
+			}
+		}
+		echo '<div class="wrap"><h1>Teacher grades</h1>' . $notice . '<p>' . count( $rows ) . ' accounts have told us their grade. ' . (int) $waiting . ' waiting to go to Kit (they normally go within a minute).</p>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '<form method="post">';
+		wp_nonce_field( 'mmtg_send_now' );
+		echo '<p><button class="button" name="mmtg_send_now" value="1">Send waiting grades to Kit now</button></p></form><table class="widefat striped" style="max-width:420px"><tbody>';
 		foreach ( mmtg_choices() as $k => $c ) {
 			echo '<tr><td>' . esc_html( $c[0] ) . '</td><td>' . (int) $counts[ $k ] . '</td></tr>';
 		}
