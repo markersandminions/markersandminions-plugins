@@ -17,10 +17,10 @@ Private home for the code of the custom plugins on markersandminions.com.
 `plugins/<folder name exactly as on the site>/` for each plugin, e.g. `plugins/mm-member-downloads/`.
 
 ## Settings this needs
-- Repository secrets (Settings > Secrets and variables > Actions): SG_SSH_KEY (the github-deploy private key from SiteGround SSH Keys Manager) and SG_SSH_PASSPHRASE (its password). Nobody can read these back once saved.
-- Variables (not secret): SG_SSH_HOST, SG_SSH_USER, SG_SSH_PORT (SiteGround uses 18765), set for the repo.
-- Per environment (Settings > Environments, `staging` and `live`): SG_SITE_ROOT (the folder that holds wp-content) and SG_SITE_URL.
-- The `live` environment should require approval, so nothing reaches the live site without a click.
+- Repository secrets (Settings > Secrets and variables > Actions): SG_SSH_KEY (the github-deploy private key from SiteGround SSH Keys Manager) and SG_SSH_PASSPHRASE (its generated password). Nobody can read these back once saved.
+- The SSH host, user and port are not secret and sit at the top of each workflow file.
+- Staging: STAGING_ROOT and STAGING_URL in deploy.yml stay empty until the SiteGround staging copy exists; until then nothing deploys.
+- Live: LIVE_ENABLED in deploy.yml stays "no" until Toluca okays live updates.
 - To cut off access at any time, delete the github-deploy key in SiteGround SSH Keys Manager.
 
 ## Copying the live site into GitHub

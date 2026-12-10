@@ -1,6 +1,7 @@
 # Copies the plugins that are on the LIVE site into a branch called "live-copy".
 # It only reads from the server; it never changes the site.
-# Use it once to start the repo, and any time you want to check the site matches GitHub.
+# Start it from Actions > "Copy live plugins into GitHub" > Run workflow.
+# Every run also saves a short log to the branch "copy-log".
 name: Copy live plugins into GitHub
 
 on:
@@ -9,17 +10,24 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: pull-live
+  cancel-in-progress: false
+
+env:
+  # Not secret: where SiteGround's SSH lives (Site Tools > Devs > SSH Keys Manager > SSH Credentials)
+  SSH_HOST: ssh.markersandminions.com
+  SSH_USER: u295-n3mvbvwc43x5
+  SSH_PORT: "18765"
+  LIVE_ROOT: www/markersandminions.com/public_html
+
 jobs:
   pull:
     runs-on: ubuntu-latest
-    environment: live
-    env:
-      SSH_HOST: ${{ vars.SG_SSH_HOST }}
-      SSH_USER: ${{ vars.SG_SSH_USER }}
-      SSH_PORT: ${{ vars.SG_SSH_PORT }}
-      SITE_ROOT: ${{ vars.SG_SITE_ROOT }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Load SSH key
         env:
@@ -34,16 +42,24 @@ jobs:
           printf '#!/bin/sh\nprintf "%%s" "$PASSPHRASE"\n' > ~/.ssh/askpass && chmod 700 ~/.ssh/askpass
           SSH_ASKPASS=~/.ssh/askpass SSH_ASKPASS_REQUIRE=force DISPLAY=none ssh-add ~/.ssh/id_sg </dev/null
           rm -f ~/.ssh/askpass ~/.ssh/id_sg
-          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
+          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
-      - name: Copy mm- plugins from the live site
+      - name: Copy mm- plugins from the live site (read only)
         run: |
-          mkdir -p plugins
-          rsync -az --delete -e "ssh -p $SSH_PORT" \
-            --include='/mm-*/***' --exclude='/mm-*-DISABLED/' --exclude='*' \
-            --exclude='.DS_Store' --exclude='*.zip' --exclude='node_modules/' \
-            "$SSH_USER@$SSH_HOST:$SITE_ROOT/wp-content/plugins/" plugins/
-          ls plugins
+          set -o pipefail
+          {
+            echo "Run $(date -u)"
+            echo "--- folders under www (read only look) ---"
+            ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" 'ls -1 ~/www; for d in ~/www/*/public_html; do echo "$d"; done'
+            echo "--- copying ---"
+            mkdir -p plugins
+            rsync -az --delete -e "ssh -p $SSH_PORT" \
+              --exclude='.DS_Store' --exclude='*.zip' --exclude='node_modules/' \
+              --include='/mm-*/***' --exclude='/mm-*-DISABLED/' --exclude='*' \
+              "$SSH_USER@$SSH_HOST:~/$LIVE_ROOT/wp-content/plugins/" plugins/
+            ls -1 plugins
+            du -sh plugins/* 
+          } 2>&1 | tee /tmp/copy.log
 
       - name: Save to the live-copy branch
         run: |
@@ -53,3 +69,18 @@ jobs:
           git add -A plugins
           git commit -m "Copy of live plugins $(date -u +%Y-%m-%d)" || echo "Nothing changed"
           git push -f origin live-copy
+
+      - name: Save the log
+        if: always()
+        run: |
+          cp /tmp/copy.log /tmp/keep.log 2>/dev/null || echo "No log (failed before copying)" > /tmp/keep.log
+          echo "Job status: ${{ job.status }}" >> /tmp/keep.log
+          git config user.name "live-copy bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git stash -u -q || true
+          git checkout --orphan copy-log
+          git rm -rfq . || true
+          cp /tmp/keep.log copy.log
+          git add copy.log
+          git commit -qm "Copy log $(date -u +%Y-%m-%d-%H%M)"
+          git push -f origin copy-log

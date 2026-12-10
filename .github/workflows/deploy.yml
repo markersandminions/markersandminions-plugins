@@ -20,6 +20,19 @@ on:
         description: "One plugin folder name, or 'all'"
         default: all
 
+env:
+  # Not secret: where SiteGround's SSH lives (Site Tools > Devs > SSH Keys Manager > SSH Credentials)
+  SSH_HOST: ssh.markersandminions.com
+  SSH_USER: u295-n3mvbvwc43x5
+  SSH_PORT: "18765"
+  LIVE_ROOT: www/markersandminions.com/public_html
+  LIVE_URL: https://markersandminions.com
+  # Set to "yes" only once Toluca okays sending updates to the live site.
+  LIVE_ENABLED: "no"
+  # Filled in once the SiteGround staging copy exists. Until then, nothing deploys to staging.
+  STAGING_ROOT: ""
+  STAGING_URL: ""
+
 concurrency:
   group: deploy-${{ github.event.inputs.target || 'staging' }}
   cancel-in-progress: false
@@ -27,17 +40,20 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: ${{ github.event.inputs.target || 'staging' }}
     env:
       TARGET: ${{ github.event.inputs.target || 'staging' }}
       ONLY: ${{ github.event.inputs.plugin || 'all' }}
-      SSH_HOST: ${{ vars.SG_SSH_HOST }}
-      SSH_USER: ${{ vars.SG_SSH_USER }}
-      SSH_PORT: ${{ vars.SG_SSH_PORT }}
-      # Folder that holds wp-content/plugins on the server, set per environment
-      SITE_ROOT: ${{ vars.SG_SITE_ROOT }}
-      SITE_URL: ${{ vars.SG_SITE_URL }}
     steps:
+      - name: Pick where to send
+        run: |
+          if [ "$TARGET" = "live" ]; then
+            [ "$LIVE_ENABLED" = "yes" ] || { echo "Live updates are not switched on yet, so nothing was sent."; exit 1; }
+            echo "SITE_ROOT=$LIVE_ROOT" >> "$GITHUB_ENV"; echo "SITE_URL=$LIVE_URL" >> "$GITHUB_ENV"
+          else
+            [ -n "$STAGING_ROOT" ] || { echo "No staging copy set up yet, so nothing was sent."; exit 1; }
+            echo "SITE_ROOT=$STAGING_ROOT" >> "$GITHUB_ENV"; echo "SITE_URL=$STAGING_URL" >> "$GITHUB_ENV"
+          fi
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -79,14 +95,14 @@ jobs:
           S="ssh -p $SSH_PORT"
           stamp=$(date -u +%Y%m%d-%H%M%S)
           for p in ${{ steps.pick.outputs.list }}; do
-            $S "$SSH_USER@$SSH_HOST" "mkdir -p ~/plugin-backups && cd '$SITE_ROOT/wp-content/plugins' && if [ -d '$p' ]; then tar czf ~/plugin-backups/$p-$TARGET-$stamp.tgz '$p'; fi"
-            rsync -az --delete -e "$S" "plugins/$p/" "$SSH_USER@$SSH_HOST:$SITE_ROOT/wp-content/plugins/$p/"
+            $S "$SSH_USER@$SSH_HOST" "mkdir -p ~/plugin-backups && cd ~/'$SITE_ROOT/wp-content/plugins' && if [ -d '$p' ]; then tar czf ~/plugin-backups/$p-$TARGET-$stamp.tgz '$p'; fi"
+            rsync -az --delete -e "$S" "plugins/$p/" "$SSH_USER@$SSH_HOST:~/$SITE_ROOT/wp-content/plugins/$p/"
             echo "Sent $p"
           done
 
       - name: Clear SiteGround cache
         run: |
-          ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "cd '$SITE_ROOT' && wp sg purge || true"
+          ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "cd ~/'$SITE_ROOT' && wp sg purge || true"
 
       - name: Check the site still loads
         run: |
