@@ -1,0 +1,124 @@
+/* Markers and Minions App */
+:root{--mma-ink:#1F2A2A;--mma-ink2:#22302F;--mma-muted:#5F6E6E;--mma-body:#3D4A49;--mma-teal:#2F6F73;--mma-teal-l:#F2FAFA;--mma-teal-b:#DCEDEC;--mma-pink:#DE8199;--mma-pink-d:#B8466A;--mma-pink-l:#FCEEF2;--mma-yel:#F5B301;--mma-yel-d:#8A6500;--mma-yel-l:#FFF6DD;--mma-line:#E8ECEB;--mma-bg:#FBFAF7;--mma-tab:84px}
+
+/* ---- tab bar (app screens, and every page when opened from the home screen) ---- */
+.mma-tabbar{display:none}
+html.mm-app .mma-tabbar,.mma-screen .mma-tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:99990;background:#fff;border-top:1px solid var(--mma-line);padding:8px 6px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:Outfit,system-ui,sans-serif}
+.mma-tabbar a,.mma-tabbar a:visited,.mma-tabbar a:hover{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;color:#5F6E6E!important;font-family:Outfit,system-ui,sans-serif!important;font-size:12px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;text-decoration:none!important;line-height:1.1!important;text-align:center;background:transparent!important}
+.mma-tabbar a.is-on,.mma-tabbar a.is-on:visited{color:#2F6F73!important;font-weight:600!important}
+.mma-tabbar svg{width:24px;height:24px;flex:0 0 auto}
+.mma-tabbar a:focus-visible{outline:2px solid var(--mma-teal);outline-offset:-4px;border-radius:10px}
+
+/* ---- app mode on the regular site pages ---- */
+html.mm-app body{padding-bottom:calc(var(--mma-tab) + env(safe-area-inset-bottom))}
+html.mm-app #wpadminbar,html.mm-app .mmh-bar,html.mm-app #mmf,html.mm-app .site-footer,html.mm-app .sg-ai-floating-chat,html.mm-app #wp-ai-studio-container{display:none!important}
+html.mm-app #mmh{padding-top:env(safe-area-inset-top)}
+html.mm-app{margin-top:0!important}
+
+/* ---- app screens ---- */
+.mma-screen-html{margin-top:0!important;background:var(--mma-bg)}
+body.mma-screen{margin:0;background:var(--mma-bg);color:var(--mma-ink);font-family:Outfit,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body.mma-screen #wpadminbar,body.mma-screen #mmh,body.mma-screen #mmf,body.mma-screen .site-footer,body.mma-screen .sg-ai-floating-chat,body.mma-screen #wp-ai-studio-container{display:none!important}
+.mma-main{max-width:560px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(var(--mma-tab) + 32px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;gap:22px}
+.mma-screen a{text-decoration:none}
+.mma-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mma-eyebrow{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mma-teal);margin-bottom:2px}
+.mma-h1{margin:0;font-size:26px;font-weight:700;line-height:1.2;color:var(--mma-ink)}
+.mma-h2{margin:0;font-size:18px;font-weight:700;color:var(--mma-ink)}
+.mma-muted{margin:0;font-size:14px;line-height:1.45;color:var(--mma-muted)}
+.mma-body{margin:0;font-size:14px;line-height:1.45;color:var(--mma-body)}
+.mma-center{text-align:center}
+.mma-note{font-size:13px;padding:0 12px}
+.mma-link{font-size:14px;font-weight:600;color:var(--mma-teal)!important}
+.mma-back{align-self:flex-start;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--mma-teal)!important;padding:6px 0;margin-bottom:-10px}
+
+.mma-hero{background:var(--mma-teal);border-radius:22px;padding:20px;color:#fff;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.mma-chip{font-size:12px;font-weight:600;background:rgba(255,255,255,.18);padding:5px 10px;border-radius:20px;color:#fff}
+.mma-hero-sub{font-size:14px;color:#D6ECEC}
+.mma-hero-title{font-size:22px;font-weight:700;line-height:1.25;color:#fff;margin-bottom:4px}
+.mma-btn-white{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--mma-ink)!important;font-weight:600;font-size:15px;padding:12px 18px;border-radius:14px;min-height:44px;box-sizing:border-box}
+
+.mma-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mma-tile{background:#fff;border:1px solid var(--mma-line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;color:var(--mma-ink)!important}
+.mma-tile-t{font-size:15px;font-weight:600}
+.mma-tile-s{font-size:13px;line-height:1.35;color:var(--mma-muted)}
+.mma-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.mma-ic-lg{width:48px;height:48px;border-radius:14px}
+.mma-ic-teal{background:var(--mma-teal-l);color:var(--mma-teal)}
+.mma-ic-pink{background:var(--mma-pink-l);color:var(--mma-pink-d)}
+.mma-ic-yellow{background:var(--mma-yel-l);color:var(--mma-yel-d)}
+.mma-ic-gray{background:#EEF1F1;color:var(--mma-ink2)}
+
+.mma-sec{display:flex;flex-direction:column;gap:12px}
+.mma-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.mma-row{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.mma-row::-webkit-scrollbar{display:none}
+.mma-prod{flex:0 0 140px;display:flex;flex-direction:column;gap:8px;scroll-snap-align:start;color:var(--mma-ink)!important}
+.mma-prod-img{display:block;width:140px;height:140px;border-radius:16px;overflow:hidden;background:var(--mma-teal-l);border:1px solid var(--mma-line)}
+.mma-prod-img img{width:100%;height:100%;object-fit:cover;display:block}
+.mma-prod-t{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.mma-card{background:#fff;border:1px solid var(--mma-line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.mma-plan-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mma-plan-t{font-size:16px;font-weight:600}
+.mma-pill{font-size:12px;font-weight:600;color:var(--mma-teal);background:var(--mma-teal-l);padding:4px 10px;border-radius:10px;white-space:nowrap}
+.mma-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mma-btn,.mma-btn-soft{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:10px 14px;border-radius:14px;font-size:15px;font-weight:600;box-sizing:border-box}
+.mma-btn{background:var(--mma-teal);color:#fff!important}
+.mma-btn-soft{background:var(--mma-teal-l);border:1px solid var(--mma-teal-b);color:var(--mma-teal)!important}
+
+.mma-list{display:flex;flex-direction:column;gap:10px}
+.mma-item{background:#fff;border:1px solid var(--mma-line);border-radius:16px;padding:10px 10px 10px 12px;display:flex;align-items:center;gap:12px}
+.mma-item-img{flex:0 0 48px;width:48px;height:48px;border-radius:12px;overflow:hidden;background:var(--mma-teal-l)}
+.mma-item-img img{width:100%;height:100%;object-fit:cover;display:block}
+.mma-item-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.mma-item-t{font-size:15px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mma-item-s{font-size:13px;color:var(--mma-muted)}
+.mma-dl{flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:var(--mma-teal);color:#fff!important;display:flex;align-items:center;justify-content:center}
+
+.mma-tool-head{display:flex;align-items:center;gap:12px}
+.mma-tool-t{display:block;font-size:17px;font-weight:700}
+.mma-tool-s{display:block;font-size:13px;color:var(--mma-muted)}
+
+.mma-login{display:flex;flex-direction:column;gap:14px;align-items:stretch;padding-top:24px}
+.mma-login-logo{width:72px;height:72px;border-radius:18px;align-self:center}
+.mma-login .mma-h1,.mma-login>.mma-muted{text-align:center}
+.mma-login-form form{margin:0!important;padding:0!important;border:0!important}
+.mma-login-form label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.mma-login-form input[type=text],.mma-login-form input[type=email],.mma-login-form input[type=password]{width:100%;box-sizing:border-box;height:48px;border:1px solid #D5DCDB;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:#fff}
+.mma-login-form button[type=submit],.mma-login-form input[type=submit]{width:100%;min-height:48px;border:0;border-radius:14px;background:var(--mma-teal);color:#fff;font:inherit;font-size:16px;font-weight:600;margin-top:8px}
+.mma-login-form .woocommerce-form-login__rememberme{display:flex;align-items:center;gap:8px;font-weight:500;margin:6px 0}
+.mma-login-form .lost_password{display:none}
+
+/* ---- add to home screen banner ---- */
+
+.mma-sheet-wrap{position:fixed;inset:0;z-index:99997;background:rgba(31,42,42,.45);display:flex;align-items:flex-end;justify-content:center;font-family:Outfit,system-ui,sans-serif}
+.mma-sheet{background:#fff;color:#3D4A49;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(34,48,47,.2)}
+.mma-sheet h2{margin:0 0 6px;font-size:21px;line-height:1.25;color:#1F2A2A;font-weight:600}
+.mma-sheet-sub{margin:0 0 16px;font-size:15px;line-height:1.45;color:#5F6E6E}
+.mma-sheet-how{margin:0 0 16px;font-size:16px;line-height:1.6;color:#1F2A2A}
+.mma-sheet-how svg,.mma-steps svg{vertical-align:-5px}
+.mma-steps{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:10px}
+.mma-steps li{display:flex;align-items:center;gap:12px;background:#F2FAFA;border:1px solid #DCEDEC;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.35;color:#1F2A2A}
+.mma-step-n{flex:0 0 28px;height:28px;border-radius:50%;background:#2F6F73;color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center}
+.mma-step-t{flex:1}
+.mma-step-i{flex:0 0 auto;color:#2F6F73}
+.mma-arrow{text-align:center;font-size:14px;font-weight:600;color:#B8466A;margin:0 0 14px}
+.mma-sheet-done,.mma-sheet-copy{display:block;width:100%;min-height:48px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:600;margin-top:8px}
+.mma-sheet-done{background:#2F6F73;color:#fff}
+.mma-sheet-copy{background:#F2FAFA;color:#2F6F73;border:1px solid #DCEDEC}
+
+.mma-install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99995;background:#fff;color:var(--mma-ink);border:2px solid #2F6F73;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 40px rgba(34,48,47,.35);font-family:Outfit,system-ui,sans-serif}
+.mma-install-top{display:flex;align-items:center;gap:14px}
+.mma-install-icon{border-radius:12px;flex:0 0 auto;width:52px;height:52px}
+.mma-install-txt{flex:1;min-width:0;font-size:15px;line-height:1.4;color:#5F6E6E}
+.mma-install-txt b{display:block;font-size:18px;line-height:1.25;margin-bottom:3px;color:#1F2A2A}
+.mma-install-go{border:0;border-radius:14px;background:#2F6F73;color:#fff;font:inherit;font-size:17px;font-weight:600;min-height:52px;width:100%}
+.mma-install-x{border:0;background:transparent;color:#5F6E6E;font:inherit;font-size:15px;min-height:40px;padding:0;text-decoration:underline}
+
+/* Theme button styles bleed in on regular pages, so lock these down. */
+body .mma-install .mma-install-go,body .mma-sheet .mma-sheet-done{background:#2F6F73 !important;color:#fff !important;border:0 !important;border-radius:14px !important;font-family:Outfit,system-ui,sans-serif !important;font-size:17px !important;font-weight:600 !important;min-height:52px !important;width:100% !important;box-shadow:none !important;text-transform:none !important;letter-spacing:0 !important;padding:0 16px !important}
+body .mma-sheet .mma-sheet-copy{background:#F2FAFA !important;color:#2F6F73 !important;border:1px solid #DCEDEC !important;border-radius:14px !important;font-family:Outfit,system-ui,sans-serif !important;font-size:16px !important;font-weight:600 !important;min-height:48px !important;width:100% !important;box-shadow:none !important;text-transform:none !important}
+body .mma-install .mma-install-x{background:transparent !important;color:#5F6E6E !important;border:0 !important;box-shadow:none !important;font-family:Outfit,system-ui,sans-serif !important;font-size:15px !important;font-weight:400 !important;min-height:40px !important;text-decoration:underline !important;text-transform:none !important;width:auto !important;padding:0 !important}
+body .mma-sheet h2{font-family:Outfit,system-ui,sans-serif !important;font-size:22px !important;line-height:1.25 !important;color:#1F2A2A !important;font-weight:600 !important;margin:0 0 6px !important}
+body .mma-install .mma-install-txt b{font-size:18px !important;color:#1F2A2A !important}

@@ -1,0 +1,131 @@
+/* MM Teacher Hub: matched to markersandminions.com (white pages, Outfit + Poppins,
+   pink and teal pill buttons, thin bordered rounded cards, yellow highlighter). */
+.mmth{--ink:#22302F;--muted:#5F6E6E;--teal:#397E83;--tealdk:#145252;--aqua:#77CDD0;--mint:#F2FAFA;--mint2:#EAF5F3;
+  --line:#E6EDED;--pink:#ED758A;--pinkd:#D65F84;--pinkbg:#FDF0F2;--yellow:#FBEA81;--shadow:0 22px 40px rgba(31,64,66,.12),0 3px 8px rgba(31,64,66,.06);
+  color:var(--ink);font-family:Outfit,sans-serif;font-size:17px;line-height:1.6;max-width:1180px;margin:0 auto;padding:6px 0 60px}
+.mmth *{box-sizing:border-box}
+.mmth h1,.mmth h2,.mmth h3{font-family:Outfit,sans-serif;color:var(--ink);margin:0}
+.mmth a{text-decoration:none}
+
+.mmth-admin{background:var(--ink);color:#fff;border-radius:999px;padding:9px 18px;font-size:13.5px;margin-bottom:26px;font-family:Poppins,sans-serif}
+.mmth-admin a{color:var(--yellow);font-weight:600;margin-left:6px}
+
+/* Buttons, same as the site's .btn.pink and .btn.line */
+.mmth-btn{display:inline-block;margin:6px 8px 0 0;background:var(--pink);color:#fff !important;border:2px solid var(--pink);font-family:Poppins,sans-serif;font-weight:600;font-size:15.5px;line-height:1.2;padding:13px 24px;border-radius:999px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.mmth-btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(237,117,138,.28)}
+.mmth-btn.line{background:#fff;color:var(--teal) !important;border-color:var(--aqua)}
+.mmth-btn.line:hover{box-shadow:0 10px 22px rgba(57,126,131,.16)}
+
+.mmth-eye{display:block;font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--pinkd);margin-bottom:6px}
+.mmth-pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px 7px 8px;font-size:14px;font-weight:500;color:var(--muted);box-shadow:0 4px 14px rgba(31,64,66,.06)}
+.mmth-pill b{background:var(--yellow);color:#5A4A00;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:700}
+.mmth .hi{color:var(--teal);padding:0 3px;background:linear-gradient(transparent 64%,rgba(251,234,129,.9) 64%,rgba(251,234,129,.9) 92%,transparent 92%)}
+
+/* Hero */
+.mmth-hero{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;margin-bottom:38px}
+.mmth-hero h1{font-size:46px;line-height:1.08;font-weight:700;letter-spacing:-.01em;margin:16px 0 14px}
+.mmth-hero p{margin:0;color:var(--muted);font-size:18px;max-width:520px}
+.mmth-welcome{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 28px 26px;box-shadow:var(--shadow)}
+.mmth-welcome h2{font-size:26px;font-weight:700;line-height:1.15}
+.mmth-welcome p{color:var(--muted);font-size:16px;margin:8px 0 10px}
+
+/* Floor plan + room panel */
+.mmth-grid{display:grid;grid-template-columns:1fr 340px;gap:26px;align-items:start}
+.mmth-plan{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 18px 10px;box-shadow:var(--shadow)}
+.mmth-planhead{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 8px;flex-wrap:wrap;gap:8px}
+.mmth-planhead .o{font-weight:700;font-size:19px}
+.mmth-legend{display:flex;gap:14px;font-size:13px;color:var(--muted)}
+.mmth-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mmth-map{width:100%;height:auto;display:block}
+.mmth-room{cursor:pointer;transition:filter .2s;outline:none}
+.mmth-room.is-locked{filter:saturate(.35)}
+.mmth-room.is-locked:hover,.mmth-room.is-locked.sel,.mmth-room.is-locked:focus{filter:saturate(.85)}
+.mmth-room .hl{fill:none;stroke:var(--pink);stroke-width:0;transition:stroke-width .15s}
+.mmth-room:hover .hl,.mmth-room:focus .hl{stroke-width:3}
+.mmth-room.sel .hl{stroke-width:5}
+.mmth-map .plq{font-family:Outfit,sans-serif;font-weight:800;font-size:15px;fill:#22302F;letter-spacing:.08em}
+.mmth-map .sub{font-family:Outfit,sans-serif;font-size:11.5px;fill:#5F6E6E}
+.mmth-map .lk text{font-family:Outfit,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.09em}
+.mmth-map .tiny{font-family:Outfit,sans-serif;font-size:9.5px;font-weight:800;letter-spacing:.12em;fill:#397E83}
+.mmth-map .tag{font-family:Outfit,sans-serif;font-weight:900;font-size:10px;fill:#fff}
+.mmth-map .hallname{font-family:Outfit,sans-serif;font-weight:800;font-size:11px;letter-spacing:.4em;fill:#B6AA97}
+.mmth-map .enter{font-family:Outfit,sans-serif;font-weight:800;font-size:10px;letter-spacing:.25em;fill:#397E83}
+.mmth-map .stairs{font-family:Outfit,sans-serif;font-weight:700;font-size:12px;fill:#397E83}
+
+.mmth-panel{background:#fff;border:2px solid #F297AE;border-radius:20px;padding:26px 24px 24px;position:sticky;top:20px;box-shadow:0 18px 40px rgba(237,117,138,.14);min-height:330px}
+.mmth-panel .k{font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--pinkd)}
+.mmth-panel h2{margin:4px 0 10px;font-size:26px;line-height:1.15;font-weight:700}
+.mmth-panel p{color:var(--muted);font-size:16px;margin:12px 0 0}
+.mmth-panel ul{list-style:none;padding:0;margin:14px 0 16px}
+.mmth-panel li{padding:6px 0 6px 30px;position:relative;font-size:15.5px;margin:0}
+.mmth-panel li:before{content:"";position:absolute;left:0;top:9px;width:20px;height:20px;border-radius:6px;background:var(--mint2)}
+.mmth-panel li:after{content:"";position:absolute;left:7px;top:12px;width:5px;height:10px;border:solid var(--teal);border-width:0 2.3px 2.3px 0;transform:rotate(40deg)}
+.mmth-badge{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:999px}
+.mmth .b-free{background:var(--mint2);color:var(--tealdk)}
+.mmth .b-sub{background:var(--pinkbg);color:var(--pinkd)}
+.mmth-lockbox{background:var(--pinkbg);padding:12px 14px;border-radius:12px;font-size:15px;margin-bottom:8px;color:var(--ink)}
+
+/* Free vs subscriber */
+.mmth-row{margin-top:30px}
+.mmth-report{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 28px;box-shadow:var(--shadow)}
+.mmth-report h3{font-size:24px;font-weight:700;margin-bottom:8px}
+.mmth-report table{width:100%;border-collapse:collapse;font-size:16px;margin:4px 0 10px;border:0}
+.mmth-report td{padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none}
+.mmth-report td:last-child{text-align:right;font-weight:700;color:var(--teal)}
+
+/* My Tools tab */
+.mmth-tools{padding-top:0}
+.mmth-intro{color:var(--muted);margin:0 0 18px;font-size:17px}
+.mmth-trialbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--mint);border:1px solid var(--line);border-radius:20px;padding:14px 16px 14px 22px;margin-bottom:22px;font-size:16px}
+.mmth-trialbar .mmth-btn{margin:0}
+.mmth-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
+.mmth-card{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.mmth-card:hover{box-shadow:var(--shadow);transform:translateY(-3px)}
+.mmth-shot{position:relative;display:block;aspect-ratio:16/9;background:var(--mint);border-bottom:1px solid var(--line);overflow:hidden}
+.mmth-shot img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform .35s}
+.mmth-card:hover .mmth-shot img{transform:scale(1.03)}
+.mmth-shot-icon{position:absolute;inset:0;display:grid;place-items:center;color:var(--teal)}
+.mmth-shot-icon svg{width:44px;height:44px}
+.mmth-chip{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px;box-shadow:0 4px 12px rgba(31,64,66,.12)}
+.mmth-chip.c-free{background:var(--yellow);color:#5A4A00}
+.mmth-chip.c-open{background:#fff;color:var(--tealdk)}
+.mmth-chip.c-sub{background:#fff;color:var(--pinkd)}
+.mmth-card-body{padding:18px 22px 20px;display:flex;flex-direction:column;flex:1}
+.mmth-card h3{font-size:20px;font-weight:700}
+.mmth-card h3 a{color:inherit}
+.mmth-card p{margin:6px 0 12px;font-size:15.5px;color:var(--muted);flex:1}
+.mmth-actions{display:flex;gap:18px;flex-wrap:wrap}
+.mmth-link{font-weight:700;font-size:15px;color:var(--pinkd)}
+.mmth-link.soft{color:var(--teal)}
+.mmth-link:hover{text-decoration:underline}
+.mmth-hublink{margin-top:24px;font-weight:600}
+.mmth-hublink a{color:var(--teal)}
+
+/* Screenshot at the top of the room panel */
+.mmth-panel-shot{margin:-10px -8px 16px;border-radius:14px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;background:var(--mint)}
+.mmth-panel-shot img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+
+@media (max-width:980px){
+  .mmth-hero,.mmth-grid{grid-template-columns:1fr}
+  .mmth-hero h1{font-size:38px}
+  .mmth-panel{position:static}
+}
+@media (max-width:520px){
+  .mmth-hero h1{font-size:32px}
+  .mmth-welcome,.mmth-report{padding:22px 20px}
+}
+
+/* My Tools tab: hide the theme's account welcome and tiles so the tools lead (the tiles still live in My Account) */
+body.woocommerce-my-tools .mm-acct-page .elementor-widget-wrap > .elementor-widget-heading,
+body.woocommerce-my-tools .mm-acct-page .elementor-widget-wrap > .elementor-widget-spacer,
+body.woocommerce-my-tools .mm-acct-page .mm-acct-intro,
+body.woocommerce-my-tools .mm-acct-page .mm-acct-cards{display:none !important}
+body.woocommerce-my-tools .woocommerce-MyAccount-content{padding-top:0}
+
+.mmth-days{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.mmth-days li{display:grid;grid-template-columns:84px 1fr;gap:4px 12px;align-items:center;padding:8px;border:1px solid #E6EDED;border-radius:14px;background:#fff}
+.mmth-days img{width:84px;height:47px;object-fit:cover;border-radius:8px;grid-row:span 2}
+.mmth-days strong{display:block;font:600 14px/1.3 Poppins,sans-serif;color:#22302F}
+.mmth-days span{display:block;font:400 12.5px/1.4 Poppins,sans-serif;color:#5C6B6A}
+.mmth-days em{font:600 11.5px/1 Poppins,sans-serif;font-style:normal;color:#397E83;background:#D6F0EC;border-radius:999px;padding:5px 10px;justify-self:start}
+.mmth-btn.line + .mmth-btn.line{margin-left:0}

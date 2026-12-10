@@ -1,0 +1,73 @@
+.mmth .mmth-days{list-style:none !important;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.mmth .mmth-days li{list-style:none !important;display:grid;grid-template-columns:84px 1fr;gap:4px 12px;align-items:center;padding:8px;border:1px solid #E6EDED;border-radius:14px;background:#fff}
+.mmth-days img{width:84px;height:47px;object-fit:cover;border-radius:8px;grid-row:span 2}
+.mmth-days strong{display:block;font:600 14px/1.3 Poppins,sans-serif;color:#22302F}
+.mmth-days span{display:block;font:400 12.5px/1.4 Poppins,sans-serif;color:#5C6B6A}
+.mmth-days em{font:600 11.5px/1 Poppins,sans-serif;font-style:normal;color:#397E83;background:#D6F0EC;border-radius:999px;padding:5px 10px;justify-self:start}
+.mmth-btn.line + .mmth-btn.line{margin-left:0}
+
+.mmth .mmth-tap{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 16px;border-radius:999px;background:#FFF6DA;border:1px solid #F4DFA5;color:#22302F;font:500 14.5px/1.3 Poppins,sans-serif;width:fit-content;max-width:100%}
+.mmth .mmth-tap svg{flex:none;color:#D65F85}
+@keyframes mmthPulse{0%,100%{stroke-opacity:0}50%{stroke-opacity:.9}}
+.mmth .mmth-hint .mmth-room:not(.is-locked) .hl,.mmth .mmth-hint .mmth-room .hl{stroke:#ED758A;stroke-width:3;fill:none;animation:mmthPulse 2.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.mmth .mmth-hint .mmth-room .hl{animation:none}}
+
+/* Full width building, rooms open in a pop-up */
+.mmth{max-width:1320px}
+.mmth .mmth-grid{display:block}
+.mmth .mmth-plan{padding:22px 26px 14px}
+.mmth-noscroll{overflow:hidden}
+.mmth .mmth-modal{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px}
+.mmth .mmth-modal[hidden]{display:none}
+.mmth .mmth-modal-bg{position:absolute;inset:0;background:rgba(20,40,40,.55)}
+.mmth .mmth-modal .mmth-panel{position:relative;top:auto;width:min(620px,100%);max-height:calc(100vh - 40px);overflow:auto;min-height:0;outline:none;animation:mmthPop .22s ease-out}
+.mmth .mmth-x{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid #E6EDED;background:#fff;color:#22302F;font:400 26px/1 Poppins,sans-serif;cursor:pointer;z-index:2;display:grid;place-items:center;padding:0 0 3px}
+.mmth .mmth-x:hover{background:#FDF0F2;color:#D65F84}
+@keyframes mmthPop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mmth .mmth-modal .mmth-panel{animation:none}}
+.mmth-panel .mmth-days li:before,.mmth-panel .mmth-days li:after{display:none !important}
+
+/* Sign up form inside the room pop-up */
+.mmth .mmth-form{margin:16px 0 4px;padding:16px;border:1px solid #F4DFA5;background:#FFF9E6;border-radius:16px}
+.mmth .mmth-form-h{font:700 13px/1.2 Outfit,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#D65F85;margin-bottom:10px}
+.mmth .mmth-form label{display:block;font:500 13px/1.3 Poppins,sans-serif;color:#22302F;margin:0 0 10px}
+.mmth .mmth-form input[type=text],.mmth .mmth-form input[type=email],.mmth .mmth-form select{display:block;width:100%;margin-top:4px;padding:11px 14px;border:1.5px solid #E6EDED;border-radius:12px;background:#fff;font:400 15px/1.2 Poppins,sans-serif;color:#22302F;height:auto;box-shadow:none}
+.mmth .mmth-form input:focus,.mmth .mmth-form select:focus{outline:none;border-color:#77CDD0;box-shadow:0 0 0 3px rgba(119,205,208,.25)}
+.mmth .mmth-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mmth .mmth-hp{position:absolute !important;left:-9999px !important;width:1px;height:1px;opacity:0}
+.mmth .mmth-form .mmth-btn{width:100%;text-align:center;margin:4px 0 0}
+.mmth .mmth-form .mmth-btn:disabled{opacity:.6;cursor:wait}
+.mmth .mmth-form-msg{margin-top:10px;font:500 14.5px/1.45 Poppins,sans-serif}
+.mmth .mmth-form-msg.ok{color:#145252}
+.mmth .mmth-form-msg.bad{color:#B4566F}
+.mmth .mmth-form-fine{font:400 13px/1.4 Poppins,sans-serif;color:#5F6E6E;margin:10px 0 0}
+.mmth .mmth-form-fine a{color:#397E83;font-weight:600;text-decoration:underline}
+.mmth .mmth-done{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:#EAF5F3;color:#145252;font:500 14.5px/1.45 Poppins,sans-serif}
+@media(max-width:520px){.mmth .mmth-two{grid-template-columns:1fr}}
+
+.mmth .mmth-files{display:grid;gap:8px;margin:14px 0 4px}.mmth .mmth-files .mmth-btn{margin:0;text-align:center}
+
+/* Theme button styles were turning the sign-up button white; keep it pink in every state. */
+.mmth button.mmth-btn:not(.line),.mmth button.mmth-btn:not(.line):hover,.mmth button.mmth-btn:not(.line):focus,.mmth button.mmth-btn:not(.line):active{background:#ED758A !important;border-color:#ED758A !important;color:#fff !important}
+.mmth button.mmth-btn:disabled{opacity:.6;cursor:default}
+.mmth .mmth-form .mmth-email-tip{margin:-4px 0 12px}
+
+/* Daily tools shelf (v0.1.21) */
+.mmth .mmth-shelf{margin:22px 0 4px;padding-top:18px;border-top:1px solid #E3E8EE}
+.mmth .mmth-shelf h3{margin:0 0 4px;font:700 19px/1.2 Outfit,sans-serif;color:#145252}
+.mmth .mmth-shelf-intro{margin:0 0 12px;font:400 14px/1.45 Poppins,sans-serif;color:#5F6E6E}
+.mmth .mmth-shelf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mmth .mmth-shelf-card{border:1px solid #E3E8EE;border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.mmth .mmth-shelf-card.is-soon{opacity:.75}
+.mmth .mmth-shelf-pic{height:96px;background:#E9F7F3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mmth .mmth-shelf-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.mmth .mmth-shelf-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.mmth .mmth-shelf-body h4{margin:0;font:700 16px/1.25 Outfit,sans-serif;color:#1F2A37}
+.mmth .mmth-shelf-body p{margin:0;font:400 13.5px/1.4 Poppins,sans-serif;color:#4B5766}
+.mmth .mmth-shelf-chip{align-self:flex-start;font:600 11.5px/1 Poppins,sans-serif;padding:4px 9px;border-radius:999px;background:#F1F4F8;color:#4B5766}
+.mmth .mmth-shelf-chip.ready{background:#FDE3EE;color:#B3245F}
+.mmth .mmth-shelf-grade{width:100%;padding:8px 10px;border:1px solid #E3E8EE;border-radius:10px;font:400 14px Poppins,sans-serif;background:#fff;margin-top:4px}
+.mmth .mmth-shelf-add{margin:4px 0 0;text-align:center}
+.mmth .mmth-shelf-add.is-off{opacity:.55}
+.mmth .mmth-shelf-note{font:500 13px/1.4 Poppins,sans-serif;color:#145252;min-height:0}
+@media(max-width:700px){.mmth .mmth-shelf-grid{grid-template-columns:1fr}}
