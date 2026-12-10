@@ -19,7 +19,8 @@ Private home for the code of the custom plugins on markersandminions.com.
 ## Settings this needs
 - Repository secrets (Settings > Secrets and variables > Actions): SG_SSH_KEY (the github-deploy private key from SiteGround SSH Keys Manager) and SG_SSH_PASSPHRASE (its generated password). Nobody can read these back once saved.
 - The SSH host, user and port are not secret and sit at the top of each workflow file.
-- Staging: STAGING_ROOT and STAGING_URL in deploy.yml stay empty until the SiteGround staging copy exists; until then nothing deploys.
+- Staging: the SiteGround staging copy is https://staging2.markersandminions.com (made Dec 10, 2026). Its wp-content/mu-plugins/mm-staging-safety.php stops it emailing anyone, running scheduled jobs or firing WooCommerce webhooks. It is not in this repo and never goes to the live site. If staging is ever re-made from live, add that file again first.
+- Staging is a copy of the live database, so Stripe and Kit keys are the live ones. Never place a real paid order there.
 - Live: LIVE_ENABLED in deploy.yml stays "no" until Toluca okays live updates.
 - To cut off access at any time, delete the github-deploy key in SiteGround SSH Keys Manager.
 

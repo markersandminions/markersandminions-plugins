@@ -55,7 +55,7 @@ jobs:
             mkdir -p plugins
             rsync -az --delete -e "ssh -p $SSH_PORT" \
               --exclude='.DS_Store' --exclude='*.zip' --exclude='node_modules/' \
-              --include='/mm-*/***' --exclude='/mm-*-DISABLED/' --exclude='*' \
+              --exclude='/mm-*-DISABLED/' --include='/mm-*/***' --exclude='*' \
               "$SSH_USER@$SSH_HOST:~/$LIVE_ROOT/wp-content/plugins/" plugins/
             ls -1 plugins
             du -sh plugins/* 

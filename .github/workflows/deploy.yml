@@ -6,10 +6,10 @@
 name: Deploy plugins
 
 on:
-  # Automatic sends to staging switch on once the staging copy exists:
-  # push:
-  #   branches: [main]
-  #   paths: ["plugins/**"]
+  # Every change merged into main goes to the staging (test) copy automatically.
+  push:
+    branches: [main]
+    paths: ["plugins/**"]
   workflow_dispatch:
     inputs:
       target:
@@ -30,9 +30,10 @@ env:
   LIVE_URL: https://markersandminions.com
   # Set to "yes" only once Toluca okays sending updates to the live site.
   LIVE_ENABLED: "no"
-  # Filled in once the SiteGround staging copy exists. Until then, nothing deploys to staging.
-  STAGING_ROOT: ""
-  STAGING_URL: ""
+  # The SiteGround staging (test) copy, made Dec 10, 2026. Its mu-plugins/mm-staging-safety.php
+  # stops it sending emails, running scheduled jobs or firing WooCommerce webhooks.
+  STAGING_ROOT: www/staging2.markersandminions.com/public_html
+  STAGING_URL: https://staging2.markersandminions.com
 
 concurrency:
   group: deploy-${{ github.event.inputs.target || 'staging' }}
@@ -80,7 +81,7 @@ jobs:
           if [ "$ONLY" != "all" ]; then
             list="$ONLY"
           elif [ "${{ github.event_name }}" = "push" ] && ! echo "${{ github.event.before }}" | grep -q '^0*$'; then
-            list=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} -- plugins/ | cut -d/ -f2 | sort -u)
+            list=$(git diff --name-only --diff-filter=d ${{ github.event.before }} ${{ github.sha }} -- plugins/ | cut -d/ -f2 | sort -u)
           else
             list=$(ls plugins)
           fi
