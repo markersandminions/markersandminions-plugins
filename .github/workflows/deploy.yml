@@ -6,9 +6,10 @@
 name: Deploy plugins
 
 on:
-  push:
-    branches: [main]
-    paths: ["plugins/**"]
+  # Automatic sends to staging switch on once the staging copy exists:
+  # push:
+  #   branches: [main]
+  #   paths: ["plugins/**"]
   workflow_dispatch:
     inputs:
       target:
