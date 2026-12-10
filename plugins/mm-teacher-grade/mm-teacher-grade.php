@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Markers and Minions Teacher Grade
  * Description: Asks "What grade do you teach?" when a teacher makes an account or checks out, saves it on their account, and tags them in Kit with the matching grade tag.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
  */
@@ -26,7 +26,9 @@ function mmtg_choices() {
 		'4'     => array( '4th', 1100911 ),          // 04. BA Fourth Grade Teachers
 		'5'     => array( '5th', 1100915 ),          // 05. BA Fifth Grade Teachers
 		'6'     => array( '6th', 1101344 ),          // 06. BA Sixth Grade Teachers
-		'coach' => array( 'Coach or admin', 1249236 ), // Coach/Other Role
+		'coach' => array( 'Coach', 1249236 ),  // Coach/Other Role
+		'admin' => array( 'Admin', 1249236 ),  // Coach/Other Role (her FB group rule puts coaches and admins together)
+		'parent' => array( 'Parent', 0 ),     // No Kit tag yet.
 		'other' => array( 'Something else', 0 ),
 	);
 }
