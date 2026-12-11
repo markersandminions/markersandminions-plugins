@@ -35,18 +35,20 @@ function mmtg_choices() {
 }
 
 /**
- * Benchmark Advance editions, using the same codes and names as Member Downloads (mmmd_edition_list),
- * each with her existing "Edition: ..." tag in Kit. 0 = saved on the account but no Kit tag.
+ * Benchmark Advance editions, using the same codes and names as Member Downloads (mmmd_edition_list).
+ * Each lists her existing Kit tags: the "Edition: ..." tag plus "Benchmark Advance" (1071673), the
+ * same Yes tag her Kit sign-up form uses. "I don't use Benchmark" gets "Non-BA Teachers" (1247596),
+ * the No tag from that same form.
  */
 function mmtg_editions() {
 	return array(
-		'n26'  => array( '2026 Edition', 8516698 ),                  // Edition: 2026 Edition
-		'n22'  => array( '2022 Edition', 22821551 ),                 // Edition: 2022 Edition
-		'n21'  => array( '2021 Edition', 22821558 ),                 // Edition: 2021 Edition
-		'fl26' => array( 'Florida 2026 Edition', 22821817 ),         // Edition: Florida 2026 Edition
-		'fl22' => array( 'Florida 2022 Edition', 22821814 ),         // Edition: Florida 2022 Edition
-		'ca'   => array( '2017 California + 2018 National', 23170444 ), // Edition: 2017 CA + 2018 National
-		'none' => array( "I don't use Benchmark", 0 ),
+		'n26'  => array( '2026 Edition', array( 8516698, 1071673 ) ),                  // Edition: 2026 Edition
+		'n22'  => array( '2022 Edition', array( 22821551, 1071673 ) ),                 // Edition: 2022 Edition
+		'n21'  => array( '2021 Edition', array( 22821558, 1071673 ) ),                 // Edition: 2021 Edition
+		'fl26' => array( 'Florida 2026 Edition', array( 22821817, 1071673 ) ),         // Edition: Florida 2026 Edition
+		'fl22' => array( 'Florida 2022 Edition', array( 22821814, 1071673 ) ),         // Edition: Florida 2022 Edition
+		'ca'   => array( '2017 California + 2018 National', array( 23170444, 1071673 ) ), // Edition: 2017 CA + 2018 National
+		'none' => array( "I don't use Benchmark", array( 1247596 ) ),                  // Non-BA Teachers
 	);
 }
 
@@ -301,8 +303,10 @@ function mmtg_unsent_tags( $uid ) {
 	}
 	$e  = mmtg_editions();
 	$ed = mmtg_get_ed( $uid );
-	if ( $ed && $e[ $ed ][1] ) {
-		$want[] = (int) $e[ $ed ][1];
+	if ( $ed ) {
+		foreach ( $e[ $ed ][1] as $t ) {
+			$want[] = (int) $t;
+		}
 	}
 	$sent = array_map( 'intval', (array) get_user_meta( $uid, MMTG_SENT_META, true ) );
 	return array_values( array_diff( array_unique( $want ), $sent ) );

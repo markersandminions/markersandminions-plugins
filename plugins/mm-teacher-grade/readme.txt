@@ -6,8 +6,9 @@ Coach, Admin, Parent, Something else.
 
 Also asks "Which Benchmark Advance edition do you use?" in the same places (one choice):
 2026, 2022, 2021, Florida 2026, Florida 2022, 2017 California + 2018 National, or
-"I don't use Benchmark". Each edition adds her existing "Edition: ..." tag in Kit;
-"I don't use Benchmark" adds no tag. Saved on the account as mm_bm_edition, using the
+"I don't use Benchmark". Each edition adds her existing "Edition: ..." tag plus
+"Benchmark Advance" in Kit; "I don't use Benchmark" adds "Non-BA Teachers" (the same Yes/No
+tags as her Kit sign-up form). Saved on the account as mm_bm_edition, using the
 same codes as Member Downloads.
 
 Each choice adds its Kit tag (BA grade tags, Coach/Other Role for Coach and Admin, Parent, Edition tags).
