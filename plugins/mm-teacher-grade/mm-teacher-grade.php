@@ -85,26 +85,31 @@ function mmtg_log( $line ) {
 /* ---- The field ------------------------------------------------------------ */
 
 function mmtg_field_html( $picked = array(), $required = true ) {
+	$names = array();
+	foreach ( mmtg_choices() as $key => $c ) {
+		if ( in_array( (string) $key, $picked, true ) ) {
+			$names[] = $c[0];
+		}
+	}
 	$h  = '<fieldset class="mmtg-field form-row form-row-wide" id="mm_teach_grades_field">';
 	$h .= '<legend class="mmtg-q">What grade do you teach?' . ( $required ? ' <abbr class="required" title="required">*</abbr>' : '' ) . '</legend>';
-	$h .= '<span class="mmtg-hint">Pick all that apply, so the emails you get match your grade.</span>';
-	$h .= '<span class="mmtg-opts">';
+	$h .= '<details class="mmtg-dd"><summary class="mmtg-box" data-empty="Pick all that apply">' . esc_html( $names ? implode( ', ', $names ) : 'Pick all that apply' ) . '</summary>';
+	$h .= '<span class="mmtg-list">';
 	foreach ( mmtg_choices() as $key => $c ) {
-		$h .= '<label class="mmtg-opt"><input type="checkbox" name="mm_teach_grades[]" value="' . esc_attr( $key ) . '"' . checked( in_array( (string) $key, $picked, true ), true, false ) . '> <span>' . esc_html( $c[0] ) . '</span></label>';
+		$h .= '<label class="mmtg-row"><input type="checkbox" name="mm_teach_grades[]" value="' . esc_attr( $key ) . '"' . checked( in_array( (string) $key, $picked, true ), true, false ) . '> <span>' . esc_html( $c[0] ) . '</span></label>';
 	}
-	$h .= '</span></fieldset>';
+	$h .= '</span></details></fieldset>';
 	return $h;
 }
 
 function mmtg_ed_field_html( $picked = '', $required = true ) {
-	$h  = '<fieldset class="mmtg-field form-row form-row-wide" id="mm_bm_edition_field">';
-	$h .= '<legend class="mmtg-q">Which Benchmark Advance edition do you use?' . ( $required ? ' <abbr class="required" title="required">*</abbr>' : '' ) . '</legend>';
-	$h .= '<span class="mmtg-hint">Pick one, so the resources and emails you get match your edition.</span>';
-	$h .= '<span class="mmtg-opts">';
+	$h  = '<p class="mmtg-field form-row form-row-wide" id="mm_bm_edition_field">';
+	$h .= '<label class="mmtg-q" for="mm_bm_edition">Which Benchmark Advance edition do you use?' . ( $required ? ' <abbr class="required" title="required">*</abbr>' : '' ) . '</label>';
+	$h .= '<select class="mmtg-box mmtg-select" name="mm_bm_edition" id="mm_bm_edition"><option value="">Choose your edition</option>';
 	foreach ( mmtg_editions() as $key => $c ) {
-		$h .= '<label class="mmtg-opt"><input type="radio" name="mm_bm_edition" value="' . esc_attr( $key ) . '"' . checked( $picked, $key, false ) . '> <span>' . esc_html( $c[0] ) . '</span></label>';
+		$h .= '<option value="' . esc_attr( $key ) . '"' . selected( $picked, $key, false ) . '>' . esc_html( $c[0] ) . '</option>';
 	}
-	$h .= '</span></fieldset>';
+	$h .= '</select></p>';
 	return $h;
 }
 
@@ -120,14 +125,24 @@ function mmtg_css() {
 	}
 	$done = true;
 	echo '<style>
-.mmtg-field{border:0;padding:0;margin:0 0 18px;min-width:0}
-.mmtg-q{font-weight:600;padding:0;margin:0 0 2px;font-size:1em}
-.mmtg-hint{display:block;font-size:.88em;opacity:.75;margin-bottom:8px}
-.mmtg-opts{display:flex;flex-wrap:wrap;gap:8px}
-.mmtg-opt{display:inline-flex;align-items:center;gap:6px;border:1px solid #d6d6d6;border-radius:999px;padding:6px 14px;cursor:pointer;margin:0;font-weight:400;line-height:1.3;background:#fff}
-.mmtg-opt input{margin:0}
-.mmtg-opt:has(input:checked){border-color:#2b2b2b;background:#f4f1ea}
-</style>';
+.mmtg-field{border:0;padding:0;margin:0 0 14px;min-width:0}
+.mmtg-q{display:block;font-weight:600;padding:0;margin:0 0 6px;font-size:1em}
+.mmtg-dd{position:relative}
+.mmtg-box{display:block;width:100%;box-sizing:border-box;border:1px solid #c7c7c7;border-radius:4px;padding:10px 36px 10px 12px;background:#fff;font-size:1em;line-height:1.4;color:inherit;cursor:pointer}
+.mmtg-dd>summary{list-style:none;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mmtg-dd>summary::-webkit-details-marker{display:none}
+.mmtg-dd>summary::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid #555;border-bottom:2px solid #555;transform:translateY(-70%) rotate(45deg)}
+.mmtg-dd[open]>summary{border-color:#2b2b2b}
+.mmtg-list{display:block;position:absolute;left:0;right:0;z-index:50;margin-top:4px;background:#fff;border:1px solid #c7c7c7;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.08);padding:6px 0;max-height:300px;overflow:auto}
+.mmtg-row{display:flex;align-items:center;gap:8px;margin:0;padding:7px 12px;font-weight:400;cursor:pointer}
+.mmtg-row:hover{background:#f4f1ea}
+.mmtg-row input{margin:0}
+select.mmtg-select{appearance:auto;height:auto}
+</style>
+<script>
+document.addEventListener("change",function(e){var d=e.target.closest&&e.target.closest(".mmtg-dd");if(!d)return;var n=[].map.call(d.querySelectorAll("input:checked"),function(i){return i.nextElementSibling.textContent.trim();});var s=d.querySelector("summary");s.textContent=n.length?n.join(", "):s.getAttribute("data-empty");});
+document.addEventListener("click",function(e){document.querySelectorAll(".mmtg-dd[open]").forEach(function(d){if(!d.contains(e.target))d.removeAttribute("open");});});
+</script>';
 }
 
 /** Who still needs to be asked at checkout: anyone signed out, or signed in with no grade saved. */
