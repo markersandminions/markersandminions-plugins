@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Markers and Minions Teacher Grade
  * Description: Asks "What grade do you teach?" when a teacher makes an account or checks out, saves it on their account, and tags them in Kit with the matching grade tag.
- * Version: 1.0.3
+ * Version: 1.0.4
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
  */
@@ -236,9 +236,10 @@ function mmtg_send_to_kit( $uid ) {
 	}
 	if ( ! $kit ) {
 		$made = mm_wl_kit( 'POST', 'subscribers', array( 'email_address' => $email, 'first_name' => $u->first_name ) );
-		$kit  = ( $made && ! empty( $made['subscriber'] ) ) ? $made['subscriber'] : null;
+		$kit  = ( is_array( $made ) && ! empty( $made['subscriber'] ) ) ? $made['subscriber'] : mm_wl_kit_find( $email );
 		if ( ! $kit ) {
-			mmtg_log( 'Could not add ' . $email . ' to Kit, will try again in an hour' );
+			$got = is_array( $made ) ? 'keys ' . implode( ',', array_slice( array_keys( $made ), 0, 6 ) ) : gettype( $made );
+			mmtg_log( 'Could not add ' . $email . ' to Kit (Kit answered: ' . $got . '), will try again in an hour' );
 			wp_schedule_single_event( time() + HOUR_IN_SECONDS, 'mmtg_kit', array( (int) $uid ) );
 			return;
 		}
@@ -290,7 +291,7 @@ add_action( 'admin_menu', function () {
 				$waiting++;
 			}
 		}
-		echo '<div class="wrap"><h1>Teacher grades</h1>' . $notice . '<p>' . count( $rows ) . ' accounts have told us their grade. ' . (int) $waiting . ' waiting to go to Kit (they normally go within a minute).</p>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '<div class="wrap"><h1>Teacher grades</h1>' . $notice . '<p>' . count( $rows ) . ( 1 === count( $rows ) ? ' account has' : ' accounts have' ) . ' told us their grade. ' . (int) $waiting . ' waiting to go to Kit (they normally go within a minute).</p>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		echo '<form method="post">';
 		wp_nonce_field( 'mmtg_send_now' );
 		echo '<p><button class="button" name="mmtg_send_now" value="1">Send waiting grades to Kit now</button></p></form><table class="widefat striped" style="max-width:420px"><tbody>';
