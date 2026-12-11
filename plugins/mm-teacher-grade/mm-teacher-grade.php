@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Markers and Minions Teacher Grade
- * Description: Asks "What grade do you teach?" when a teacher makes an account or checks out, saves it on their account, and tags them in Kit with the matching grade tag.
- * Version: 1.0.4
+ * Description: Asks "What grade do you teach?" and "Which Benchmark Advance edition do you use?" when a teacher makes an account or checks out, saves both on their account, and tags them in Kit with the matching grade and edition tags.
+ * Version: 1.1.0
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
  */
@@ -12,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
 const MMTG_META      = 'mm_teach_grades';      // Array of choice keys the teacher picked.
 const MMTG_SENT_META = 'mm_teach_grades_kit';  // Kit tag IDs already sent for this account.
 const MMTG_LOG       = 'mmtg_log';             // Last 200 log lines, shown on Users > Teacher grades.
+const MMTG_ED_META   = 'mm_bm_edition';        // One edition code (same codes as Member Downloads), or 'none'.
 
 /**
  * The choices, in the order shown. Kit tag IDs are the same grade tags used for Facebook group sign ups.
@@ -31,6 +32,33 @@ function mmtg_choices() {
 		'parent' => array( 'Parent', 27199960 ), // Parent (made Dec 10 2026)
 		'other' => array( 'Something else', 0 ),
 	);
+}
+
+/**
+ * Benchmark Advance editions, using the same codes and names as Member Downloads (mmmd_edition_list),
+ * each with her existing "Edition: ..." tag in Kit. 0 = saved on the account but no Kit tag.
+ */
+function mmtg_editions() {
+	return array(
+		'n26'  => array( '2026 Edition', 8516698 ),                  // Edition: 2026 Edition
+		'n22'  => array( '2022 Edition', 22821551 ),                 // Edition: 2022 Edition
+		'n21'  => array( '2021 Edition', 22821558 ),                 // Edition: 2021 Edition
+		'fl26' => array( 'Florida 2026 Edition', 22821817 ),         // Edition: Florida 2026 Edition
+		'fl22' => array( 'Florida 2022 Edition', 22821814 ),         // Edition: Florida 2022 Edition
+		'ca'   => array( '2017 California + 2018 National', 23170444 ), // Edition: 2017 CA + 2018 National
+		'none' => array( "I don't use Benchmark", 0 ),
+	);
+}
+
+function mmtg_get_ed( $uid ) {
+	$v = (string) get_user_meta( $uid, MMTG_ED_META, true );
+	return isset( mmtg_editions()[ $v ] ) ? $v : '';
+}
+
+function mmtg_ed_from_post() {
+	// phpcs:ignore WordPress.Security.NonceVerification -- WooCommerce checks the nonce on checkout, register and account forms.
+	$v = isset( $_POST['mm_bm_edition'] ) ? sanitize_key( wp_unslash( $_POST['mm_bm_edition'] ) ) : '';
+	return isset( mmtg_editions()[ $v ] ) ? $v : '';
 }
 
 function mmtg_get( $uid ) {
@@ -66,6 +94,23 @@ function mmtg_field_html( $picked = array(), $required = true ) {
 	return $h;
 }
 
+function mmtg_ed_field_html( $picked = '', $required = true ) {
+	$h  = '<fieldset class="mmtg-field form-row form-row-wide" id="mm_bm_edition_field">';
+	$h .= '<legend class="mmtg-q">Which Benchmark Advance edition do you use?' . ( $required ? ' <abbr class="required" title="required">*</abbr>' : '' ) . '</legend>';
+	$h .= '<span class="mmtg-hint">Pick one, so the resources and emails you get match your edition.</span>';
+	$h .= '<span class="mmtg-opts">';
+	foreach ( mmtg_editions() as $key => $c ) {
+		$h .= '<label class="mmtg-opt"><input type="radio" name="mm_bm_edition" value="' . esc_attr( $key ) . '"' . checked( $picked, $key, false ) . '> <span>' . esc_html( $c[0] ) . '</span></label>';
+	}
+	$h .= '</span></fieldset>';
+	return $h;
+}
+
+function mmtg_ed_name( $code ) {
+	$e = mmtg_editions();
+	return isset( $e[ $code ] ) ? $e[ $code ][0] : $code;
+}
+
 function mmtg_css() {
 	static $done = false;
 	if ( $done ) {
@@ -88,18 +133,35 @@ function mmtg_needs_ask() {
 	return ! is_user_logged_in() || ! mmtg_get( get_current_user_id() );
 }
 
+/** Same for the edition question. */
+function mmtg_needs_ed() {
+	return ! is_user_logged_in() || ! mmtg_get_ed( get_current_user_id() );
+}
+
+function mmtg_ed_error() {
+	return '<strong>Which Benchmark Advance edition do you use?</strong> Please pick one.';
+}
+
 // Checkout: right under the billing details (email and name), only when we don't know their grade yet.
 add_action( 'woocommerce_after_checkout_billing_form', function () {
-	if ( ! mmtg_needs_ask() ) {
+	if ( ! mmtg_needs_ask() && ! mmtg_needs_ed() ) {
 		return;
 	}
 	mmtg_css();
-	echo mmtg_field_html( mmtg_from_post(), true ); // phpcs:ignore WordPress.Security.EscapeOutput
+	if ( mmtg_needs_ask() ) {
+		echo mmtg_field_html( mmtg_from_post(), true ); // phpcs:ignore WordPress.Security.EscapeOutput
+	}
+	if ( mmtg_needs_ed() ) {
+		echo mmtg_ed_field_html( mmtg_ed_from_post(), true ); // phpcs:ignore WordPress.Security.EscapeOutput
+	}
 } );
 
 add_action( 'woocommerce_after_checkout_validation', function ( $data, $errors ) {
 	if ( mmtg_needs_ask() && ! mmtg_from_post() ) {
 		$errors->add( 'mm_teach_grades', '<strong>What grade do you teach?</strong> Please pick at least one.', array( 'id' => 'mm_teach_grades_field' ) );
+	}
+	if ( mmtg_needs_ed() && ! mmtg_ed_from_post() ) {
+		$errors->add( 'mm_bm_edition', mmtg_ed_error(), array( 'id' => 'mm_bm_edition_field' ) );
 	}
 }, 10, 2 );
 
@@ -108,12 +170,19 @@ add_action( 'woocommerce_checkout_create_order', function ( $order ) {
 	if ( $picked ) {
 		$order->update_meta_data( '_mm_teach_grades', $picked );
 	}
+	$ed = mmtg_ed_from_post();
+	if ( $ed ) {
+		$order->update_meta_data( '_mm_bm_edition', $ed );
+	}
 } );
 
 add_action( 'woocommerce_checkout_order_processed', function ( $order_id, $data, $order ) {
 	$picked = mmtg_from_post();
-	if ( $picked && $order && $order->get_customer_id() ) {
-		mmtg_save( $order->get_customer_id(), $picked );
+	if ( $order && $order->get_customer_id() ) {
+		if ( $picked ) {
+			mmtg_save( $order->get_customer_id(), $picked );
+		}
+		mmtg_save_ed( $order->get_customer_id(), mmtg_ed_from_post() );
 	}
 }, 10, 3 );
 
@@ -121,6 +190,7 @@ add_action( 'woocommerce_checkout_order_processed', function ( $order_id, $data,
 add_action( 'woocommerce_register_form', function () {
 	mmtg_css();
 	echo mmtg_field_html( mmtg_from_post(), true ); // phpcs:ignore WordPress.Security.EscapeOutput
+	echo mmtg_ed_field_html( mmtg_ed_from_post(), true ); // phpcs:ignore WordPress.Security.EscapeOutput
 } );
 
 add_filter( 'woocommerce_registration_errors', function ( $errors ) {
@@ -128,6 +198,10 @@ add_filter( 'woocommerce_registration_errors', function ( $errors ) {
 	// phpcs:ignore WordPress.Security.NonceVerification
 	if ( isset( $_POST['register'] ) && ! mmtg_from_post() ) {
 		$errors->add( 'mm_teach_grades', '<strong>What grade do you teach?</strong> Please pick at least one.' );
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification
+	if ( isset( $_POST['register'] ) && ! mmtg_ed_from_post() ) {
+		$errors->add( 'mm_bm_edition', mmtg_ed_error() );
 	}
 	return $errors;
 } );
@@ -137,16 +211,19 @@ add_action( 'woocommerce_created_customer', function ( $uid ) {
 	if ( $picked ) {
 		mmtg_save( $uid, $picked );
 	}
+	mmtg_save_ed( $uid, mmtg_ed_from_post() );
 } );
 
 // My Account > Account details: they can change it any time. Not required here.
 add_action( 'woocommerce_edit_account_form', function () {
 	mmtg_css();
 	echo mmtg_field_html( mmtg_get( get_current_user_id() ), false ); // phpcs:ignore WordPress.Security.EscapeOutput
+	echo mmtg_ed_field_html( mmtg_get_ed( get_current_user_id() ), false ); // phpcs:ignore WordPress.Security.EscapeOutput
 } );
 
 add_action( 'woocommerce_save_account_details', function ( $uid ) {
 	mmtg_save( $uid, mmtg_from_post() );
+	mmtg_save_ed( $uid, mmtg_ed_from_post() );
 } );
 
 // Admin: see and change it on the user's profile screen.
@@ -155,7 +232,7 @@ function mmtg_admin_field( $user ) {
 		return;
 	}
 	mmtg_css();
-	echo '<h2>Grade they teach</h2><table class="form-table"><tr><th>Grade</th><td>' . mmtg_field_html( mmtg_get( $user->ID ), false ) . '<p class="description">Saving adds the matching grade tag in Kit. Tags are never taken off.</p></td></tr></table>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<h2>Grade they teach</h2><table class="form-table"><tr><th>Grade</th><td>' . mmtg_field_html( mmtg_get( $user->ID ), false ) . '<p class="description">Saving adds the matching grade tag in Kit. Tags are never taken off.</p></td></tr><tr><th>Benchmark edition</th><td>' . mmtg_ed_field_html( mmtg_get_ed( $user->ID ), false ) . '<p class="description">Saving adds the matching Edition tag in Kit. Tags are never taken off.</p></td></tr></table>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	wp_nonce_field( 'mmtg_admin_' . $user->ID, 'mmtg_admin_nonce' );
 }
 add_action( 'show_user_profile', 'mmtg_admin_field' );
@@ -166,6 +243,7 @@ function mmtg_admin_save( $uid ) {
 		return;
 	}
 	mmtg_save( $uid, mmtg_from_post() );
+	mmtg_save_ed( $uid, mmtg_ed_from_post() );
 }
 add_action( 'personal_options_update', 'mmtg_admin_save' );
 add_action( 'edit_user_profile_update', 'mmtg_admin_save' );
@@ -176,6 +254,10 @@ add_action( 'woocommerce_admin_order_data_after_billing_address', function ( $or
 	if ( is_array( $picked ) && $picked ) {
 		$c = mmtg_choices();
 		echo '<p><strong>Grade they teach:</strong> ' . esc_html( implode( ', ', array_map( function ( $k ) use ( $c ) { return isset( $c[ $k ] ) ? $c[ $k ][0] : $k; }, $picked ) ) ) . '</p>';
+	}
+	$ed = (string) $order->get_meta( '_mm_bm_edition' );
+	if ( $ed ) {
+		echo '<p><strong>Benchmark edition:</strong> ' . esc_html( mmtg_ed_name( $ed ) ) . '</p>';
 	}
 } );
 
@@ -190,6 +272,16 @@ function mmtg_save( $uid, $picked ) {
 	if ( $picked ) {
 		mmtg_queue( $uid, 30 );
 	}
+}
+
+/** Save the edition. Empty means the form didn't send one, so whatever is saved stays. */
+function mmtg_save_ed( $uid, $ed ) {
+	$uid = (int) $uid;
+	if ( ! $uid || ! $ed ) {
+		return;
+	}
+	update_user_meta( $uid, MMTG_ED_META, $ed );
+	mmtg_queue( $uid, 30 );
 }
 
 function mmtg_queue( $uid, $delay ) {
@@ -207,6 +299,11 @@ function mmtg_unsent_tags( $uid ) {
 			$want[] = (int) $c[ $k ][1];
 		}
 	}
+	$e  = mmtg_editions();
+	$ed = mmtg_get_ed( $uid );
+	if ( $ed && $e[ $ed ][1] ) {
+		$want[] = (int) $e[ $ed ][1];
+	}
 	$sent = array_map( 'intval', (array) get_user_meta( $uid, MMTG_SENT_META, true ) );
 	return array_values( array_diff( array_unique( $want ), $sent ) );
 }
@@ -220,7 +317,7 @@ function mmtg_send_to_kit( $uid ) {
 	}
 	// Uses the Kit connection already on the site (the "Wishlist with Kit" helper).
 	if ( ! function_exists( 'mm_wl_kit' ) || ! function_exists( 'mm_wl_kit_find' ) || ! function_exists( 'mm_wl_kit_auth' ) || ! mm_wl_kit_auth() ) {
-		mmtg_log( 'Kit is not connected, grade not sent for user ' . $uid );
+		mmtg_log( 'Kit is not connected, grade and edition not sent for user ' . $uid );
 		return;
 	}
 	$u = get_userdata( $uid );
@@ -230,7 +327,7 @@ function mmtg_send_to_kit( $uid ) {
 	$email = $u->user_email;
 	$kit   = mm_wl_kit_find( $email );
 	if ( $kit && in_array( $kit['state'], array( 'cancelled', 'bounced', 'complained' ), true ) ) {
-		mmtg_log( $email . ' unsubscribed from Kit before, so no grade tag was added' );
+		mmtg_log( $email . ' unsubscribed from Kit before, so no grade or edition tag was added' );
 		update_user_meta( $uid, MMTG_SENT_META, array_merge( (array) get_user_meta( $uid, MMTG_SENT_META, true ), $tags ) );
 		return;
 	}
@@ -261,10 +358,24 @@ function mmtg_send_to_kit( $uid ) {
 
 /* ---- Admin: Users > Teacher grades (counts and log) ------------------------- */
 
+/** Accounts that answered either question (up to 500, enough for the send-now button). */
+function mmtg_asked_ids() {
+	$a = get_users( array( 'meta_key' => MMTG_META, 'fields' => 'ID', 'number' => 500 ) );
+	$b = get_users( array( 'meta_key' => MMTG_ED_META, 'fields' => 'ID', 'number' => 500 ) );
+	return array_values( array_unique( array_map( 'intval', array_merge( $a, $b ) ) ) );
+}
+
 add_action( 'admin_menu', function () {
 	add_users_page( 'Teacher grades', 'Teacher grades', 'manage_woocommerce', 'mm-teacher-grades', function () {
 		global $wpdb;
 		$rows   = $wpdb->get_col( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->usermeta} WHERE meta_key = %s", MMTG_META ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$edrows = $wpdb->get_col( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->usermeta} WHERE meta_key = %s", MMTG_ED_META ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$edn    = array_fill_keys( array_keys( mmtg_editions() ), 0 );
+		foreach ( $edrows as $r ) {
+			if ( isset( $edn[ $r ] ) ) {
+				$edn[ $r ]++;
+			}
+		}
 		$counts = array_fill_keys( array_keys( mmtg_choices() ), 0 );
 		foreach ( $rows as $r ) {
 			foreach ( (array) maybe_unserialize( $r ) as $k ) {
@@ -275,7 +386,7 @@ add_action( 'admin_menu', function () {
 		}
 		$notice = '';
 		if ( isset( $_POST['mmtg_send_now'] ) && check_admin_referer( 'mmtg_send_now' ) ) {
-			$ids = get_users( array( 'meta_key' => MMTG_META, 'fields' => 'ID', 'number' => 500 ) );
+			$ids = mmtg_asked_ids();
 			$n   = 0;
 			foreach ( $ids as $id ) {
 				if ( mmtg_unsent_tags( $id ) ) {
@@ -286,7 +397,7 @@ add_action( 'admin_menu', function () {
 			$notice = '<div class="notice notice-success"><p>Sent ' . (int) $n . ' waiting account(s) to Kit. See the log below.</p></div>';
 		}
 		$waiting = 0;
-		foreach ( get_users( array( 'meta_key' => MMTG_META, 'fields' => 'ID', 'number' => 500 ) ) as $id ) {
+		foreach ( mmtg_asked_ids() as $id ) {
 			if ( mmtg_unsent_tags( $id ) ) {
 				$waiting++;
 			}
@@ -297,6 +408,10 @@ add_action( 'admin_menu', function () {
 		echo '<p><button class="button" name="mmtg_send_now" value="1">Send waiting grades to Kit now</button></p></form><table class="widefat striped" style="max-width:420px"><tbody>';
 		foreach ( mmtg_choices() as $k => $c ) {
 			echo '<tr><td>' . esc_html( $c[0] ) . '</td><td>' . (int) $counts[ $k ] . '</td></tr>';
+		}
+		echo '</tbody></table><h2>Benchmark edition</h2><table class="widefat striped" style="max-width:420px"><tbody>';
+		foreach ( mmtg_editions() as $k => $c ) {
+			echo '<tr><td>' . esc_html( $c[0] ) . '</td><td>' . (int) $edn[ $k ] . '</td></tr>';
 		}
 		echo '</tbody></table><h2>Kit log</h2><pre style="white-space:pre-wrap;background:#fff;padding:12px;max-height:420px;overflow:auto">' . esc_html( implode( "\n", array_reverse( (array) get_option( MMTG_LOG, array() ) ) ) ) . '</pre></div>';
 	} );
