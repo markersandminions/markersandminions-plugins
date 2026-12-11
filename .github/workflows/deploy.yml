@@ -28,8 +28,8 @@ env:
   SSH_PORT: "18765"
   LIVE_ROOT: www/markersandminions.com/public_html
   LIVE_URL: https://markersandminions.com
-  # Set to "yes" only once Toluca okays sending updates to the live site.
-  LIVE_ENABLED: "no"
+  # Toluca okayed live updates on Dec 11, 2026 (first one: mm-teacher-grade). Live still only happens when someone clicks Run workflow with target live.
+  LIVE_ENABLED: "yes"
   # The SiteGround staging (test) copy, made Dec 10, 2026. Its mu-plugins/mm-staging-safety.php
   # stops it sending emails, running scheduled jobs or firing WooCommerce webhooks.
   STAGING_ROOT: www/staging2.markersandminions.com/public_html
