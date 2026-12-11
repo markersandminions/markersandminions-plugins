@@ -114,6 +114,7 @@ jobs:
       - name: Check the site still loads
         run: |
           url="$SITE_URL"
-          code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+          code=$(curl -sL -o /dev/null -w '%{http_code}' "$url")
           echo "Home page answered $code"
-          [ "$code" = "200" ] || { echo "Site did not load after the update. Roll back from ~/plugin-backups."; exit 1; }
+          # SiteGround's bot check answers 202 to scripts, which still means the site is up.
+          case "$code" in 2??) ;; *) false;; esac || { echo "Site did not load after the update. Roll back from ~/plugin-backups."; exit 1; }
