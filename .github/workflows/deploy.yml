@@ -73,7 +73,12 @@ jobs:
           printf '#!/bin/sh\nprintf "%%s" "$PASSPHRASE"\n' > ~/.ssh/askpass && chmod 700 ~/.ssh/askpass
           SSH_ASKPASS=~/.ssh/askpass SSH_ASKPASS_REQUIRE=force DISPLAY=none ssh-add ~/.ssh/id_sg </dev/null
           rm -f ~/.ssh/askpass ~/.ssh/id_sg
-          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
+          # SiteGround sometimes drops the first key check, so try a few times.
+          for i in 1 2 3 4 5; do
+            ssh-keyscan -T 15 -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && [ -s ~/.ssh/known_hosts ] && break
+            echo "SSH key check try $i failed, trying again"; sleep 5
+          done
+          [ -s ~/.ssh/known_hosts ] || { echo "Could not reach SiteGround SSH, so nothing was sent."; exit 1; }
 
       - name: Pick plugins to send
         id: pick
