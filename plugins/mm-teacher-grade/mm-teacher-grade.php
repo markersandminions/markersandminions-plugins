@@ -42,9 +42,9 @@ function mmtg_choices() {
  */
 function mmtg_editions() {
 	return array(
-		'n26'  => array( '2026 Edition', array( 8516698, 1071673 ) ),                  // Edition: 2026 Edition
-		'n22'  => array( '2022 Edition', array( 22821551, 1071673 ) ),                 // Edition: 2022 Edition
-		'n21'  => array( '2021 Edition', array( 22821558, 1071673 ) ),                 // Edition: 2021 Edition
+		'n26'  => array( '2026 National', array( 8516698, 1071673 ) ),                  // Edition: 2026 Edition
+		'n22'  => array( '2022 National', array( 22821551, 1071673 ) ),                 // Edition: 2022 Edition
+		'n21'  => array( '2021 National', array( 22821558, 1071673 ) ),                 // Edition: 2021 Edition
 		'fl26' => array( 'Florida 2026 Edition', array( 22821817, 1071673 ) ),         // Edition: Florida 2026 Edition
 		'fl22' => array( 'Florida 2022 Edition', array( 22821814, 1071673 ) ),         // Edition: Florida 2022 Edition
 		'ca'   => array( '2017 California + 2018 National', array( 23170444, 1071673 ) ), // Edition: 2017 CA + 2018 National
