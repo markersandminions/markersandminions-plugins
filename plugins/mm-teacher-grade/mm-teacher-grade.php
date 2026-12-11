@@ -91,14 +91,14 @@ function mmtg_field_html( $picked = array(), $required = true ) {
 			$names[] = $c[0];
 		}
 	}
-	$h  = '<fieldset class="mmtg-field form-row form-row-wide" id="mm_teach_grades_field">';
-	$h .= '<legend class="mmtg-q">What grade do you teach?' . ( $required ? ' <abbr class="required" title="required">*</abbr>' : '' ) . '</legend>';
+	$h  = '<div class="mmtg-field form-row form-row-wide" id="mm_teach_grades_field" role="group" aria-label="What grade do you teach?">';
+	$h .= '<label class="mmtg-q">What grade do you teach?' . ( $required ? ' <abbr class="required" title="required">*</abbr>' : '' ) . '</label>';
 	$h .= '<details class="mmtg-dd"><summary class="mmtg-box" data-empty="Pick all that apply">' . esc_html( $names ? implode( ', ', $names ) : 'Pick all that apply' ) . '</summary>';
 	$h .= '<span class="mmtg-list">';
 	foreach ( mmtg_choices() as $key => $c ) {
 		$h .= '<label class="mmtg-row"><input type="checkbox" name="mm_teach_grades[]" value="' . esc_attr( $key ) . '"' . checked( in_array( (string) $key, $picked, true ), true, false ) . '> <span>' . esc_html( $c[0] ) . '</span></label>';
 	}
-	$h .= '</span></details></fieldset>';
+	$h .= '</span></details></div>';
 	return $h;
 }
 
@@ -126,7 +126,7 @@ function mmtg_css() {
 	$done = true;
 	echo '<style>
 .mmtg-field{border:0;padding:0;margin:0 0 14px;min-width:0}
-.mmtg-q{display:block;font-weight:600;padding:0;margin:0 0 6px;font-size:1em}
+.mmtg-q{display:block}
 .mmtg-dd{position:relative}
 .mmtg-box{display:block;width:100%;box-sizing:border-box;border:1px solid #c7c7c7;border-radius:4px;padding:10px 36px 10px 12px;background:#fff;font-size:1em;line-height:1.4;color:inherit;cursor:pointer}
 .mmtg-dd>summary{list-style:none;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
