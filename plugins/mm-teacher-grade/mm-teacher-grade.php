@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Markers and Minions Teacher Grade
- * Description: Asks "What grade do you teach?" and "Which Benchmark Advance edition do you use?" when a teacher makes an account or checks out, saves both on their account, and tags them in Kit with the matching grade and edition tags.
- * Version: 1.1.1
+ * Description: Asks "What grade do you teach?" and "Which Benchmark Advance edition do you use?" when a teacher makes an account or checks out, saves both on their account, and tags them in Kit with the matching grade and edition tags. Daily Quest families get the Parent and Daily Quest Subscriber tags instead.
+ * Version: 1.2.0
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
  */
@@ -458,3 +458,91 @@ add_action( 'admin_menu', function () {
 		echo '</tbody></table><h2>Kit log</h2><pre style="white-space:pre-wrap;background:#fff;padding:12px;max-height:420px;overflow:auto">' . esc_html( implode( "\n", array_reverse( (array) get_option( MMTG_LOG, array() ) ) ) ) . '</pre></div>';
 	} );
 } );
+
+/* ---- Daily Quest families in Kit ------------------------------------------- */
+
+/**
+ * Daily Quest buyers are homeschool families, not teachers, so they skip the teacher questions and get
+ * these two Kit tags instead: Parent (27199960) and Daily Quest Subscriber (27331507, made Dec 13 2026).
+ * Teacher emails in Kit exclude Daily Quest Subscriber.
+ */
+function mmtg_dq_tags() {
+	return array( 27199960, 27331507 );
+}
+
+/** True when the order holds a Daily Quest product (the ids set in Daily Quest's settings). */
+function mmtg_order_has_daily_quest( $order ) {
+	if ( ! $order || ! class_exists( 'MMWL_Settings' ) ) {
+		return false;
+	}
+	$ids = array_merge( MMWL_Settings::id_list( 'product_ids' ), MMWL_Settings::id_list( 'portfolio_product_ids' ) );
+	if ( ! $ids ) {
+		return false;
+	}
+	foreach ( $order->get_items() as $item ) {
+		if ( in_array( (int) $item->get_product_id(), $ids, true ) || in_array( (int) $item->get_variation_id(), $ids, true ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+// A paid (or $0) Daily Quest order queues the Kit tags a moment later, so checkout never waits on Kit.
+add_action( 'woocommerce_order_status_changed', function ( $order_id, $from, $to, $order ) {
+	if ( ! in_array( $to, array( 'processing', 'completed' ), true ) || ! $order || $order->get_meta( '_mmtg_dq_kit' ) ) {
+		return;
+	}
+	if ( ! mmtg_order_has_daily_quest( $order ) ) {
+		return;
+	}
+	if ( ! wp_next_scheduled( 'mmtg_dq_kit', array( (int) $order_id ) ) ) {
+		wp_schedule_single_event( time() + 30, 'mmtg_dq_kit', array( (int) $order_id ) );
+	}
+}, 10, 4 );
+
+add_action( 'mmtg_dq_kit', 'mmtg_dq_send_to_kit' );
+
+function mmtg_dq_send_to_kit( $order_id ) {
+	$order = wc_get_order( $order_id );
+	if ( ! $order || $order->get_meta( '_mmtg_dq_kit' ) ) {
+		return;
+	}
+	$email = sanitize_email( $order->get_billing_email() );
+	if ( ! $email ) {
+		return;
+	}
+	if ( ! function_exists( 'mm_wl_kit' ) || ! function_exists( 'mm_wl_kit_find' ) || ! function_exists( 'mm_wl_kit_auth' ) || ! mm_wl_kit_auth() ) {
+		mmtg_log( 'Kit is not connected, Daily Quest tags not sent for order ' . $order_id );
+		return;
+	}
+	$kit = mm_wl_kit_find( $email );
+	if ( $kit && in_array( $kit['state'], array( 'cancelled', 'bounced', 'complained' ), true ) ) {
+		mmtg_log( $email . ' unsubscribed from Kit before, so no Daily Quest tags were added (order ' . $order_id . ')' );
+		$order->update_meta_data( '_mmtg_dq_kit', 'skipped' );
+		$order->save();
+		return;
+	}
+	if ( ! $kit ) {
+		$made = mm_wl_kit( 'POST', 'subscribers', array( 'email_address' => $email, 'first_name' => $order->get_billing_first_name() ) );
+		$kit  = ( is_array( $made ) && ! empty( $made['subscriber'] ) ) ? $made['subscriber'] : mm_wl_kit_find( $email );
+		if ( ! $kit ) {
+			mmtg_log( 'Could not add ' . $email . ' to Kit for Daily Quest order ' . $order_id . ', will try again in an hour' );
+			wp_schedule_single_event( time() + HOUR_IN_SECONDS, 'mmtg_dq_kit', array( (int) $order_id ) );
+			return;
+		}
+	}
+	$done = array();
+	foreach ( mmtg_dq_tags() as $tag ) {
+		if ( null !== mm_wl_kit( 'POST', 'tags/' . $tag . '/subscribers', array( 'email_address' => $email ) ) ) {
+			$done[] = $tag;
+		}
+	}
+	if ( count( $done ) < count( mmtg_dq_tags() ) ) {
+		mmtg_log( $email . ' Daily Quest tags only partly sent (order ' . $order_id . '), will try again in an hour' );
+		wp_schedule_single_event( time() + HOUR_IN_SECONDS, 'mmtg_dq_kit', array( (int) $order_id ) );
+		return;
+	}
+	$order->update_meta_data( '_mmtg_dq_kit', gmdate( 'Y-m-d H:i' ) );
+	$order->save();
+	mmtg_log( $email . ' tagged in Kit as a Daily Quest family (Parent, Daily Quest Subscriber), order ' . $order_id );
+}
