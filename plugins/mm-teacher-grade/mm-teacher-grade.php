@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Markers and Minions Teacher Grade
  * Description: Asks "What grade do you teach?" and "Which Benchmark Advance edition do you use?" when a teacher makes an account or checks out, saves both on their account, and tags them in Kit with the matching grade and edition tags.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
  */
@@ -145,13 +145,36 @@ document.addEventListener("click",function(e){document.querySelectorAll(".mmtg-d
 </script>';
 }
 
-/** Who still needs to be asked at checkout: anyone signed out, or signed in with no grade saved. */
+/** True when the cart holds only Daily Quest products (families, not teachers), so the teacher questions are skipped. */
+function mmtg_cart_is_daily_quest_only() {
+	if ( ! class_exists( 'MMWL_Settings' ) || ! function_exists( 'WC' ) || ! WC()->cart || WC()->cart->is_empty() ) {
+		return false;
+	}
+	$ids = array_merge( MMWL_Settings::id_list( 'product_ids' ), MMWL_Settings::id_list( 'portfolio_product_ids' ) );
+	if ( ! $ids ) {
+		return false;
+	}
+	foreach ( WC()->cart->get_cart() as $item ) {
+		if ( ! in_array( (int) $item['product_id'], $ids, true ) && ! in_array( (int) $item['variation_id'], $ids, true ) ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/** Who still needs to be asked at checkout: anyone signed out, or signed in with no grade saved. Never Daily Quest families. */
 function mmtg_needs_ask() {
+	if ( mmtg_cart_is_daily_quest_only() ) {
+		return false;
+	}
 	return ! is_user_logged_in() || ! mmtg_get( get_current_user_id() );
 }
 
 /** Same for the edition question. */
 function mmtg_needs_ed() {
+	if ( mmtg_cart_is_daily_quest_only() ) {
+		return false;
+	}
 	return ! is_user_logged_in() || ! mmtg_get_ed( get_current_user_id() );
 }
 

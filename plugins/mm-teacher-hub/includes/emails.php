@@ -28,8 +28,11 @@ add_filter( 'woocommerce_email_heading_customer_new_account', function () {
 
 /** New accounts use the email address as the username (checkout sign ups too). */
 add_filter( 'woocommerce_new_customer_username', function ( $username, $email ) {
-	if ( is_email( $email ) && ! username_exists( $email ) ) {
-		return sanitize_user( $email, false );
+	// Only when the email is a valid WordPress username as is. An email with a "+" (or other
+	// characters WordPress won't allow in usernames) keeps WooCommerce's own generated username,
+	// so checkout never stops with "Please enter a valid account username."
+	if ( is_email( $email ) && ! username_exists( $email ) && sanitize_user( $email, true ) === $email ) {
+		return $email;
 	}
 	return $username;
 }, 10, 2 );
