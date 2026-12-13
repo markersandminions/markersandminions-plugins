@@ -173,6 +173,78 @@ add_action( 'woocommerce_store_api_checkout_update_order_from_request', function
 	);
 }, 1, 2 );
 
+/*
+ * Coupon "used by" clean-up (Dec 13 2026). WooCommerce records who used a coupon by
+ * email for a signed-out checkout, then takes it back by account ID when the order is
+ * cancelled. When an Apple Pay order was added to an existing account (above), those
+ * two don't match, so a cancelled order kept blocking that family's one use. This
+ * drops any "used by" entry that no live order backs up.
+ */
+function mmmd_reconcile_coupon_used_by( $code ) {
+	global $wpdb;
+	$coupon_id = wc_get_coupon_id_by_code( $code );
+	if ( ! $coupon_id ) {
+		return;
+	}
+	$order_ids = $wpdb->get_col( $wpdb->prepare(
+		"SELECT DISTINCT order_id FROM {$wpdb->prefix}woocommerce_order_items WHERE order_item_type = 'coupon' AND LOWER(order_item_name) = %s",
+		strtolower( $code )
+	) );
+	$live = array();
+	foreach ( $order_ids as $order_id ) {
+		$order = wc_get_order( $order_id );
+		if ( ! $order || ! $order->has_status( array( 'pending', 'on-hold', 'processing', 'completed' ) ) ) {
+			continue;
+		}
+		if ( $order->get_customer_id() ) {
+			$live[] = (string) $order->get_customer_id();
+		}
+		if ( $order->get_billing_email() ) {
+			$live[] = strtolower( $order->get_billing_email() );
+		}
+	}
+	$rows    = $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = '_used_by'", $coupon_id ) );
+	$removed = 0;
+	foreach ( $rows as $row ) {
+		if ( ! in_array( strtolower( (string) $row->meta_value ), $live, true ) ) {
+			delete_metadata_by_mid( 'post', $row->meta_id );
+			$removed++;
+		}
+	}
+	if ( $removed ) {
+		$left = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = '_used_by'", $coupon_id ) );
+		$used = (int) get_post_meta( $coupon_id, 'usage_count', true );
+		if ( $used > $left ) {
+			update_post_meta( $coupon_id, 'usage_count', $left );
+		}
+		clean_post_cache( $coupon_id );
+		wp_cache_delete( WC_Cache_Helper::get_cache_prefix( 'coupons' ) . 'coupon_id_from_code_' . $code, 'coupons' );
+	}
+}
+
+foreach ( array( 'cancelled', 'failed' ) as $mmmd_status ) {
+	add_action( 'woocommerce_order_status_' . $mmmd_status, function ( $order_id ) {
+		$order = wc_get_order( $order_id );
+		if ( ! $order ) {
+			return;
+		}
+		foreach ( $order->get_coupon_codes() as $code ) {
+			mmmd_reconcile_coupon_used_by( $code );
+		}
+	}, 99 );
+}
+
+// One-time clean-up of the two Daily Quest codes.
+add_action( 'admin_init', function () {
+	if ( get_option( 'mmmd_coupon_reconcile_20261213' ) || ! current_user_can( 'manage_woocommerce' ) ) {
+		return;
+	}
+	update_option( 'mmmd_coupon_reconcile_20261213', time(), false );
+	foreach ( array( 'foundingfamily', 'dqfreeday' ) as $code ) {
+		mmmd_reconcile_coupon_used_by( $code );
+	}
+} );
+
 add_action( 'wp_footer', function () {
 	if ( ! mmmd_xc_is_checkout() ) {
 		return;
