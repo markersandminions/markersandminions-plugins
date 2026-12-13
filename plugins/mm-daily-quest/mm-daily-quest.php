@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Markers and Minions Daily Quest
  * Description: Daily Quest. A daily adaptive English language arts practice game for homeschool kids, with a parent dashboard. Lives at /daily-quest/ and uses WooCommerce logins.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: Markers and Minions
  * Requires PHP: 7.4
  * Text Domain: mm-daily-quest
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MMWL_VERSION', '1.2.0' );
+define( 'MMWL_VERSION', '1.3.0' );
 define( 'MMWL_DB_VERSION', '2' );
 define( 'MMWL_FILE', __FILE__ );
 define( 'MMWL_DIR', plugin_dir_path( __FILE__ ) );
@@ -27,6 +27,7 @@ require_once MMWL_DIR . 'includes/class-mmwl-rest.php';
 require_once MMWL_DIR . 'includes/class-mmwl-app.php';
 require_once MMWL_DIR . 'includes/class-mmwl-admin.php';
 require_once MMWL_DIR . 'includes/class-mmwl-receipt.php';
+require_once MMWL_DIR . 'includes/class-mmwl-welcome.php';
 
 register_activation_hook( __FILE__, 'mmwl_activate' );
 register_deactivation_hook( __FILE__, 'mmwl_deactivate' );
@@ -53,6 +54,7 @@ add_action( 'plugins_loaded', function () {
 	MMWL_Rest::init();
 	MMWL_Admin::init();
 	MMWL_Receipt::init();
+	MMWL_Welcome::init();
 } );
 
 // Retention: remove children nobody has opened for the retention period, and data of deleted accounts.
