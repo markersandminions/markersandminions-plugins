@@ -18,7 +18,7 @@ class MMWL_Welcome {
 		add_action( 'woocommerce_before_thankyou', array( __CLASS__, 'thankyou' ), 5 );
 		add_action( 'woocommerce_email_order_details', array( __CLASS__, 'email_block' ), 5, 4 );
 		add_action( 'woocommerce_account_dashboard', array( __CLASS__, 'dashboard_card' ), 2 );
-		add_action( 'woocommerce_before_account_downloads', array( __CLASS__, 'downloads_card' ), 5 );
+		add_action( 'woocommerce_account_downloads_endpoint', array( __CLASS__, 'downloads_card' ), 5 );
 		add_filter( 'woocommerce_account_menu_items', array( __CLASS__, 'menu_item' ), 30 );
 		add_filter( 'woocommerce_get_endpoint_url', array( __CLASS__, 'menu_url' ), 10, 2 );
 	}

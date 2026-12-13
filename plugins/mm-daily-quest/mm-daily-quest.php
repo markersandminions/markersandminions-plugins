@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Markers and Minions Daily Quest
  * Description: Daily Quest. A daily adaptive English language arts practice game for homeschool kids, with a parent dashboard. Lives at /daily-quest/ and uses WooCommerce logins.
- * Version: 1.3.0
+ * Version: 1.3.1
  * Author: Markers and Minions
  * Requires PHP: 7.4
  * Text Domain: mm-daily-quest
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MMWL_VERSION', '1.3.0' );
+define( 'MMWL_VERSION', '1.3.1' );
 define( 'MMWL_DB_VERSION', '2' );
 define( 'MMWL_FILE', __FILE__ );
 define( 'MMWL_DIR', plugin_dir_path( __FILE__ ) );
