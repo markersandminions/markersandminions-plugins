@@ -201,6 +201,10 @@ function mmmd_reconcile_coupon_used_by( $code ) {
 		}
 		if ( $order->get_billing_email() ) {
 			$live[] = strtolower( $order->get_billing_email() );
+			$user   = get_user_by( 'email', $order->get_billing_email() );
+			if ( $user ) {
+				$live[] = (string) $user->ID;
+			}
 		}
 	}
 	$rows    = $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = '_used_by'", $coupon_id ) );
