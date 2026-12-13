@@ -132,11 +132,53 @@ add_filter( 'woocommerce_checkout_show_terms', function ( $show ) {
 	return $show;
 }, 99 );
 
+/*
+ * $0 checkouts (Dec 13 2026). Stripe sets up the card form and the Apple Pay and
+ * Google Pay buttons in "payment" mode when the total is above $0 and in "setup" mode
+ * at $0, and it can't switch after the page loads. When a coupon takes the total to
+ * $0 on the page (or back up), paying fails with "Payment details were collected
+ * through Stripe Elements in payment mode and cannot be confirmed with a Setup Intent".
+ * So: the checkout reloads itself when the total crosses $0 (keeping what was typed),
+ * Apple Pay and Google Pay are hidden at $0 (the card form saves the card instead),
+ * and a $0 wallet checkout is stopped before any order or subscription is made.
+ */
+function mmmd_xc_cart_total() {
+	return ( function_exists( 'WC' ) && WC()->cart ) ? (float) WC()->cart->get_total( 'edit' ) : 0.0;
+}
+
+add_filter( 'wcpay_payment_request_is_cart_supported', function ( $supported ) {
+	if ( $supported && mmmd_xc_is_checkout() && WC()->cart && ! WC()->cart->is_empty() && mmmd_xc_cart_total() <= 0 ) {
+		return false;
+	}
+	return $supported;
+}, 99 );
+
+add_filter( 'woocommerce_update_order_review_fragments', function ( $fragments ) {
+	$fragments['#mmmd-cart-total'] = '<span id="mmmd-cart-total" data-total="' . esc_attr( mmmd_xc_cart_total() ) . '" hidden></span>';
+	return $fragments;
+} );
+
+add_action( 'woocommerce_store_api_checkout_update_order_from_request', function ( $order, $request = null ) {
+	if ( ! $order instanceof WC_Order || (float) $order->get_total() > 0 ) {
+		return;
+	}
+	$method = $request instanceof WP_REST_Request ? (string) $request->get_param( 'payment_method' ) : '';
+	if ( 'woocommerce_payments' !== $method || ! class_exists( '\Automattic\WooCommerce\StoreApi\Exceptions\RouteException' ) ) {
+		return;
+	}
+	throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException(
+		'mmmd_express_zero_total',
+		'Apple Pay and Google Pay can\'t be used when today\'s total is $0. Please close this and enter your card in the card form on the checkout page. You won\'t be charged today.',
+		400
+	);
+}, 1, 2 );
+
 add_action( 'wp_footer', function () {
 	if ( ! mmmd_xc_is_checkout() ) {
 		return;
 	}
 	?>
+	<span id="mmmd-cart-total" data-total="<?php echo esc_attr( mmmd_xc_cart_total() ); ?>" hidden></span>
 	<style>
 		.mmmd-coupon { margin: 18px 0 14px; }
 		.mmmd-coupon label { display:block; font-weight:600; margin-bottom:6px; }
@@ -145,6 +187,7 @@ add_action( 'wp_footer', function () {
 		.mmmd-coupon__row .button { border-radius:8px; padding:10px 18px; }
 		.mmmd-coupon__msg .woocommerce-error, .mmmd-coupon__msg .woocommerce-message, .mmmd-coupon__msg .woocommerce-info { margin:10px 0 0; }
 		#order_review > .woocommerce-terms-and-conditions-wrapper { margin: 6px 0 16px; }
+		.mmmd-hide-wallets { display:none !important; }
 	</style>
 	<script>
 	(function ($) {
@@ -166,6 +209,36 @@ add_action( 'wp_footer', function () {
 				$(document.body).trigger('update_checkout', { update_shipping_method: false });
 			}).always(function () { $box.removeClass('processing').unblock(); });
 		}
+		// Reload when the total crosses $0, so Stripe sets up the right kind of form.
+		var KEY = 'mmmd_checkout_fields';
+		function totalNow() { var t = $('#mmmd-cart-total').data('total'); return t === undefined ? null : parseFloat(t); }
+		var startTotal = totalNow();
+		function toggleWallets(t) { $('.wcpay-express-checkout-wrapper').toggleClass('mmmd-hide-wallets', t !== null && t <= 0); }
+		toggleWallets(startTotal);
+		$(document.body).on('updated_checkout', function () {
+			var t = totalNow();
+			toggleWallets(t);
+			if (t === null || startTotal === null) { return; }
+			if ((t <= 0) !== (startTotal <= 0)) {
+				var keep = {};
+				$('form.checkout').find('input[type=text], input[type=email], input[type=tel], textarea, select').each(function () {
+					if (this.name && this.value) { keep[this.name] = this.value; }
+				});
+				try { sessionStorage.setItem(KEY, JSON.stringify(keep)); } catch (e) {}
+				$('form.checkout').block({ message: null, overlayCSS: { background: '#fff', opacity: 0.6 } });
+				window.location.reload();
+			}
+		});
+		try {
+			var kept = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+			sessionStorage.removeItem(KEY);
+			if (kept) {
+				$.each(kept, function (name, val) {
+					var $f = $('form.checkout').find('[name="' + name.replace(/"/g, '') + '"]').first();
+					if ($f.length && !$f.val()) { $f.val(val).trigger('change'); }
+				});
+			}
+		} catch (e) {}
 		$(document).on('click', '#mmmd-coupon-apply', function (e) { e.preventDefault(); apply(); });
 		$(document).on('keydown', '#mmmd-coupon-code', function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
 	})(jQuery);
