@@ -951,14 +951,15 @@ function resumeT(){
  return null;
 }
 function wsTry(w,i){
- var fw=['Understand','Diagnose','Curate','Design','Refine'],dn=fw.filter(function(f,j){return S.ps['w:'+w.key+':'+j]}).length,wb=!!S.checks[2],w_=S.watched[i],r_=S.reflected[i];
- var hand=w.hand.length?'<div class="row" style="gap:8px;align-items:center"><span class="muted" style="font-size:15px">This workshop’s handouts:</span>'+w.hand.map(function(h){return '<button class="chip" data-a="dl-hand" data-u="'+esc(h[2]||'')+'">'+ic('dl',16)+' '+esc(h[0])+'</button>'}).join('')+'</div>':'';
- var r1='<div class="wrow'+(wb?' done':'')+'"><span class="tn">'+(wb?tick:'1')+'</span><div class="wrb"><b>Download The Thinking Workbook</b><span class="muted">One page per step, so you always know which page goes with the part of the video you are on.</span></div><button class="btn ghost sm" data-a="dl-workbook">'+ic('dl',16)+' '+(wb?'Download again':'Download')+'</button></div>';
- var r2='<div class="wrow cur'+(dn===5?' done':'')+'"><span class="tn">'+(dn===5?tick:'2')+'</span><div class="wrb"><b>Plan along with each step</b><span class="muted">Tick each step when you finish that page of your workbook.</span></div><span class="tlab on">'+dn+' of 5</span>'
-  +'<div class="w5">'+fw.map(function(f,j){var on=!!S.ps['w:'+w.key+':'+j];return '<button class="check w5c '+RK[j]+'" role="checkbox" aria-checked="'+on+'" data-a="w5" data-k="'+esc(w.key)+'" data-i="'+j+'"><span class="dot">'+(on?tick:'')+'</span>'+esc(WD('fw.'+j,f))+'</button>'}).join('')+'</div>'+hand+'</div>';
- var r3='<div class="wrow'+(r_?' done':'')+'"><span class="tn">'+(r_?tick:'3')+'</span><div class="wrb"><b>Fill in your Planning Reflection</b><span class="muted">'+(r_?'Done. Your '+w.h+' PD hours are ready.':w_?'It takes about three minutes and finishes your '+w.h+' PD hours.':'Opens when you finish watching the video, and it finishes your '+w.h+' PD hours.')+'</span></div>'
+ var fw=['Understand','Diagnose','Curate','Design','Refine'],dn=fw.filter(function(f,j){return S.ps['w:'+w.key+':'+j]}).length,wb=!!S.ps['wb:'+w.key],w_=S.watched[i],r_=S.reflected[i],n=0;
+ var num=function(d){n++;return '<span class="tn">'+(d?tick:n)+'</span>'};
+ var r1='<div class="wrow'+(wb?' done':'')+'">'+num(wb)+'<div class="wrb"><b>Download The Thinking Workbook</b><span class="muted">One page per step, so you always know which page goes with the part of the video you are on.</span></div><button class="btn ghost sm" data-a="dl-workbook" data-k="'+esc(w.key)+'">'+ic('dl',16)+' '+(wb?'Download again':'Download')+'</button></div>';
+ var r2=w.hand.length?'<div class="wrow">'+num(false)+'<div class="wrb"><b>Additional handouts</b><span class="muted">Extra printables for the strategies in this workshop.</span></div><div class="hrow">'+w.hand.map(function(h){return '<button class="chip" data-a="dl-hand" data-u="'+esc(h[2]||'')+'">'+ic('dl',16)+' '+esc(h[0])+'</button>'}).join('')+'</div></div>':'';
+ var r3='<div class="wrow cur'+(dn===5?' done':'')+'">'+num(dn===5)+'<div class="wrb"><b>Plan along with each step</b><span class="muted">Tick each step when you finish that page of your workbook.</span></div><span class="tlab on">'+dn+' of 5</span>'
+  +'<div class="w5">'+fw.map(function(f,j){var on=!!S.ps['w:'+w.key+':'+j];return '<button class="check w5c '+RK[j]+'" role="checkbox" aria-checked="'+on+'" data-a="w5" data-k="'+esc(w.key)+'" data-i="'+j+'"><span class="dot">'+(on?tick:'')+'</span>'+esc(WD('fw.'+j,f))+'</button>'}).join('')+'</div></div>';
+ var r4='<div class="wrow'+(r_?' done':'')+'">'+num(r_)+'<div class="wrb"><b>Fill in your Planning Reflection</b><span class="muted">'+(r_?'Done. Your '+w.h+' PD hours are ready.':w_?'It takes about three minutes and finishes your '+w.h+' PD hours.':'Opens when you finish watching the video, and it finishes your '+w.h+' PD hours.')+'</span></div>'
   +(r_?'<button class="btn" data-a="view-cert" data-i="'+i+'">View my certificate</button>':w_?'<button class="btn" data-a="reflect" data-i="'+i+'">Open the reflection</button>':'<button class="btn" disabled>'+ic('lock',18)+' Locked</button>')+'</div>';
- return '<section class="tbox"><div><h2>Plan your unit alongside this one</h2><p class="lede">Pause the video at each step and fill in that page of The Thinking Workbook with your own unit, then finish with the Planning Reflection to get your certificate.</p></div><div class="stack" style="gap:12px">'+r1+r2+r3+'</div></section>';
+ return '<section class="tbox"><div><h2>Plan your unit alongside this one</h2><p class="lede">Pause the video at each step and fill in that page of The Thinking Workbook with your own unit, then finish with the Planning Reflection to get your certificate.</p></div><div class="stack" style="gap:12px">'+r1+r2+r3+r4+'</div></section>';
 }
 function vTried(){
  var d=S.tf,mine=S.tried.filter(function(t){return t.me});
@@ -1113,7 +1114,7 @@ document.addEventListener('click',function(e){
  var a=el.dataset.a,i=el.dataset.i,v=el.dataset.v;
  if(a==='go')go(v);
  else if(a==='toggle'){S.checks[+i]=!S.checks[+i];render()}
- else if(a==='dl-workbook'){S.checks[2]=true;render();if(MM.workbook){window.open(MM.workbook,'_blank')}else toast('The workbook is not uploaded yet.')}
+ else if(a==='dl-workbook'){var wk=el.dataset.k||'',wu=(wk&&MM.wbs&&MM.wbs[wk])||MM.workbook;S.checks[2]=true;if(wk)S.ps['wb:'+wk]=true;render();if(wu){window.open(wu,'_blank')}else toast('The workbook is not uploaded yet.')}
  else if(a==='dl-hand'){if(el.dataset.u)window.open(el.dataset.u,'_blank');else toast('That file is not uploaded yet.')}
  else if(a==='dl-cert'){window.print()}
  else if(a==='open-workshop'){S.view='workshops';S.workshop=+i;S.rf=null;S.cert=null;P.t=0;render();window.scrollTo(0,0)}

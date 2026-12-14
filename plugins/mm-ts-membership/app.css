@@ -771,4 +771,14 @@ html body .tsm{
  @media (prefers-reduced-motion:reduce){.vc,.pc,.cont2,.btn,.arr button{transition:none}.vc:hover,.pc:hover,.cont2:hover,.btn:hover{transform:none}.scroller{scroll-behavior:auto}}
 
  main.still *,main.still{animation:none!important}
+ /* 0.23.3: workshop steps. The theme and Elementor turn every button's text white on hover and focus, so these set their own colors. Wider step buttons so "Understand" has room. */
+ .w5{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+ .tbox .w5 .w5c{color:var(--site-text)}
+ .tbox .w5 .w5c:hover,.tbox .w5 .w5c:focus,.tbox .w5 .w5c:focus-visible{color:var(--site-text);background:#FFFFFF}
+ .tbox .w5 .w5c[aria-checked="true"],.tbox .w5 .w5c[aria-checked="true"]:hover,.tbox .w5 .w5c[aria-checked="true"]:focus,.tbox .w5 .w5c[aria-checked="true"]:focus-visible{color:var(--site-text);background:var(--kt)}
+ .tbox .wrow .btn.ghost.sm:hover,.tbox .wrow .btn.ghost.sm:focus,.tbox .wrow .btn.ghost.sm:focus-visible{color:var(--site-tealtext);background:#D9E9E6}
+ .tbox .wrow .chip,.tbox .wrow .chip:hover,.tbox .wrow .chip:focus,.tbox .wrow .chip:focus-visible{color:var(--site-text)}
+ .tbox .wrow .chip:hover,.tbox .wrow .chip:focus,.tbox .wrow .chip:focus-visible{background:#DCE9E7}
+ .tbox .hrow{display:flex;flex-wrap:wrap;gap:8px}
+ @media (max-width:420px){.w5{grid-template-columns:1fr 1fr}}
 }
