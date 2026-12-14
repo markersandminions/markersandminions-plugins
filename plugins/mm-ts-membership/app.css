@@ -587,8 +587,6 @@ html body .tsm{
  .tbox .w5c[aria-checked="true"],.tbox .w5c[aria-checked="true"]:hover,.tbox .w5c[aria-checked="true"]:focus,.tbox .w5c[aria-checked="true"]:focus-visible{background:var(--kt)}
  .tbox .btn.ghost.sm:hover,.tbox .btn.ghost.sm:focus,.tbox .btn.ghost.sm:focus-visible{color:var(--site-tealtext);background:#D9E9E6}
  .tbox .hrow{display:flex;flex-wrap:wrap;gap:8px}
- .tbox .chip,.tbox .chip:hover,.tbox .chip:focus,.tbox .chip:focus-visible{color:var(--site-text)}
- .tbox .chip:hover,.tbox .chip:focus,.tbox .chip:focus-visible{background:#DCE9E7}
  @media (max-width:420px){.w5{grid-template-columns:1fr 1fr}}
 
  /* 0.21.4: path cards and the workshop step ticks wear the Thinking Framework step colors from the Home roadmap */

@@ -2,12 +2,12 @@
 /**
  * Plugin Name: The Thinking Space Membership
  * Description: The Thinking Space members area at /thinking-space/. Hidden from everyone but admins and test members until "Go live" is ticked under Thinking Space > Settings. Videos come from Bunny Stream and are matched to lessons under Thinking Space > Videos.
- * Version: 0.23.3
+ * Version: 0.23.4
  * Author: Markers and Minions
  */
 if(!defined('ABSPATH'))exit;
 define('MMTSM_DIR',plugin_dir_path(__FILE__));
-define('MMTSM_VER','0.23.3');
+define('MMTSM_VER','0.23.4');
 if(file_exists(MMTSM_DIR.'feedback/feedback.php'))require_once MMTSM_DIR.'feedback/feedback.php'; // Member feedback, added Dec 10 2026
 
 /* ---------- basics ---------- */
