@@ -578,9 +578,18 @@ html body .tsm{
  .wrb{flex:1 1 300px;display:flex;flex-direction:column;gap:3px}
  .wrb b{font-size:17px}
  .wrb .muted{font-size:15px}
- .w5{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+ .w5{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
  .w5c{min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:15px;gap:10px}
  .w5c .dot{flex:0 0 22px;width:22px;height:22px;border-width:2px}
+ .w5c[aria-checked="true"]{border-color:var(--k)}
+ /* The theme and Elementor color every button white on hover and focus, so the workshop step buttons set their own text and background */
+ .tbox .w5c,.tbox .w5c:hover,.tbox .w5c:focus,.tbox .w5c:focus-visible{color:var(--site-text);background:#FFFFFF}
+ .tbox .w5c[aria-checked="true"],.tbox .w5c[aria-checked="true"]:hover,.tbox .w5c[aria-checked="true"]:focus,.tbox .w5c[aria-checked="true"]:focus-visible{background:var(--kt)}
+ .tbox .btn.ghost.sm:hover,.tbox .btn.ghost.sm:focus,.tbox .btn.ghost.sm:focus-visible{color:var(--site-tealtext);background:#D9E9E6}
+ .tbox .hrow{display:flex;flex-wrap:wrap;gap:8px}
+ .tbox .chip,.tbox .chip:hover,.tbox .chip:focus,.tbox .chip:focus-visible{color:var(--site-text)}
+ .tbox .chip:hover,.tbox .chip:focus,.tbox .chip:focus-visible{background:#DCE9E7}
+ @media (max-width:420px){.w5{grid-template-columns:1fr 1fr}}
 
  /* 0.21.4: path cards and the workshop step ticks wear the Thinking Framework step colors from the Home roadmap */
  .tcard{border-top:6px solid var(--k,var(--site-secondary));background:color-mix(in srgb,var(--k,var(--site-secondary)) 7%,#fff)}
@@ -593,7 +602,6 @@ html body .tsm{
  .pths.top .tcl{display:none}
  .pths.top .tcards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
  .pths.top .tct{font-size:18px}
- .w5c[aria-checked="true"]{border-color:var(--k)}
  .qzp{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;padding:14px 16px;border-radius:14px;border-left:6px solid var(--k);background:color-mix(in srgb,var(--k) 10%,#fff)}
  .qzp>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}
  .qzp b{font-size:17px}

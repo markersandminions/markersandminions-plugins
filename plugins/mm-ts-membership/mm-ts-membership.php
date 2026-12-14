@@ -2,12 +2,12 @@
 /**
  * Plugin Name: The Thinking Space Membership
  * Description: The Thinking Space members area at /thinking-space/. Hidden from everyone but admins and test members until "Go live" is ticked under Thinking Space > Settings. Videos come from Bunny Stream and are matched to lessons under Thinking Space > Videos.
- * Version: 0.23.2
+ * Version: 0.23.3
  * Author: Markers and Minions
  */
 if(!defined('ABSPATH'))exit;
 define('MMTSM_DIR',plugin_dir_path(__FILE__));
-define('MMTSM_VER','0.23.2');
+define('MMTSM_VER','0.23.3');
 if(file_exists(MMTSM_DIR.'feedback/feedback.php'))require_once MMTSM_DIR.'feedback/feedback.php'; // Member feedback, added Dec 10 2026
 
 /* ---------- basics ---------- */
@@ -198,6 +198,12 @@ function mmtsm_extype_map(){
   return $out;
 }
 function mmtsm_ov(){$o=get_option('mmtsm_wsov',array());return is_array($o)?$o:array();}
+/* Each workshop can have its own Thinking Workbook (Workshops page). An empty one falls back to the workbook in Settings. */
+function mmtsm_workbook_for($wkey){$ov=mmtsm_ov();$u=$ov[$wkey]['wb']??'';return $u!==''?$u:get_option('mmtsm_workbook','');}
+function mmtsm_dl_link($k,$i=0){return esc_url_raw(rest_url('mmtsm/v1/dl')).'?k='.rawurlencode($k).'&i='.(int)$i.'&_wpnonce='.wp_create_nonce('wp_rest');}
+/* Workshop settings for the members page. File addresses stay on the server; members get download links instead. */
+function mmtsm_ov_for_members(){$out=array();foreach(mmtsm_ov() as $k=>$o){unset($o['wb']);$out[$k]=$o;}return $out;}
+function mmtsm_ws_workbook_links(){$out=array();foreach(mmtsm_ov() as $k=>$o){if(!empty($o['wb']))$out[$k]=mmtsm_dl_link('wb:'.$k);}return $out;}
 function mmtsm_xws(){$x=get_option('mmtsm_xws',array());return is_array($x)?$x:array();}
 function mmtsm_suggest($videos,$map){
   $slots=mmtsm_slots();$used=array_flip(array_values($map));$sug=array();
@@ -512,7 +518,7 @@ add_action('rest_api_init',function(){
   }));
   register_rest_route('mmtsm/v1','/dl',array('methods'=>'GET','permission_callback'=>$perm,'callback'=>function($r){
     $k=sanitize_text_field((string)$r->get_param('k'));$i=(int)$r->get_param('i');
-    if($k==='workbook')$u=get_option('mmtsm_workbook','');else{$H=mmtsm_hand();$u=$H[$k][$i]['u']??'';}
+    if($k==='workbook')$u=get_option('mmtsm_workbook','');elseif(strpos($k,'wb:')===0)$u=mmtsm_workbook_for(substr($k,3));else{$H=mmtsm_hand();$u=$H[$k][$i]['u']??'';}
     if(!$u)return new WP_Error('nofile','No file',array('status'=>404));
     $up=wp_upload_dir();
     if(strpos($u,$up['baseurl'])===0){
@@ -569,7 +575,7 @@ add_shortcode('thinking_space_membership',function(){
   }
   $hand=array();foreach(mmtsm_hand() as $hk=>$rows){foreach($rows as $hi=>$row){$hand[$hk][]=array('n'=>$row['n'],'ty'=>strtoupper(pathinfo(parse_url($row['u'],PHP_URL_PATH)?:'',PATHINFO_EXTENSION))?:'File','u'=>esc_url_raw(rest_url('mmtsm/v1/dl')).'?k='.rawurlencode($hk).'&i='.$hi.'&_wpnonce='.wp_create_nonce('wp_rest'));}}
   $wb=get_option('mmtsm_workbook','')?esc_url_raw(rest_url('mmtsm/v1/dl')).'?k=workbook&i=0&_wpnonce='.wp_create_nonce('wp_rest'):'';
-  $jp=mmtsm_join_plan($u->ID);$data['plan']=$jp==='annual'?'annual':(($jp==='monthly'||in_array(strtolower($u->user_email),array_filter(array_map('strtolower',array_map('trim',preg_split('/[\s,;]+/',(string)get_option('mmtsm_monthly',''))))),true))?'monthly':'annual');$data['links']=array('partners'=>get_option('mmtsm_url_partners',''),'billing'=>esc_url_raw((string)$mm_ji['view']),'pacing'=>function_exists('mmpp_url')?esc_url_raw(mmpp_url()):'');$data['xws']=mmtsm_xws();$data['colls']=mmtsm_colls();$data['extypes']=mmtsm_extypes();$data['extype']=mmtsm_extype_map();$data['journey']=current_user_can('manage_options')?mmtsm_journey():array();$data['wsov']=mmtsm_ov();$data['order']=function_exists('mmtsm_order')?mmtsm_order():array();$jp=mmtsm_join_plan($u->ID);$data['plan']=$jp==='annual'?'annual':(($jp==='monthly'||in_array(strtolower($u->user_email),array_filter(array_map('strtolower',array_map('trim',preg_split('/[\s,;]+/',(string)get_option('mmtsm_monthly',''))))),true))?'monthly':'annual');$data['links']=array('partners'=>get_option('mmtsm_url_partners',''),'billing'=>esc_url_raw((string)$mm_ji['view']),'pacing'=>function_exists('mmpp_url')?esc_url_raw(mmpp_url()):'');$data['teams']=$myTeams;$data['directory']=mmtsm_directory();$data['stats']=$stats;$data['triedAll']=$tried;$data['owner']=$owner;$data['hand']=$hand;$data['workbook']=$wb;$data['paths']=mmtsm_paths();$data['thumbs']=$thumbs;$data['content']=mmtsm_content_for_app();$data['legacy']=mmtsm_legacy_keys();
+  $jp=mmtsm_join_plan($u->ID);$data['plan']=$jp==='annual'?'annual':(($jp==='monthly'||in_array(strtolower($u->user_email),array_filter(array_map('strtolower',array_map('trim',preg_split('/[\s,;]+/',(string)get_option('mmtsm_monthly',''))))),true))?'monthly':'annual');$data['links']=array('partners'=>get_option('mmtsm_url_partners',''),'billing'=>esc_url_raw((string)$mm_ji['view']),'pacing'=>function_exists('mmpp_url')?esc_url_raw(mmpp_url()):'');$data['xws']=mmtsm_xws();$data['colls']=mmtsm_colls();$data['extypes']=mmtsm_extypes();$data['extype']=mmtsm_extype_map();$data['journey']=current_user_can('manage_options')?mmtsm_journey():array();$data['wsov']=mmtsm_ov_for_members();$data['wbs']=mmtsm_ws_workbook_links();$data['order']=function_exists('mmtsm_order')?mmtsm_order():array();$jp=mmtsm_join_plan($u->ID);$data['plan']=$jp==='annual'?'annual':(($jp==='monthly'||in_array(strtolower($u->user_email),array_filter(array_map('strtolower',array_map('trim',preg_split('/[\s,;]+/',(string)get_option('mmtsm_monthly',''))))),true))?'monthly':'annual');$data['links']=array('partners'=>get_option('mmtsm_url_partners',''),'billing'=>esc_url_raw((string)$mm_ji['view']),'pacing'=>function_exists('mmpp_url')?esc_url_raw(mmpp_url()):'');$data['teams']=$myTeams;$data['directory']=mmtsm_directory();$data['stats']=$stats;$data['triedAll']=$tried;$data['owner']=$owner;$data['hand']=$hand;$data['workbook']=$wb;$data['paths']=mmtsm_paths();$data['thumbs']=$thumbs;$data['content']=mmtsm_content_for_app();$data['legacy']=mmtsm_legacy_keys();
   $pid=get_the_ID();
   $mm_base=plugins_url('',__FILE__);$mm_v=MMTSM_VER.'.'.(int)@filemtime(MMTSM_DIR.'app.js');
   /* 0.17.0: the app's code loads as normal files the browser can keep, instead of being pasted into every page.

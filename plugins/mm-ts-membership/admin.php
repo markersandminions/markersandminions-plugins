@@ -236,7 +236,7 @@ function mmtsm_page_ws(){
   }
   if(isset($_POST['mmtsm_xdel'])&&check_admin_referer('mmtsm_x')){$i=(int)$_POST['mmtsm_xdel'];if(isset($X[$i])){$X[$i]['gone']=1;update_option('mmtsm_xws',$X);}echo '<div class="updated"><p>Removed from members.</p></div>';}
   if(isset($_POST['mmtsm_osave'])&&check_admin_referer('mmtsm_x')){
-    $new=array();foreach(($_POST['o']??array()) as $k=>$f){$k=sanitize_text_field($k);$new[$k]=array('t'=>sanitize_text_field(wp_unslash($f['t']??'')),'m'=>max(0,(int)($f['m']??0)),'h'=>(float)($f['h']??0),'d'=>sanitize_textarea_field(wp_unslash($f['d']??'')),'g'=>sanitize_textarea_field(wp_unslash($f['g']??'')),'ord'=>(int)($f['ord']??0),'hide'=>!empty($f['hide']));}
+    $new=array();foreach(($_POST['o']??array()) as $k=>$f){$k=sanitize_text_field($k);$new[$k]=array('t'=>sanitize_text_field(wp_unslash($f['t']??'')),'m'=>max(0,(int)($f['m']??0)),'h'=>(float)($f['h']??0),'d'=>sanitize_textarea_field(wp_unslash($f['d']??'')),'g'=>sanitize_textarea_field(wp_unslash($f['g']??'')),'ord'=>(int)($f['ord']??0),'hide'=>!empty($f['hide']),'wb'=>esc_url_raw(trim(wp_unslash($f['wb']??''))));}
     update_option('mmtsm_wsov',$new);$ov=$new;
     foreach($X as $i=>$x){if(isset($new['xw:'.$i])&&$new['xw:'.$i]['t']!==''){$X[$i]['t']=$new['xw:'.$i]['t'];if($new['xw:'.$i]['m'])$X[$i]['m']=$new['xw:'.$i]['m'];$X[$i]['d']=$new['xw:'.$i]['d'];}}
     update_option('mmtsm_xws',$X);echo '<div class="updated"><p>Saved. Members see the changes right away.</p></div>';
@@ -252,6 +252,7 @@ function mmtsm_page_ws(){
     echo '<label>Order<br><input type="number" style="width:100%" name="o['.esc_attr($k).'][ord]" value="'.esc_attr(!empty($o['ord'])?$o['ord']:'').'" ></label></div>';
     echo '<p style="margin:12px 0 4px"><label>Short description<br><textarea style="width:100%" rows="2" name="o['.esc_attr($k).'][d]">'.esc_textarea($o['d']??($it['d']??'')).'</textarea></label></p>';
     echo '<p style="margin:4px 0"><label>Learning goals (one per line, shown as "By the end you will be able to")<br><textarea style="width:100%" rows="3" name="o['.esc_attr($k).'][g]">'.esc_textarea($o['g']??'').'</textarea></label></p>';
+    echo '<p style="margin:4px 0"><label>Thinking Workbook file address for this workshop (leave empty to use the one in Settings)<br><input type="text" style="width:100%" name="o['.esc_attr($k).'][wb]" value="'.esc_attr($o['wb']??'').'" placeholder="'.esc_attr(get_option('mmtsm_workbook','')).'"></label></p>';
     echo '<p style="margin:4px 0"><label><input type="checkbox" name="o['.esc_attr($k).'][hide]" value="1" '.checked(!empty($o['hide']),true,false).'> Hide from members</label></p></div>';
   }
   echo '<p><button class="button button-primary button-hero" name="mmtsm_osave" value="1">Save workshops</button></p></form>';
