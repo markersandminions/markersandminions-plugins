@@ -2,12 +2,12 @@
 /**
  * Plugin Name: The Thinking Space Membership
  * Description: The Thinking Space members area at /thinking-space/. Hidden from everyone but admins and test members until "Go live" is ticked under Thinking Space > Settings. Videos come from Bunny Stream and are matched to lessons under Thinking Space > Videos.
- * Version: 0.23.4
+ * Version: 0.23.5
  * Author: Markers and Minions
  */
 if(!defined('ABSPATH'))exit;
 define('MMTSM_DIR',plugin_dir_path(__FILE__));
-define('MMTSM_VER','0.23.4');
+define('MMTSM_VER','0.23.5');
 if(file_exists(MMTSM_DIR.'feedback/feedback.php'))require_once MMTSM_DIR.'feedback/feedback.php'; // Member feedback, added Dec 10 2026
 
 /* ---------- basics ---------- */
@@ -250,12 +250,12 @@ add_action('rest_api_init',function(){
     $id=$wpdb->insert_id;
     if(get_option('mmtsm_notify_comments','1')!=='0'&&!current_user_can('manage_options')){
       $to=get_option('mmtsm_ask_to',get_option('admin_email'));
-      if(is_email($to)&&mmtsm_throttle_front('cmail',20,3600))wp_mail($to,'New comment in The Thinking Space','From '.mmtsm_pname($uid)." wrote:\n\n".mb_substr($x,0,600)."\n\nReply or manage comments: ".admin_url('admin.php?page=mmtsm_comments'));
+      if(is_email($to)&&mmtsm_throttle_front('cmail',20,3600))wp_mail($to,'New comment in The Thinking Space','From '.mmtsm_pname($uid)." wrote:\n\n".mb_substr(mmtsm_post_text($x),0,600)."\n\nReply or manage comments: ".admin_url('admin.php?page=mmtsm_comments'));
     }
     if(preg_match_all('/@([A-Z][a-z]+(?: [A-Z]\.)?)/',$x,$m)){
       $ids=array_merge($wpdb->get_col("SELECT DISTINCT uid FROM $t WHERE kind='comment' AND flag=0"),wp_list_pluck(mmtsm_state_users(),'ID'));
       foreach($m[1] as $nm){foreach($ids as $u){if((int)$u!==$uid&&mmtsm_pname((int)$u)===$nm){
-        $wpdb->insert($t,array('kind'=>'notice','ref'=>$ref,'uid'=>$uid,'target'=>(int)$u,'body'=>'tagged you: '.mb_substr($x,0,160),'flag'=>0,'created'=>current_time('mysql',true)));
+        $wpdb->insert($t,array('kind'=>'notice','ref'=>$ref,'uid'=>$uid,'target'=>(int)$u,'body'=>'tagged you: '.mb_substr(mmtsm_post_text($x,' · '),0,160),'flag'=>0,'created'=>current_time('mysql',true)));
       }}}
     }
     return array('ok'=>true,'id'=>$id,'a'=>mmtsm_pname($uid));
@@ -385,6 +385,27 @@ function mmtsm_paths_legacy(){
   }
   if($cur)$out[]=$cur;
   return array_values(array_filter($out,function($p){return $p['n']!==''&&$p['s'];}));
+}
+/* "I tried it" posts: the members page saves them as labeled lines ("I tried it: <strategy>", "How it went: ...", "What I tried: ...", "Next time: ...").
+   Older posts are one line ("I tried it: <words> Next time: <words>"). These split a post into its strategy and its labeled parts, keeping the member's words as written. */
+function mmtsm_try_parts($body){
+  $s=(string)$body;if(strpos($s,'I tried it:')!==0)return null;$s=ltrim(substr($s,11));
+  $labels=array('How it went','What I tried','Next time');$parts=array();
+  if(strpos($s,"\n")!==false){$lines=explode("\n",$s);$tag=trim(array_shift($lines));
+    foreach($lines as $l){if(trim($l)==='')continue;$lab='';foreach($labels as $lb){if(strpos($l,$lb.':')===0){$lab=$lb;$l=substr($l,strlen($lb)+1);break;}}$parts[]=array($lab,trim($l));}
+  }else{$k=strpos($s,' Next time: ');$tag=trim($k===false?$s:substr($s,0,$k));if($k!==false)$parts[]=array('Next time',trim(substr($s,$k+12)));}
+  return array('tag'=>$tag,'parts'=>$parts);
+}
+function mmtsm_post_html($body){
+  $p=mmtsm_try_parts($body);if(!$p)return '<p class="mpost">'.esc_html($body).'</p>';
+  $h='<span class="mtag">'.esc_html($p['tag']).'</span>';
+  foreach($p['parts'] as $x)$h.='<p class="mpost">'.($x[0]!==''?'<b>'.esc_html($x[0]).':</b> ':'').esc_html($x[1]).'</p>';
+  return $h;
+}
+function mmtsm_post_text($body,$sep="\n"){
+  $p=mmtsm_try_parts($body);if(!$p)return (string)$body;
+  $out=array('Strategy: '.$p['tag']);foreach($p['parts'] as $x)$out[]=($x[0]!==''?$x[0].': ':'').$x[1];
+  return implode($sep,$out);
 }
 function mmtsm_notice($uid,$ref,$from,$body){global $wpdb;$wpdb->insert($wpdb->prefix.'mmtsm_items',array('kind'=>'notice','ref'=>$ref,'uid'=>$from,'target'=>$uid,'body'=>mb_substr($body,0,400),'flag'=>0,'created'=>current_time('mysql',true)));}
 /* 0.15.0: team posts are saved as members send them, so every piece of text is made safe first and number fields are forced to be numbers. */

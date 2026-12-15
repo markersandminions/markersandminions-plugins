@@ -62,6 +62,8 @@ add_action('in_admin_header',function(){
 .mdet{background:#fff;border-radius:16px;margin:0 0 12px;box-shadow:0 2px 12px rgba(31,42,42,.06)}.mdet>summary{cursor:pointer;padding:14px 20px;font-weight:700;font-size:16px;list-style:none;display:flex;gap:12px;align-items:center}
 .mdet>summary::-webkit-details-marker{display:none}.mdet table{margin:0}
 .mempty{padding:30px;text-align:center;color:#5a6a6a}
+.mc .mpost{font-size:15px;color:#1F2A2A;margin:0 0 4px;white-space:pre-line}
+.mtag{display:inline-block;margin:2px 0 6px;padding:2px 12px;border-radius:999px;background:#C9E5DE;color:#1F2A2A;font-size:13px;font-weight:700}
 .mfeed li{padding:8px 0;border-bottom:1px solid #EEF3F2;list-style:none}
 </style>';
   echo '<div class="mma-top"><h2>Thinking Space <span class="mma-pill '.($live?'live':'off').'">'.($live?'Live for members':'Private: only you and test members').'</span></h2><div class="mma-nav">';
@@ -152,7 +154,7 @@ function mmtsm_page_home(){
   $feed=array();
   foreach($rows as $r){
     $who=esc_html(mmtsm_pname((int)$r->uid));$ts=strtotime($r->created.' UTC');
-    if($r->kind==='comment')$tx=$who.' commented on <b>'.esc_html(mmtsm_ref_label($r->ref)).'</b>: '.esc_html(mb_substr($r->body,0,90));
+    if($r->kind==='comment')$tx=$who.' commented on <b>'.esc_html(mmtsm_ref_label($r->ref)).'</b>: '.esc_html(mb_substr(mmtsm_post_text($r->body,' · '),0,90));
     elseif($r->kind==='resp'){$b=json_decode($r->body,true);$tx=$who.' sent a Planning Reflection (usefulness '.(int)($b['u']??0).' of 5)';}
     else $tx=$who.' asked: '.esc_html(mb_substr($r->body,0,90));
     $feed[]=array($ts,$tx);
@@ -425,7 +427,7 @@ function mmtsm_page_comments(){
   echo '<div class="wrap"><h1>Comments</h1><div class="mact" style="margin-bottom:12px"><a class="button '.($del?'':'button-primary').'" href="'.mmtsm_aurl('mmtsm_comments').'">Live</a><a class="button '.($del?'button-primary':'').'" href="'.mmtsm_aurl('mmtsm_comments',array('deleted'=>1)).'">Deleted</a></div>';
   if(!$rows)echo '<div class="mc mempty">'.($del?'Nothing deleted.':'No comments yet. They show up here as members comment on workshops and lessons.').'</div>';
   foreach($rows as $r){
-    echo '<div class="mc"><div class="mrow" style="justify-content:space-between"><div><b>'.esc_html(mmtsm_pname((int)$r->uid)).'</b> <span style="color:#7a8a8a">on '.esc_html(mmtsm_ref_label($r->ref)).', '.esc_html(mmtsm_ago(strtotime($r->created.' UTC'))).'</span></div></div><p style="font-size:15px;color:#1F2A2A">'.esc_html($r->body).'</p><form method="post" class="mrow">';wp_nonce_field('mmtsm_c');
+    echo '<div class="mc"><div class="mrow" style="justify-content:space-between"><div><b>'.esc_html(mmtsm_pname((int)$r->uid)).'</b> <span style="color:#7a8a8a">on '.esc_html(mmtsm_ref_label($r->ref)).', '.esc_html(mmtsm_ago(strtotime($r->created.' UTC'))).'</span></div></div>'.mmtsm_post_html($r->body).'<form method="post" class="mrow">';wp_nonce_field('mmtsm_c');
     if($del)echo '<button class="button" name="mmtsm_cres" value="'.(int)$r->id.'">Restore</button>';
     else echo '<input type="text" name="reply" placeholder="Reply as Toluca" style="flex:1;min-width:240px"><button class="button button-primary" name="mmtsm_crep" value="'.(int)$r->id.'">Reply</button><button class="button" name="mmtsm_cdel" value="'.(int)$r->id.'" onclick="return confirm(\'Delete this comment?\')">Delete</button>';
     echo '</form></div>';
