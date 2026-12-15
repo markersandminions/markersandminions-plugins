@@ -10,7 +10,7 @@
  * folder, so removing that line turns all of it off.
  */
 if(!defined('ABSPATH'))exit;
-define('MMTSFB_VER','1.0.3');
+define('MMTSFB_VER','1.0.4');
 
 /* ---------- settings and stored data ---------- */
 
@@ -95,35 +95,60 @@ function mmtsfb_can_see(){
 function mmtsfb_valid_key($k){return is_string($k)&&preg_match('/^[a-z]{1,4}(:[0-9]{1,4}){1,2}$/',$k);}
 
 /* Video titles from the Thinking Space catalog. */
+/* Title, length and section for every video key a member can watch, hidden ones included,
+   so Member pulse never shows a bare key. Workshop titles use the Workshops page wording. */
 function mmtsfb_titles(){
   static $t=null;if($t!==null)return $t;
   $t=array();
+  $add=function($k,$title,$m,$g)use(&$t){if($k!==''&&!isset($t[$k]))$t[$k]=array('t'=>$title!==''?$title:$k,'m'=>(int)$m,'g'=>$g);};
   if(function_exists('mmtsm_catalog')){
-    $c=mmtsm_catalog();
-    if(!empty($c['groups'])&&is_array($c['groups'])){
-      foreach($c['groups'] as $g){
-        if(empty($g['items'])||!is_array($g['items']))continue;
-        foreach($g['items'] as $it){
-          if(isset($it['k']))$t[$it['k']]=array('t'=>isset($it['t'])?$it['t']:$it['k'],'m'=>isset($it['m'])?(int)$it['m']:0,'g'=>isset($g['t'])?$g['t']:'');
-        }
+    $c=mmtsm_catalog();$ov=function_exists('mmtsm_ov')?mmtsm_ov():array();
+    foreach((array)($c['groups']??array()) as $g){
+      foreach((array)($g['items']??array()) as $it){
+        if(!isset($it['k']))continue;$o=$ov[$it['k']]??array();
+        $add($it['k'],!empty($o['t'])?$o['t']:($it['t']??''),!empty($o['m'])?$o['m']:($it['m']??0),$g['t']??'');
       }
     }
-    if(!empty($c['course']['mods'])&&is_array($c['course']['mods'])){
-      $cn=isset($c['course']['t'])?$c['course']['t']:'Course';
-      foreach($c['course']['mods'] as $m){
-        if(empty($m['l'])||!is_array($m['l']))continue;
-        foreach($m['l'] as $it){
-          if(isset($it['k']))$t[$it['k']]=array('t'=>isset($it['t'])?$it['t']:$it['k'],'m'=>isset($it['m'])?(int)$it['m']:0,'g'=>$cn);
-        }
-      }
-    }
+    $cn=$c['course']['t']??'Course';
+    foreach((array)($c['course']['mods']??array()) as $m){foreach((array)($m['l']??array()) as $it){if(isset($it['k']))$add($it['k'],$it['t']??'',$it['m']??0,$cn);}}
+  }
+  if(function_exists('mmtsm_xws')){
+    foreach(mmtsm_xws() as $i=>$x){$k='xw:'.$i;$o=($ov??array())[$k]??array();
+      $title=!empty($o['t'])?$o['t']:($x['t']??'');if(!empty($x['gone']))$title.=' (removed from Workshops)';
+      $add($k,$title,!empty($o['m'])?$o['m']:($x['m']??0),'Workshops');}
+  }
+  if(function_exists('mmtsm_colls')){
+    foreach(mmtsm_colls() as $cl){foreach((array)($cl['items']??array()) as $it){$add('cl:'.$cl['id'].':'.$it['id'],$it['t']??'',0,'Collection: '.($cl['name']??''));}}
   }
   $extra=get_option('mmtsfb_titles',array());
-  if(is_array($extra))foreach($extra as $k=>$v){if(!isset($t[$k]))$t[$k]=array('t'=>$v,'m'=>0,'g'=>'');}
+  if(is_array($extra))foreach($extra as $k=>$v)$add($k,(string)$v,0,'');
   return $t;
 }
+function mmtsfb_title_for($k){
+  $T=mmtsfb_titles();if(isset($T[$k]))return $T[$k];
+  return array('t'=>(strpos($k,'xw:')===0?'Removed workshop':'Removed video').' ('.$k.')','m'=>0,'g'=>'');
+}
 
-/* All values of one user meta key, for members who count. user_id => value */
+/* How far each member got in each video, 0 to 100. Read from the progress the app saves on the
+   server while a member watches (every 15 seconds and at the end), so it is current without the
+   member coming back. Older numbers the feedback card sent are kept, and a number only ever goes up. */
+function mmtsfb_member_prog(){
+  $out=array();
+  foreach(mmtsfb_all_meta('mmtsm_prog') as $uid=>$p){
+    if(!is_array($p))continue;
+    foreach($p as $k=>$o){
+      if(!is_array($o))continue;$d=(float)($o['d']??0);$mx=(float)($o['max']??0);
+      if($mx>=1000000)$pct=100;elseif($d>0)$pct=(int)round(min(1,$mx/$d)*100);else continue;
+      $out[$uid][$k]=$pct;
+    }
+  }
+  foreach(mmtsfb_all_meta('mmtsfb_prog') as $uid=>$p){
+    if(!is_array($p))continue;
+    foreach($p as $k=>$pct){$pct=(int)$pct;if(!isset($out[$uid][$k])||$pct>$out[$uid][$k])$out[$uid][$k]=$pct;}
+  }
+  return $out;
+}
+
 function mmtsfb_all_meta($key){
   global $wpdb;
   $rows=$wpdb->get_results($wpdb->prepare("SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key=%s",$key));
@@ -205,7 +230,6 @@ add_action('rest_api_init',function(){
   register_rest_route($ns,'/winner',array('methods'=>'POST','callback'=>'mmtsfb_r_winner','permission_callback'=>$see));
   register_rest_route($ns,'/later',array('methods'=>'POST','callback'=>'mmtsfb_r_later','permission_callback'=>$see));
   register_rest_route($ns,'/heart',array('methods'=>'POST','callback'=>'mmtsfb_r_heart','permission_callback'=>$see));
-  register_rest_route($ns,'/prog',array('methods'=>'POST','callback'=>'mmtsfb_r_prog','permission_callback'=>$in));
 });
 
 function mmtsfb_r_me(){
@@ -289,22 +313,6 @@ function mmtsfb_r_heart(WP_REST_Request $r){
   return rest_ensure_response(array('ok'=>true,'k'=>$k,'on'=>isset($saved[$k])));
 }
 
-/* Quiet finish rates: how far a member got in each video, 0 to 100. Only ever goes up. */
-function mmtsfb_r_prog(WP_REST_Request $r){
-  $uid=get_current_user_id();$p=$r->get_param('p');
-  if(!is_array($p))return new WP_Error('mmtsfb_bad','Nothing to save.',array('status'=>400));
-  $cur=mmtsfb_meta($uid,'mmtsfb_prog');if(!is_array($cur))$cur=array();
-  $n=0;
-  foreach($p as $k=>$pct){
-    if(++$n>400)break;
-    if(!mmtsfb_valid_key($k))continue;
-    $pct=max(0,min(100,(int)$pct));
-    if(!isset($cur[$k])||$pct>$cur[$k])$cur[$k]=$pct;
-  }
-  update_user_meta($uid,'mmtsfb_prog',$cur);
-  return rest_ensure_response(array('ok'=>true,'n'=>count($cur)));
-}
-
 /* ---------- load the card script on The Thinking Space for signed-in members ---------- */
 
 add_action('wp_enqueue_scripts',function(){
@@ -353,9 +361,8 @@ function mmtsfb_vote_stats(){
 }
 
 function mmtsfb_video_stats(){
-  $titles=mmtsfb_titles();$rows=array();
-  foreach(mmtsfb_all_meta('mmtsfb_prog') as $uid=>$p){
-    if(!is_array($p))continue;
+  $rows=array();
+  foreach(mmtsfb_member_prog() as $uid=>$p){
     foreach($p as $k=>$pct){
       if(!isset($rows[$k]))$rows[$k]=array('started'=>0,'sum'=>0,'hearts'=>0);
       $rows[$k]['started']++;$rows[$k]['sum']+=(int)$pct;
@@ -367,7 +374,8 @@ function mmtsfb_video_stats(){
   }
   $out=array();
   foreach($rows as $k=>$r){
-    $out[]=array('k'=>$k,'t'=>isset($titles[$k])?$titles[$k]['t']:$k,'g'=>isset($titles[$k])?$titles[$k]['g']:'','m'=>isset($titles[$k])?$titles[$k]['m']:0,
+    $ti=mmtsfb_title_for($k);
+    $out[]=array('k'=>$k,'t'=>$ti['t'],'g'=>$ti['g'],'m'=>$ti['m'],
       'started'=>$r['started'],'avg'=>$r['started']?round($r['sum']/$r['started']):null,'hearts'=>$r['hearts']);
   }
   usort($out,function($a,$b){return ($b['hearts']<=>$a['hearts'])?:($b['started']<=>$a['started']);});
@@ -541,7 +549,7 @@ function mmtsfb_admin_page(){
   echo '<p class="muted">Members also get "Something else" with a short box. Starting a new vote replaces the current one.</p><button class="button button-primary">Open this vote</button></form></div>';
 
   $vid=mmtsfb_video_stats();
-  echo '<div class="box"><h2>Videos</h2><p class="muted">How far members get on average, and how many tapped "More like this". Finish rates fill in as members open The Thinking Space.</p><table><tr><th>Video</th><th>Length</th><th>Members who started</th><th>Average finish</th><th>Hearts</th></tr>';
+  echo '<div class="box"><h2>Videos</h2><p class="muted">How far members get on average, and how many tapped "More like this". Finish rates update while members watch.</p><table><tr><th>Video</th><th>Length</th><th>Members who started</th><th>Average finish</th><th>Hearts</th></tr>';
   if(!$vid)echo '<tr><td colspan="5" class="muted">Nothing yet.</td></tr>';
   foreach($vid as $r){
     echo '<tr><td>'.esc_html($r['t']).'<br><span class="muted">'.esc_html($r['g']).'</span></td><td>'.($r['m']?(int)$r['m'].' min':'').'</td><td>'.$r['started'].'</td><td>'.($r['avg']===null?'':'<span class="bar" style="width:'.(int)($r['avg']*0.8).'px"></span>'.$r['avg'].'%').'</td><td>'.($r['hearts']?'&#9829; '.$r['hearts']:'').'</td></tr>';
