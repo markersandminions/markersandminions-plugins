@@ -4,7 +4,6 @@
   var M=window.MMTSM;
   if(!M||!document.getElementById('app'))return;
   var API=String(M.rest||'/wp-json/mmtsm/v1/').replace(/mmtsm\/v1\/?$/,'mmtsfb/v1/');
-  var UID=String(M.uid||'0');
 
   function call(path,body,keep){
     var o={method:body?'POST':'GET',credentials:'same-origin',headers:{'X-WP-Nonce':M.nonce||''}};
@@ -16,38 +15,11 @@
   }
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function el(html){var d=document.createElement('div');d.innerHTML=html.trim();return d.firstChild;}
-  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 
   var S=null;          /* what the server says to show */
   var view=null;       /* the card as it stands in this page view */
   var W={grade:'',hard:'',like:'',wish:''};
   var hearts={};
-
-  /* ---------- quiet finish rates from the progress the app already keeps ---------- */
-  function progPayload(){
-    var p={},n=0,P=M.prog||{};
-    Object.keys(P).forEach(function(k){
-      var o=P[k];if(!o||typeof o!=='object')return;
-      var d=+o.d||0,mx=+o.max||0,pct=null;
-      if(mx>=1000000)pct=100;
-      else if(d>0)pct=Math.round(Math.min(1,mx/d)*100);
-      if(pct!==null&&n<400){p[k]=pct;n++;}
-    });
-    return n?p:null;
-  }
-  function syncProg(force){
-    var key='mmtsfb_prog_'+UID,last=+store(key)||0,now=Date.now();
-    if(!force&&now-last<6*3600*1000)return;
-    var p=progPayload();if(!p)return;
-    store(key,String(now));
-    call('prog',{p:p},true).catch(function(){store(key,'0');});
-  }
-  document.addEventListener('visibilitychange',function(){
-    if(document.visibilityState!=='hidden')return;
-    var key='mmtsfb_progh_'+UID,last=+store(key)||0;
-    if(Date.now()-last<30*60*1000)return;
-    store(key,String(Date.now()));syncProg(true);
-  });
 
   /* ---------- cards on Home ---------- */
   function chips(name,list,cur){
@@ -312,5 +284,4 @@
     mo.observe(document.getElementById('app'),{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
     tick();
   }).catch(function(){});
-  syncProg(false);
 })();
