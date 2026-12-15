@@ -396,10 +396,22 @@ function vFirst(){
 }
 
 function mnHtml(x){return esc(x).replace(/@([A-Z][a-z]+(?: [A-Z]\.)?)/g,'<span class="mn">@$1</span>')}
+/* "I tried it" posts. New ones are saved as labeled lines: "I tried it: <strategy>", then "How it went: ...", "What I tried: ..." and "Next time: ...".
+   Older ones are one line ("I tried it: <words> Next time: <words>"). Both show the strategy as a tag and each part on its own line with its label in bold. */
+var TRY_LABELS=['How it went','What I tried','Next time'];
+function tryLine(l){for(var i=0;i<TRY_LABELS.length;i++){var p=TRY_LABELS[i]+':';if(l.indexOf(p)===0)return [TRY_LABELS[i],l.slice(p.length).trim()]}return ['',l.trim()]}
+function tryLines(x){var s=String(x||'');if(s.indexOf('\n')>-1)return s.split('\n').filter(function(l){return l.trim()}).map(tryLine);
+ var k=s.indexOf('Next time: '),out=[];if(k<0)return s.trim()?[['',s.trim()]]:[];if(s.slice(0,k).trim())out.push(['What I tried',s.slice(0,k).trim()]);out.push(['Next time',s.slice(k+11).trim()]);return out}
+function tryParse(x){var s=String(x||''),m=/^I tried it:\s*/.exec(s);if(!m)return null;s=s.slice(m[0].length);
+ if(s.indexOf('\n')>-1){var ls=s.split('\n');return {tag:ls.shift().trim(),parts:tryLines(ls.join('\n'))}}
+ var k=s.indexOf(' Next time: ');return {tag:(k<0?s:s.slice(0,k)).trim(),parts:k<0?[]:[['Next time',s.slice(k+12).trim()]]}}
+function tryHtml(tag,parts,fmt){return (tag?'<span class="ttag">'+esc(tag)+'</span>':'')+(parts.length?'<div class="tpost">'+parts.map(function(p){return '<p>'+(p[0]?'<b>'+esc(p[0])+':</b> ':'')+fmt(p[1])+'</p>'}).join('')+'</div>':'')}
+function postHtml(x){var t=tryParse(x);return t?tryHtml(t.tag,t.parts,mnHtml):mnHtml(x)}
+function triedOutcome(o){return o==='worked'?'It worked well':o==='partly'?'It went partly well':'I did not get to it'}
 function mnNames(){return (MM.people||[]).filter(function(n){return n!==MM.pname})}
 function commentsHtml(list){
  if(!list.length)return '<p class="muted">No comments yet. Ask a question or share what you tried.</p>';
- return '<div class="list">'+list.map(function(c){return '<div class="cm">'+av(c.a,true)+'<div class="b"><b>'+esc(c.a)+bdg(c.a)+'</b>'+mnHtml(c.x)+'</div></div>'}).join('')+'</div>';
+ return '<div class="list">'+list.map(function(c){return '<div class="cm">'+av(c.a,true)+'<div class="b"><b>'+esc(c.a)+bdg(c.a)+'</b>'+postHtml(c.x)+'</div></div>'}).join('')+'</div>';
 }
 function commentForm(kind,i,ph,j){
  return '<form class="list" data-form="comment" data-kind="'+kind+'" data-i="'+i+'"'+(j!==undefined?' data-j="'+j+'"':'')+'><label class="f"><span class="muted" style="position:absolute;left:-9999px">Your comment</span><textarea class="mt" placeholder="'+esc(ph)+'" required></textarea></label><div class="mn-hint">Type @ to tag someone. They will see it in their notifications.</div><div><button class="btn" type="submit">Post comment</button></div></form>';
@@ -969,7 +981,7 @@ function vTried(){
   +'<div><span class="label">How did it go?</span><div class="chips">'+oc.map(function(o){return '<button type="button" class="chip" aria-pressed="'+(d.o===o[0])+'" data-a="tf-o" data-i="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div></div>'
   +'<label class="f">What happened? What would you change? (optional)<textarea id="tf-x">'+esc(d.x||'')+'</textarea></label>'
   +(d.err?'<p class="err">'+esc(d.err)+'</p>':'')+'<div><button class="btn" type="submit">Send</button></div></form>'
-  +(mine.length?'<section class="panel k0"><h3>Your follow-ups</h3><div class="list">'+mine.map(function(t){return '<div class="card plain" style="padding:12px 16px"><b>'+esc(t.s)+'</b> · '+(t.o==='worked'?'Worked well':t.o==='partly'?'Went partly well':'Did not get to it')+(t.x?'<div class="muted" style="font-size:15px">'+esc(t.x)+'</div>':'')+'</div>'}).join('')+'</div></section>':'');
+  +(mine.length?'<section class="panel k0"><h3>Your follow-ups</h3><div class="list">'+mine.map(function(t){return '<div class="card plain" style="padding:12px 16px">'+tryHtml(t.s,[['How it went',triedOutcome(t.o)]].concat(tryLines(t.x)),esc)+'</div>'}).join('')+'</div></section>':'');
 }
 function triedHtml(){
  var T=S.tried,n=T.length,pc=function(o){return n?Math.round(T.filter(function(t){return t.o===o}).length/n*100):0};
@@ -977,7 +989,7 @@ function triedHtml(){
  var top=Object.keys(cnt).map(function(k){return [k,cnt[k],cnt[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,4);
  var q=T.filter(function(t){return t.x}).slice(-4);
  return '<section class="panel k3"><h2>After members try a strategy</h2><div class="grid"><div class="card k5"><div class="eyebrow">Worked well</div><h1>'+pc('worked')+'%</h1></div><div class="card k2"><div class="eyebrow">Went partly well</div><h1>'+pc('partly')+'%</h1></div><div class="card k1"><div class="eyebrow">Did not get to it</div><h1>'+pc('didnt')+'%</h1></div></div>'
-  +'<div class="grid"><div><h3>Strategies that worked most</h3>'+bars(top,top.length?top[0][1]:1,'')+'</div><div><h3>What members said</h3><div class="list">'+q.map(function(t){return '<div class="card plain" style="padding:12px 16px"><div class="muted" style="font-size:13px">'+esc(t.s)+(t.me?' · you':'')+'</div>'+esc(t.x)+'</div>'}).join('')+'</div></div></div></section>';
+  +'<div class="grid"><div><h3>Strategies that worked most</h3>'+bars(top,top.length?top[0][1]:1,'')+'</div><div><h3>What members said</h3><div class="list">'+q.map(function(t){return '<div class="card plain" style="padding:12px 16px">'+tryHtml(t.s+(t.me?' · you':''),tryLines(t.x),esc)+'</div>'}).join('')+'</div></div></div></section>';
 }
 function reportRows(){
  var t=S.teams[S.rtm],e=earned();
@@ -1282,9 +1294,9 @@ document.addEventListener('submit',function(e){
  else if(f.id==='f-try'){var tid=f.dataset.id,tn=f.dataset.n,dd=S.tyd[tid]=S.tyd[tid]||{};dd.q1=(f.elements.q1.value||'').trim();dd.q2=(f.elements.q2.value||'').trim();dd.sh=f.elements.sh.checked;
   if(!dd.o){dd.err='Please choose how it went.';render();return}
   if(dd.o!=='didnt'&&!dd.q1){dd.err='Please add a few words about what you tried.';render();return}
-  var tx=[dd.q1,dd.q2?'Next time: '+dd.q2:''].filter(Boolean).join(' ');
+  var tx=[dd.q1?'What I tried: '+dd.q1:'',dd.q2?'Next time: '+dd.q2:''].filter(Boolean).join('\n');
   if(dd.o!=='didnt'){S.ps['t:'+tid]=true;S.checks[4]=true}S.tried.push({s:tn,o:dd.o,x:tx,me:true});
-  if(dd.sh&&dd.q1){var ct='I tried it: '+dd.q1+(dd.q2?' Next time: '+dd.q2:''),cn=(MM.pname||S.user);if(tid.indexOf('p:')===0){var pid=tid.slice(2);(S.pcm[pid]=S.pcm[pid]||[]).push({a:cn,x:ct})}else{var xk=tid.slice(2);(S.ecm[xk]=S.ecm[xk]||[]).push({a:cn,x:ct})}mmPost('comment',{ref:tid,x:ct})}
+  if(dd.sh&&dd.q1){var ct=['I tried it: '+tn,'How it went: '+triedOutcome(dd.o),dd.q1.toLowerCase()!==tn.toLowerCase()?'What I tried: '+dd.q1:'',dd.q2?'Next time: '+dd.q2:''].filter(Boolean).join('\n'),cn=(MM.pname||S.user);if(tid.indexOf('p:')===0){var pid=tid.slice(2);(S.pcm[pid]=S.pcm[pid]||[]).push({a:cn,x:ct})}else{var xk=tid.slice(2);(S.ecm[xk]=S.ecm[xk]||[]).push({a:cn,x:ct})}mmPost('comment',{ref:tid,x:ct})}
   delete S.tyd[tid];var t2_=P.t;render();P.t=t2_;toast(dd.o==='didnt'?'Saved. You can come back to it any time.':'Marked as tried. Thank you for sharing.')}
  else if(f.id==='f-tried'){var d2=S.tf;if(!d2.s||!d2.o){d2.err='Please choose a strategy and how it went.';render();return}S.tried.push({s:d2.s,o:d2.o,x:(d2.x||'').trim(),me:true});S.tf={};render();toast('Thank you. Your follow-up is saved.')}
  else if(f.id==='f-tp'){
