@@ -299,7 +299,8 @@ function pFs(){
 function toast(m){var t=$('#toast');t.innerHTML='<span>'+esc(m)+'</span>';clearTimeout(toast.t);toast.t=setTimeout(function(){t.innerHTML=''},2800)}
 function go(v){if(!S.user&&v!=='signin')v='signin';S.view=v;S.fromLib=0;S.fromTS=0;S.from=null;if(v==='library')S.lib='ex';S.rf=null;S.lesson=null;S.li=null;S.ep=null;S.pc=null;S.clip=null;S.pv=null;S.pstep=0;S.workshop=null;S.sel=null;S.cert=null;S.creating=false;S.adding=false;if(v!=='signin'){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}render();window.scrollTo(0,0)}
 var NAV=[['lobby','Home','k0','home'],['lounge','Lounge','k3','chat'],['framework','The Thinking Framework','k0','home'],['manage','Manage content','k2','list'],['ask','Ask Toluca','k0','list'],['first-two-weeks','First two weeks','k2','list'],['workshops','Workshops','k1','play'],['courses','Course','k0','book'],['paths','Learning Paths','k1','list'],['report','Team report','k4','chart'],['tried','I tried it','k3','list'],['library','Video Library','k2','play'],['strategies','Strategies','k3','plan'],['teams','Teams','k4','team'],['pd','PD certificate','k5','badge'],['study','Book study','k4','book'],['pacing','Pacing planner','k3','list'],['partners','Thinking partners','k5','chat'],['account','My account','k5','lock'],['welcome','Welcome messages','k2','chat'],['dashboard','Member feedback','k1','chart'],['insights','Workshop insights','k5','chart']];
-/* A page names itself with hero(). The shell then draws one heading with a one-line description at the top of the page. */
+/* A page names itself with hero(). The shell then draws one heading with a one-line description at the top of the page.
+   Home sets HEAD.x to its own welcome section, which takes the heading's place on the white part of the page. */
 var HEAD=null;
 function hero(view,title,sub){HEAD={t:WDE('hero.'+view+'.t',title),d:sub?WDE('hero.'+view+'.d',sub):''};return ''}
 function ownerBtn(){return S.adm?'<button class="own" data-a="owner">'+(S.owner?'Member view':'Owner view')+'</button>':''}
@@ -320,11 +321,11 @@ function shell(body){
   var g=grpOf(segNow()),nn=S.nt.filter(function(n){return !n.r}).length;
   var nav=GROUPS.filter(function(x){return !x.owner||S.owner}).map(function(x){return '<button class="'+x.k+'" data-a="go" data-v="'+x.v[0]+'"'+(g===x?' aria-current="page"':'')+'>'+ic(x.ic)+esc(WD('nav.'+x.n,x.n))+'</button>'}).join('');
   var t=g.seg?esc(WD('nav.'+g.n,g.n)):HEAD?HEAD.t:'',d=HEAD&&HEAD.d?HEAD.d:g.seg?esc(WD('nav.'+g.n+'.d',g.d||'')):'';
-  var head=t?'<div class="head"><h1>'+t+'</h1>'+(d?'<p>'+d+'</p>':'')+(g.seg?'<div class="tabs" role="group" aria-label="'+g.n+' sections">'+g.v.map(function(v){return '<button aria-pressed="'+(segNow()===v)+'" data-a="go" data-v="'+v+'">'+navLabel(v)+'</button>'}).join('')+'</div>':'')+'</div>':'';
+  var head=HEAD&&HEAD.x?'<div class="head hx">'+HEAD.x+'</div>':t?'<div class="head"><h1>'+t+'</h1>'+(d?'<p>'+d+'</p>':'')+(g.seg?'<div class="tabs" role="group" aria-label="'+g.n+' sections">'+g.v.map(function(v){return '<button aria-pressed="'+(segNow()===v)+'" data-a="go" data-v="'+v+'">'+navLabel(v)+'</button>'}).join('')+'</div>':'')+'</div>':'';
   var graceBar=MM.grace?'<section class="panel hi k0 grace"><div><h3>Your last payment did not go through</h3><p class="muted">Please update your card by '+esc(MM.grace.until)+' to keep your access.</p></div>'+(MM.grace.pay?'<a class="btn" href="'+esc(MM.grace.pay)+'">Update my card</a>':'')+'</section>':'';
   return '<div class="menu '+g.k+'"><div class="top"><nav class="nav" aria-label="Thinking Space">'+nav+'</nav><div class="tools">'+ownerBtn()+'<button class="bell" data-a="srch" aria-label="Search">'+ic('search',20)+'</button><button class="bell" data-a="go" data-v="notices" aria-label="Notifications'+(nn?', '+nn+' new':'')+'">'+ic('bell',20)+(nn?'<b>'+nn+'</b>':'')+'</button><button class="me" data-a="go" data-v="account" aria-label="My Account">'+av(S.user)+'</button></div></div></div>'
    +graceBar+((S.so||S.q)?'<div class="search"><input type="text" id="gs" value="'+esc(S.q)+'" placeholder="Search The Thinking Space" aria-label="Search"></div><div id="gs-res">'+srchHtml(S.q)+'</div>':'')
-   +head+'<main class="stack v-'+esc(String(S.view).replace(/\d+$/,''))+(t?'':' nohead')+'" data-k="'+esc(S.view+':'+(S.workshop!=null?S.workshop:'')+(S.li!=null?S.li:'')+(S.ep!=null?S.ep:''))+'">'+body+'</main>'
+   +head+'<main class="stack v-'+esc(String(S.view).replace(/\d+$/,''))+(head?'':' nohead')+'" data-k="'+esc(S.view+':'+(S.workshop!=null?S.workshop:'')+(S.li!=null?S.li:'')+(S.ep!=null?S.ep:''))+'">'+body+'</main>'
    +qzModal()+'<footer class="legal">'+esc(WD('footer','The Thinking Space is not affiliated with any curriculum publisher. All plans, steps and wording here are written by Toluca Rivers in her own words. Certificates show workshop time and are not accredited credit, so check with your district before counting hours.'))+'</footer>';
 }
 function vSignin(){
@@ -1076,8 +1077,8 @@ function vLobby(){
  var open=c?' data-a="srch" data-k="'+c.kk+'" data-i="'+esc(String(c.ii))+'"':'';
  var btns='<div class="row">'+(c?'<button class="btn"'+open+'>'+(c.started?'Keep watching':'Start watching')+'</button>':'<button class="btn" data-a="go" data-v="workshops">Start learning</button>')+(qzOn?'<button class="btn ghost" data-a="qz-start">Take the 30-second quiz</button>':'')+'</div>';
  var card=c?'<button class="cont2"'+open+'><span class="th">'+thumbImg(c.key)+'<span class="play">'+PLAY+'</span>'+(c.m?'<span class="dur">'+c.m+' min</span>':'')+'</span><span class="vb"><span class="m">'+(c.started?'Continue where you left off':'Up next')+'</span><span class="vt">'+esc(c.t)+'</span>'+(c.started?'<span class="bar2"><i style="--w:'+c.pc+'%"></i></span><span class="st">'+c.lab+'</span>':'')+'</span></button>':'';
- return '<section class="hhero'+(card?'':' solo')+'"><div class="hl">'+pill+'<h1>Welcome to <span class="mark">The Thinking Space</span>, '+esc(first(S.user))+'</h1><p class="lede">'+esc(WD('home.lede','Pick up where you left off, or start something small. Everything here is self-paced, so it fits around your week.'))+'</p>'+btns+'</div>'+card+'</section>'
-  +(S.quiz.step>=QZ.length?gquiz():'')+creed()
+ HEAD={x:'<section class="hhero'+(card?'':' solo')+'"><div class="hl">'+pill+'<h1>Welcome to <span class="mark">The Thinking Space</span>, '+esc(first(S.user))+'</h1><p class="lede">'+esc(WD('home.lede','Pick up where you left off, or start something small. Everything here is self-paced, so it fits around your week.'))+'</p>'+btns+'</div>'+card+'</section>'};
+ return (S.quiz.step>=QZ.length?gquiz():'')+creed()
   +pathRow('hp','Bite-sized PD','Short on time? Start with a path','workshops')
   +'<div class="htwo">'+gstart()+newCard()+'</div>'+vFramework();
 }

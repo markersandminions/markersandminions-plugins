@@ -101,6 +101,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tabs button:hover,.tabs button:focus-visible{background:none;color:var(--ink)}
 .tabs button[aria-pressed="true"],.tabs button[aria-pressed="true"]:hover{color:var(--ink);font-weight:600;border-bottom-color:var(--teal)}
 .head:not(:has(.tabs)){padding-bottom:22px}
+.head.hx{padding:28px 0 32px}
 
 /* ---------- The gray band that holds each page ---------- */
 main{min-height:50vh;background:var(--band);box-shadow:0 0 0 100vmax var(--band),0 -1px 0 100vmax var(--line2);clip-path:inset(-1px -100vmax 0);padding:24px 0 48px}
@@ -533,19 +534,20 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:60
 .hhero .row{gap:12px}
 .cont{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:28px}
 .cont h2{font-size:24px}
-.creed{position:relative;background:var(--teal);color:#FFFFFF;border-radius:16px;padding:30px 34px;display:grid;grid-template-columns:.8fr 1.6fr;gap:30px}
-.creed h2{font-size:26px;line-height:1.15;margin:0 0 10px;color:#FFFFFF}
-.creed .sub{color:#E3F1F0;font-size:16px;margin:0}
+/* The creed is a soft teal panel so it stands out without being the heaviest thing on the page */
+.creed{position:relative;background:var(--tealsoft);color:var(--ink);border-radius:16px;padding:30px 34px;display:grid;grid-template-columns:.8fr 1.6fr;gap:30px;padding-top:48px}
+.creed h2{font-size:26px;line-height:1.15;margin:0 0 10px;color:var(--teal)}
+.creed .sub{color:var(--muted);font-size:16px;margin:0}
 .creed ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
-.creed li{background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px 12px 50px;position:relative;font-size:15px;line-height:1.45;color:#FFFFFF}
+.creed li{background:#FFFFFF;border-radius:12px;padding:12px 14px 12px 50px;position:relative;font-size:15px;line-height:1.45;color:var(--ink)}
 .creed li::before{content:attr(data-n);position:absolute;left:12px;top:11px;width:26px;height:26px;border-radius:50%;background:var(--site-yellow);color:var(--ink);font-weight:600;font-size:13px;display:grid;place-items:center}
 .creed li.wide{grid-column:1/-1}
-.clink{appearance:none;-webkit-appearance:none;background:none;border:0;box-shadow:none;padding:6px 4px;font:inherit;font-size:15px;color:#FFFFFF;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
-.clink:hover,.clink:focus-visible{background:none;color:var(--site-yellow)}
-.creed>.clink{position:absolute;right:22px;top:10px}
+.clink{appearance:none;-webkit-appearance:none;background:none;border:0;box-shadow:none;padding:6px 4px;font:inherit;font-size:15px;color:var(--teal);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.clink:hover,.clink:focus-visible{background:none;color:var(--ink)}
+.creed>.clink{position:absolute;right:22px;top:6px}
 .creed.min{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;padding:14px 24px}
 .creed.min p{margin:0;font-size:16px}
-.creed.min b{color:var(--site-yellow)}
+.creed.min b{color:var(--teal)}
 @media (max-width:820px){.hhero,.creed{grid-template-columns:1fr}.creed ol{grid-template-columns:1fr}.creed{padding:52px 20px 22px}}
 .htwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start}
 .nw{padding:22px 24px;gap:2px;display:flex;flex-direction:column}

@@ -818,14 +818,14 @@ class MMTSM_Lounge {
 .lg-inline{display:inline}
 .lg-owns{display:flex;gap:4px;align-items:center}
 .lg-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
-.lg-pill-t{background:#E6F0EE;color:#2F676B}.lg-pill-y{background:#F8EDB6;color:#1F2A2A}.lg-pill-w{background:rgba(255,255,255,.16);color:#fff}
+.lg-pill-t{background:#E6F0EE;color:#2F676B}.lg-pill-y{background:#F8EDB6;color:#1F2A2A}.lg-pill-w{background:#FFFFFF;color:#2F676B}
 .lg-av{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#1F2A2A;flex:none}
 .lg-av.lg-big{width:44px;height:44px;font-size:15px}
 .lg-av.c1{background:#F8D5DE}.lg-av.c2{background:#F8EDB6}.lg-av.c3{background:#CFE9E5}.lg-av.c4{background:#BAD2D4}.lg-av.is-host{background:#397E83;color:#fff}
-.lg a.lg-pinned,.lg a.lg-pinned:hover{color:#fff!important}
-.lg-pinned{background:#397E83;color:#fff;padding:26px 28px;box-shadow:none;display:flex;flex-direction:column;gap:8px}
-.lg-pinned-title{font-size:22px;font-weight:700;color:#F8EDB6;margin-top:4px}
-.lg-pinned-body{font-size:17px;line-height:1.55;color:#fff}
+.lg a.lg-pinned,.lg a.lg-pinned:hover{color:#1F2A2A!important}
+.lg-pinned{background:#E3EFEE;border-color:#E3EFEE;color:#1F2A2A;padding:26px 28px;box-shadow:none;display:flex;flex-direction:column;gap:8px}
+.lg-pinned-title{font-size:22px;font-weight:600;color:#2F676B;margin-top:4px}
+.lg-pinned-body{font-size:17px;line-height:1.55;color:#1F2A2A}
 .lg-post{display:flex;gap:22px;transition:box-shadow .15s,transform .15s}
 .lg-post:hover{box-shadow:0 10px 28px rgba(31,42,42,.10);transform:translateY(-1px)}
 .lg-post-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
