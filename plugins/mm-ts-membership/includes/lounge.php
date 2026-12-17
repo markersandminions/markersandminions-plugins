@@ -796,17 +796,18 @@ class MMTSM_Lounge {
 
 	private static function styles() {
 		return '<style>
-.lg{max-width:880px;margin:28px auto 72px;padding:0 20px;display:flex;flex-direction:column;gap:18px;font-family:Outfit,system-ui,sans-serif;color:#1F2A2A}
+.lg{max-width:880px;margin:0 auto;padding:0 20px;display:flex;flex-direction:column;gap:18px;font-family:Outfit,system-ui,sans-serif;color:#1F2A2A}
 .lg a{text-decoration:none;color:inherit}
-.lg-card{display:block;background:#fff;border-radius:20px;padding:22px 24px;box-shadow:0 6px 20px rgba(31,42,42,.06)}
+.lg-card{display:block;background:#fff;border:1px solid #E1E7E6;border-radius:16px;padding:22px 24px;box-shadow:0 1px 2px rgba(31,42,42,.04)}
 .lg-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .lg-right{margin-left:auto}
 .lg-bar{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .lg-eb{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2F676B}
 .lg-meta{font-size:14px;color:#596161}
 .lg-name{font-size:15px;font-weight:700}
-.lg-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 28px;border-radius:999px;background:#EC9DB1;color:#1F2A2A!important;font:inherit;font-size:16px;font-weight:700;border:0;box-shadow:0 3px 10px rgba(222,129,153,.35);cursor:pointer}
-.lg .lg-btn,.lg button.lg-btn{background:#EC9DB1!important;color:#1F2A2A!important;border:0!important;border-radius:999px!important;text-transform:none!important;letter-spacing:normal!important;box-shadow:0 3px 10px rgba(222,129,153,.35)!important;font-family:Outfit,system-ui,sans-serif!important;font-weight:700!important;font-size:16px!important;min-height:48px!important;padding:0 28px!important;line-height:1!important}
+.lg-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:#EC9DB1;color:#1F2A2A!important;font:inherit;font-size:15px;font-weight:600;border:0;box-shadow:none;cursor:pointer}
+.lg .lg-btn,.lg button.lg-btn{background:#EC9DB1!important;color:#1F2A2A!important;border:0!important;border-radius:999px!important;text-transform:none!important;letter-spacing:normal!important;box-shadow:none!important;font-family:Outfit,system-ui,sans-serif!important;font-weight:600!important;font-size:15px!important;min-height:44px!important;padding:0 22px!important;line-height:1!important}
+.lg .lg-btn:hover,.lg .lg-btn:focus-visible{background:#E58CA3!important}
 .lg button.lg-text-btn,.lg a.lg-text-btn{background:none!important;box-shadow:none!important;border:0!important}
 .lg .lg-btn:hover,.lg .lg-btn:focus,.lg button.lg-btn:hover,.lg button.lg-btn:focus{background:#E58AA1!important;color:#1F2A2A!important}
 .lg button.lg-own,.lg button.lg-own:hover,.lg button.lg-own:focus,.lg a.lg-own{background:none!important;color:#2F676B!important;border:0!important;box-shadow:none!important;text-transform:none!important;font-family:Outfit,system-ui,sans-serif!important;font-size:14px!important;font-weight:700!important;padding:8px 6px!important;min-height:0!important;line-height:1.2!important;text-decoration:none!important}
@@ -817,14 +818,14 @@ class MMTSM_Lounge {
 .lg-inline{display:inline}
 .lg-owns{display:flex;gap:4px;align-items:center}
 .lg-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
-.lg-pill-t{background:#E6F0EE;color:#2F676B}.lg-pill-y{background:#F8EDB6;color:#1F2A2A}.lg-pill-w{background:rgba(255,255,255,.16);color:#fff}
+.lg-pill-t{background:#E6F0EE;color:#2F676B}.lg-pill-y{background:#F8EDB6;color:#1F2A2A}.lg-pill-w{background:#FFFFFF;color:#2F676B}
 .lg-av{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#1F2A2A;flex:none}
 .lg-av.lg-big{width:44px;height:44px;font-size:15px}
 .lg-av.c1{background:#F8D5DE}.lg-av.c2{background:#F8EDB6}.lg-av.c3{background:#CFE9E5}.lg-av.c4{background:#BAD2D4}.lg-av.is-host{background:#397E83;color:#fff}
-.lg a.lg-pinned,.lg a.lg-pinned:hover{color:#fff!important}
-.lg-pinned{background:#397E83;color:#fff;padding:26px 28px;box-shadow:none;display:flex;flex-direction:column;gap:8px}
-.lg-pinned-title{font-size:22px;font-weight:700;color:#F8EDB6;margin-top:4px}
-.lg-pinned-body{font-size:17px;line-height:1.55;color:#fff}
+.lg a.lg-pinned,.lg a.lg-pinned:hover{color:#1F2A2A!important}
+.lg-pinned{background:#E3EFEE;border-color:#E3EFEE;color:#1F2A2A;padding:26px 28px;box-shadow:none;display:flex;flex-direction:column;gap:8px}
+.lg-pinned-title{font-size:22px;font-weight:600;color:#2F676B;margin-top:4px}
+.lg-pinned-body{font-size:17px;line-height:1.55;color:#1F2A2A}
 .lg-post{display:flex;gap:22px;transition:box-shadow .15s,transform .15s}
 .lg-post:hover{box-shadow:0 10px 28px rgba(31,42,42,.10);transform:translateY(-1px)}
 .lg-post-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
@@ -835,7 +836,7 @@ class MMTSM_Lounge {
 .lg-thumb span{position:absolute;right:8px;bottom:8px;background:rgba(31,42,42,.75);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px}
 .lg-back{display:inline-flex;gap:6px;align-items:center;font-size:15px;font-weight:700;color:#2F676B!important;align-self:flex-start;padding:4px 0}
 .lg-article{padding:30px 32px;display:flex;flex-direction:column;gap:14px}
-.lg-h{margin:0;font-size:28px;font-weight:800;line-height:1.25;letter-spacing:-.3px;color:#1F2A2A}
+.lg-h{margin:0;font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-.3px;color:#1F2A2A}
 .lg-body{font-size:17px;line-height:1.6;color:#3A4646;overflow-wrap:anywhere}
 .lg-body p{margin:0 0 10px}.lg-body p:last-child{margin:0}
 .lg-body a{color:#2F676B!important;text-decoration:underline!important;font-weight:600}
@@ -844,7 +845,7 @@ class MMTSM_Lounge {
 .lg-photos img{width:100%;height:100%;max-height:520px;object-fit:cover;border-radius:16px;display:block;background:#EFE7DA}
 .lg-photos:not(.n1) img{aspect-ratio:4/3}
 .lg-photos-sm{max-width:360px;margin-top:10px}
-.lg-host{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px dashed #E4DED3;padding-top:12px}
+.lg-host{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px dashed #E1E7E6;padding-top:12px}
 .lg-replies{padding:8px 32px}
 .lg-replies-head{padding:16px 0 12px}
 .lg-reply{display:flex;gap:14px;padding:18px 0;border-top:1px solid #F0EBE2;scroll-margin-top:120px}
@@ -856,7 +857,7 @@ class MMTSM_Lounge {
 .lg-who{display:flex;gap:12px;align-items:center}
 .lg-label{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:700}
 .lg-label .lg-meta{font-weight:500;margin-top:-5px}
-.lg-field{font-weight:400!important;width:100%;box-sizing:border-box;border:1.5px solid #E4DED3;border-radius:14px;padding:14px 16px;font:inherit;font-size:16px;color:#1F2A2A;background:#FFFDF9;resize:vertical}
+.lg-field{font-weight:400!important;width:100%;box-sizing:border-box;border:1px solid #D5DEDD;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;color:#1F2A2A;background:#FFFFFF;resize:vertical}
 .lg-field:focus{outline:none;border-color:#397E83;box-shadow:0 0 0 3px #E6F0EE}
 .lg-hint{margin:0;font-size:13px;line-height:1.5}
 .lg-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}

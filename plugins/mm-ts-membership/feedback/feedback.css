@@ -1,5 +1,5 @@
 /* The Thinking Space: member feedback cards (added Dec 10, 2026) */
-#app .fb-card{position:relative;background:#fff;border:1px solid #eadfd3;border-radius:18px;padding:22px 24px;margin:0 0 22px;box-shadow:0 6px 18px rgba(57,126,131,.08);font-family:inherit;color:#2c2c2c;animation:fbUp .45s ease both}
+#app .fb-card{position:relative;background:#fff;border:1px solid #E1E7E6;border-radius:18px;padding:22px 24px;margin:0 0 22px;box-shadow:0 6px 18px rgba(57,126,131,.08);font-family:inherit;color:#2c2c2c;animation:fbUp .45s ease both}
 @keyframes fbUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #app .fb-card h3{margin:0 0 6px;font-size:1.3rem;color:#2c2c2c}
 #app .fb-card .fb-sub{margin:0 0 10px;color:#5d5d5d}
@@ -9,19 +9,19 @@
 #app .fb-card .fb-big{margin:0 0 4px;font-size:1.15rem;font-weight:600;line-height:1.4}
 #app .fb-card .fb-err{margin:10px 0 0;color:#a33b5a;font-weight:600}
 #app .fb-x{position:absolute;top:10px;right:12px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#999;font-size:24px;line-height:1;cursor:pointer}
-#app .fb-x:hover{background:#f4efe9;color:#555}
+#app .fb-x:hover{background:#F6F8F8;color:#555}
 #app .fb-chips{display:flex;flex-wrap:wrap;gap:8px}
-#app .fb-chip{border:1.5px solid #cfe3e4;background:#fff;color:#2b6266;border-radius:999px;padding:7px 14px;font:inherit;font-size:.95rem;cursor:pointer}
-#app .fb-chip:hover{border-color:#397E83}
-#app .fb-chip.on{background:#397E83;border-color:#397E83;color:#fff}
-#app .fb-wish,#app .fb-other{width:100%;box-sizing:border-box;border:1.5px solid #e3d9ce;border-radius:12px;padding:10px 12px;font:inherit;background:#FBF7F2}
+#app .fb-chip{border:1px solid #E1E7E6;background:#fff;color:#1F2A2A;border-radius:999px;padding:7px 14px;font:inherit;font-size:.95rem;cursor:pointer}
+#app .fb-chip:hover{border-color:#BFD3D2}
+#app .fb-chip.on{background:#E3EFEE;border-color:#E3EFEE;color:#2F676B;font-weight:600}
+#app .fb-wish,#app .fb-other{width:100%;box-sizing:border-box;border:1px solid #D5DEDD;border-radius:12px;padding:10px 12px;font:inherit;background:#FFFFFF}
 #app .fb-other{margin-top:10px}
 #app .fb-row{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
-#app .fb-send{border:0;border-radius:999px;background:#397E83;color:#fff;padding:10px 24px;font:inherit;font-weight:600;cursor:pointer}
+#app .fb-send{border:0;border-radius:999px;background:#EC9DB1;color:#1F2A2A;padding:10px 24px;font:inherit;font-weight:600;cursor:pointer}
 #app .fb-send[disabled]{opacity:.45;cursor:default}
 #app .fb-link{border:0;background:none;color:#777;text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 #app .fb-swipe-wrap{background:transparent;border:0;box-shadow:none;padding:0}
-#app .fb-swipe{position:relative;max-width:520px;margin:0 auto;background:#FBF7F2;border:1px solid #eadfd3;border-radius:22px;padding:26px 26px 18px;text-align:center;box-shadow:0 10px 24px rgba(57,126,131,.12);touch-action:pan-y;user-select:none;cursor:grab;overflow:hidden}
+#app .fb-swipe{position:relative;max-width:520px;margin:0 auto;background:#F6F8F8;border:1px solid #E1E7E6;border-radius:22px;padding:26px 26px 18px;text-align:center;box-shadow:0 10px 24px rgba(57,126,131,.12);touch-action:pan-y;user-select:none;cursor:grab;overflow:hidden}
 #app .fb-swipe:active{cursor:grabbing}
 #app .fb-statement{font-size:1.35rem;font-weight:600;line-height:1.4;margin:6px 0 4px;color:#2c2c2c}
 #app .fb-yn{justify-content:center}
@@ -50,12 +50,13 @@
 @media (max-width:600px){#app .fb-card{padding:18px 16px}#app .fb-statement{font-size:1.2rem}#app .fb-swipe{padding:24px 18px 16px}}
 /* keep the site theme's button styles off these cards */
 #app :where(.fb-card,.fb-heart-row) button{text-transform:none;letter-spacing:normal;line-height:1.3;box-shadow:none;min-height:0;text-shadow:none}
-#app .fb-chip:hover,#app .fb-chip:focus{background:#fff;color:#2b6266}
-#app .fb-chip.on:hover,#app .fb-chip.on:focus{background:#397E83;color:#fff}
-#app .fb-send:hover,#app .fb-send:focus,#app .fb-yes:hover,#app .fb-yes:focus{background:#2f6a6e;color:#fff;border-color:#2f6a6e}
+#app .fb-chip:hover,#app .fb-chip:focus{background:#fff;color:#1F2A2A}
+#app .fb-chip.on:hover,#app .fb-chip.on:focus{background:#E3EFEE;color:#2F676B}
+#app .fb-send:hover,#app .fb-send:focus{background:#E58CA3;color:#1F2A2A}
+#app .fb-yes:hover,#app .fb-yes:focus{background:#2f6a6e;color:#fff;border-color:#2f6a6e}
 #app .fb-no:hover,#app .fb-no:focus{background:#fff3f6;color:#a33b5a}
 #app .fb-link:hover,#app .fb-link:focus{background:none;color:#555}
-#app .fb-x:focus{background:#f4efe9;color:#555}
+#app .fb-x:focus{background:#F6F8F8;color:#555}
 #app .fb-opt-btn:hover,#app .fb-opt-btn:focus{background:#fff;color:#2c2c2c}
 #app .fb-opt-btn.on:hover,#app .fb-opt-btn.on:focus{background:#e8f3f3}
 #app .fb-heart:focus{background:#fff3f6;color:#a33b5a}

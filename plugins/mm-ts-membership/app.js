@@ -299,36 +299,35 @@ function pFs(){
 function toast(m){var t=$('#toast');t.innerHTML='<span>'+esc(m)+'</span>';clearTimeout(toast.t);toast.t=setTimeout(function(){t.innerHTML=''},2800)}
 function go(v){if(!S.user&&v!=='signin')v='signin';S.view=v;S.fromLib=0;S.fromTS=0;S.from=null;if(v==='library')S.lib='ex';S.rf=null;S.lesson=null;S.li=null;S.ep=null;S.pc=null;S.clip=null;S.pv=null;S.pstep=0;S.workshop=null;S.sel=null;S.cert=null;S.creating=false;S.adding=false;if(v!=='signin'){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}render();window.scrollTo(0,0)}
 var NAV=[['lobby','Home','k0','home'],['lounge','Lounge','k3','chat'],['framework','The Thinking Framework','k0','home'],['manage','Manage content','k2','list'],['ask','Ask Toluca','k0','list'],['first-two-weeks','First two weeks','k2','list'],['workshops','Workshops','k1','play'],['courses','Course','k0','book'],['paths','Learning Paths','k1','list'],['report','Team report','k4','chart'],['tried','I tried it','k3','list'],['library','Video Library','k2','play'],['strategies','Strategies','k3','plan'],['teams','Teams','k4','team'],['pd','PD certificate','k5','badge'],['study','Book study','k4','book'],['pacing','Pacing planner','k3','list'],['partners','Thinking partners','k5','chat'],['account','My account','k5','lock'],['welcome','Welcome messages','k2','chat'],['dashboard','Member feedback','k1','chart'],['insights','Workshop insights','k5','chart']];
-function hero(view,title,sub){
-  title=WDE('hero.'+view+'.t',title);if(sub)sub=WDE('hero.'+view+'.d',sub);
-  var n=NAV.filter(function(x){return x[0]===view})[0];
-  return '<section class="hero '+n[2]+'"><span class="ico">'+ic(n[3],28)+'</span><div><h1>'+title+'</h1>'+(sub?'<p class="lede">'+sub+'</p>':'')+'</div></section>';
-}
-function drawer(){return S.adm?'<div class="ownbar"><button class="btn ghost sm" data-a="owner">'+(S.owner?'Back to member view':'Owner view')+'</button></div>':''}
+/* A page names itself with hero(). The shell then draws one heading with a one-line description at the top of the page.
+   Home sets HEAD.x to its own welcome section, which takes the heading's place on the white part of the page. */
+var HEAD=null;
+function hero(view,title,sub){HEAD={t:WDE('hero.'+view+'.t',title),d:sub?WDE('hero.'+view+'.d',sub):''};return ''}
+function ownerBtn(){return S.adm?'<button class="own" data-a="owner">'+(S.owner?'Member view':'Owner view')+'</button>':''}
 var GROUPS=[
  {n:'Home',k:'k0',ic:'home',v:['lobby','framework']},
- {n:'Learn',k:'k1',ic:'play',v:['workshops','courses','library'],seg:1},
- {n:'Plan',k:'k3',ic:'plan',v:['strategies','pacing','partners','tried'],seg:1},
- {n:'Teams',k:'k4',ic:'team',v:['teams','report'],seg:1},
+ {n:'Learn',k:'k1',ic:'play',v:['workshops','courses','library'],seg:1,d:'Workshops, the course and short videos to watch when you have a few minutes.'},
+ {n:'Plan',k:'k3',ic:'plan',v:['strategies','pacing','partners','tried'],seg:1,d:'Turn what you learn into lessons you can teach this week.'},
+ {n:'Teams',k:'k4',ic:'team',v:['teams','report'],seg:1,d:'Plan together with the teachers you work with.'},
  {n:'Lounge',k:'k3',ic:'chat',v:['lounge']},
- {n:'Account',k:'k5',ic:'badge',v:['account','pd','ask'],seg:1},
- {n:'Owner',k:'k2',ic:'chart',v:['manage','dashboard','welcome'],owner:true,seg:1}
+ {n:'Account',k:'k5',ic:'badge',v:['account','pd','ask'],seg:1,d:'Your membership, your PD hours and your questions for Toluca.'},
+ {n:'Owner',k:'k2',ic:'chart',v:['manage','dashboard','welcome'],owner:true,seg:1,d:'Your tools for running The Thinking Space.'}
 ];
 function grpOf(v){v=VALIAS[v]||v;for(var i=0;i<GROUPS.length;i++)if(GROUPS[i].v.indexOf(v)>-1)return GROUPS[i];return GROUPS[0]}
 var SEGL={account:'My account',pd:'PD hours and badges',ask:'Ask Toluca',report:'Team report',teams:'My teams',courses:'Course',paths:'Learning Paths'};var VALIAS={paths:'workshops'};
 function navLabel(v){var w_=(MM.content&&MM.content.words)||{};if(w_['seg.'+v])return esc(w_['seg.'+v]);if(SEGL[v])return SEGL[v];for(var i=0;i<NAV.length;i++)if(NAV[i][0]===v)return NAV[i][1];return v}
 function segNow(){if(S.view==='library'&&S.lib==='aq')return 'ask';if(S.view==='library'&&S.lib==='qa'&&S.from)return S.from;if(S.view==='paths'&&S.pv!=null&&PATHS[S.pv]&&PATHS[S.pv].where==='strategies'&&tsColl()>-1)return 'coll'+tsColl();return VALIAS[S.view]||S.view}
 function shell(body){
-  var g=grpOf(segNow());
+  var g=grpOf(segNow()),nn=S.nt.filter(function(n){return !n.r}).length;
   var nav=GROUPS.filter(function(x){return !x.owner||S.owner}).map(function(x){return '<button class="'+x.k+'" data-a="go" data-v="'+x.v[0]+'"'+(g===x?' aria-current="page"':'')+'>'+ic(x.ic)+esc(WD('nav.'+x.n,x.n))+'</button>'}).join('');
-  var sub=g.seg?'<div class="hb"><h1>'+esc(WD('nav.'+g.n,g.n))+'</h1><div class="tabs" role="group" aria-label="'+g.n+' sections">'+g.v.map(function(v){return '<button aria-pressed="'+(segNow()===v)+'" data-a="go" data-v="'+v+'">'+navLabel(v)+'</button>'}).join('')+'</div></div>':'';
-  var graceBar=MM.grace?'<section class="panel hi k0" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:16px"><div><h3>Your last payment did not go through</h3><p class="muted">Please update your card by '+esc(MM.grace.until)+' to keep your access.</p></div>'+(MM.grace.pay?'<a class="btn" href="'+esc(MM.grace.pay)+'">Update my card</a>':'')+'</section>':'';
-  return drawer()+graceBar+'<div class="menu '+g.k+'"><div class="top"><nav class="nav" aria-label="Thinking Space">'+nav+'</nav><div class="tools"><button class="bell" data-a="srch" aria-label="Search">'+ic('search',22)+'</button><button class="bell" data-a="go" data-v="notices" aria-label="Notifications'+(S.nt.filter(function(n){return !n.r}).length?', '+S.nt.filter(function(n){return !n.r}).length+' new':'')+'">'+ic('bell',22)+(S.nt.filter(function(n){return !n.r}).length?'<b>'+S.nt.filter(function(n){return !n.r}).length+'</b>':'')+'</button><button data-a="go" data-v="account" aria-label="My Account" style="border:0;background:none;padding:0;border-radius:50%">'+av(S.user)+'</button></div></div></div>'
-   +((S.so||S.q)?'<div class="search"><input type="text" id="gs" value="'+esc(S.q)+'" placeholder="Search The Thinking Space" aria-label="Search"></div><div id="gs-res">'+srchHtml(S.q)+'</div>':'')
-   +sub+'<main class="stack v-'+esc(String(S.view).replace(/\d+$/,''))+'" data-k="'+esc(S.view+':'+(S.workshop!=null?S.workshop:'')+(S.li!=null?S.li:'')+(S.ep!=null?S.ep:''))+'">'+body+'</main>'
+  var t=g.seg?esc(WD('nav.'+g.n,g.n)):HEAD?HEAD.t:'',d=HEAD&&HEAD.d?HEAD.d:g.seg?esc(WD('nav.'+g.n+'.d',g.d||'')):'';
+  var head=HEAD&&HEAD.x?'<div class="head hx">'+HEAD.x+'</div>':t?'<div class="head"><h1>'+t+'</h1>'+(d?'<p>'+d+'</p>':'')+(g.seg?'<div class="tabs" role="group" aria-label="'+g.n+' sections">'+g.v.map(function(v){return '<button aria-pressed="'+(segNow()===v)+'" data-a="go" data-v="'+v+'">'+navLabel(v)+'</button>'}).join('')+'</div>':'')+'</div>':'';
+  var graceBar=MM.grace?'<section class="panel hi k0 grace"><div><h3>Your last payment did not go through</h3><p class="muted">Please update your card by '+esc(MM.grace.until)+' to keep your access.</p></div>'+(MM.grace.pay?'<a class="btn" href="'+esc(MM.grace.pay)+'">Update my card</a>':'')+'</section>':'';
+  return '<div class="menu '+g.k+'"><div class="top"><nav class="nav" aria-label="Thinking Space">'+nav+'</nav><div class="tools">'+ownerBtn()+'<button class="bell" data-a="srch" aria-label="Search">'+ic('search',20)+'</button><button class="bell" data-a="go" data-v="notices" aria-label="Notifications'+(nn?', '+nn+' new':'')+'">'+ic('bell',20)+(nn?'<b>'+nn+'</b>':'')+'</button><button class="me" data-a="go" data-v="account" aria-label="My Account">'+av(S.user)+'</button></div></div></div>'
+   +graceBar+((S.so||S.q)?'<div class="search"><input type="text" id="gs" value="'+esc(S.q)+'" placeholder="Search The Thinking Space" aria-label="Search"></div><div id="gs-res">'+srchHtml(S.q)+'</div>':'')
+   +head+'<main class="stack v-'+esc(String(S.view).replace(/\d+$/,''))+(head?'':' nohead')+'" data-k="'+esc(S.view+':'+(S.workshop!=null?S.workshop:'')+(S.li!=null?S.li:'')+(S.ep!=null?S.ep:''))+'">'+body+'</main>'
    +qzModal()+'<footer class="legal">'+esc(WD('footer','The Thinking Space is not affiliated with any curriculum publisher. All plans, steps and wording here are written by Toluca Rivers in her own words. Certificates show workshop time and are not accredited credit, so check with your district before counting hours.'))+'</footer>';
 }
-
 function vSignin(){
  return '<div class="signin panel k0"><h1>You are signed out of <span class="mark">The Thinking Space</span>.</h1><p class="muted">Sign in again to pick up where you left off.</p><div><a class="btn" href="'+esc(window.location.pathname)+'">Sign in</a></div></div>';
 }
@@ -457,10 +456,10 @@ function vWorkshops(){
 function vStrategies(){
  if(S.sel!==null)return vStrategy();
  var f=S.filter,list=ST.map(function(s,i){return {s:s,i:i}}).filter(function(x){return !x.s.hide&&(f==='all'||CATOF[x.s.id||x.s.n]===f)});
- var chips=[['all','All strategies','k3']].concat(CATS.map(function(c,i){return [c,c,['k0','k1','k2','k4','k5','k3','k0'][i]]})).map(function(c){return '<button class="chip '+c[2]+'" aria-pressed="'+(f===c[0])+'" data-a="filter" data-i="'+c[0]+'">'+c[1]+'</button>'}).join('');
+ var chips=[['all','All']].concat(CATS.map(function(c){return [c,c]})).map(function(c){return '<button class="chip" aria-pressed="'+(f===c[0])+'" data-a="filter" data-i="'+c[0]+'">'+c[1]+'</button>'}).join('');
  return hero('strategies','Strategies','Pick a strategy, add your own questions or text, and get a plan you can follow step by step.')
-  +'<div class="chips" role="group" aria-label="Filter strategies">'+chips+'</div>'
-  +'<div class="grid sgrid">'+list.map(function(x){var s=x.s,c=CATOF[s.id||s.n],ci=CATI[c]||['plan','k0'];return '<div class="card sc"><div class="row" style="flex-wrap:nowrap;gap:14px;align-items:flex-start"><span class="sci '+ci[1]+'">'+ic(ci[0],24)+'</span><div class="stack" style="gap:2px"><span class="tag">'+esc(c)+'</span><h3>'+esc(s.n)+'</h3></div></div><p style="font-size:16px">'+esc(s.line)+'</p><div class="muted" style="font-size:14px">'+s.mins+' min \u00b7 '+esc(s.group)+'</div><div style="margin-top:auto"><button class="btn" data-a="open-strat" data-i="'+x.i+'">Plan this</button></div></div>'}).join('')+'</div>';
+  +'<div class="chips filt" role="group" aria-label="Filter strategies">'+chips+'</div>'
+  +'<div class="sgrid">'+list.map(function(x){var s=x.s,c=CATOF[s.id||s.n],ci=CATI[c]||['plan','k0'];return '<button class="sc" data-a="open-strat" data-i="'+x.i+'"><span class="sch"><span class="sci '+ci[1]+'">'+ic(ci[0],16)+'</span><span class="scty">'+esc(c)+'</span></span><span class="sct">'+esc(s.n)+'</span><span class="scd">'+esc(s.line)+'</span><span class="scm"><span>'+s.mins+' min \u00b7 '+esc(s.group)+'</span><span class="go">Plan this \u2192</span></span></button>'}).join('')+'</div>';
 }
 function usebox(l,v){return '<div class="card plain" style="padding:12px 16px"><div class="eyebrow">'+esc(l)+'</div>'+(v?'<p style="white-space:pre-line;font-size:18px">'+esc(v)+'</p>':'<p class="muted">Not added yet. Add it on the first page.</p>')+'</div>'}
 var RT={left:null,on:false,timer:null};
@@ -1078,8 +1077,8 @@ function vLobby(){
  var open=c?' data-a="srch" data-k="'+c.kk+'" data-i="'+esc(String(c.ii))+'"':'';
  var btns='<div class="row">'+(c?'<button class="btn"'+open+'>'+(c.started?'Keep watching':'Start watching')+'</button>':'<button class="btn" data-a="go" data-v="workshops">Start learning</button>')+(qzOn?'<button class="btn ghost" data-a="qz-start">Take the 30-second quiz</button>':'')+'</div>';
  var card=c?'<button class="cont2"'+open+'><span class="th">'+thumbImg(c.key)+'<span class="play">'+PLAY+'</span>'+(c.m?'<span class="dur">'+c.m+' min</span>':'')+'</span><span class="vb"><span class="m">'+(c.started?'Continue where you left off':'Up next')+'</span><span class="vt">'+esc(c.t)+'</span>'+(c.started?'<span class="bar2"><i style="--w:'+c.pc+'%"></i></span><span class="st">'+c.lab+'</span>':'')+'</span></button>':'';
- return '<section class="hhero'+(card?'':' solo')+'"><div class="hl">'+pill+'<h1>Welcome to <span class="mark">The Thinking Space</span>, '+esc(first(S.user))+'</h1><p class="lede">'+esc(WD('home.lede','Pick up where you left off, or start something small. Everything here is self-paced, so it fits around your week.'))+'</p>'+btns+'</div>'+card+'</section>'
-  +(S.quiz.step>=QZ.length?gquiz():'')+creed()
+ HEAD={x:'<section class="hhero'+(card?'':' solo')+'"><div class="hl">'+pill+'<h1>Welcome to <span class="mark">The Thinking Space</span>, '+esc(first(S.user))+'</h1><p class="lede">'+esc(WD('home.lede','Pick up where you left off, or start something small. Everything here is self-paced, so it fits around your week.'))+'</p>'+btns+'</div>'+card+'</section>'};
+ return (S.quiz.step>=QZ.length?gquiz():'')+creed()
   +pathRow('hp','Bite-sized PD','Short on time? Start with a path','workshops')
   +'<div class="htwo">'+gstart()+newCard()+'</div>'+vFramework();
 }
@@ -1105,7 +1104,7 @@ function aqList(){return LIB.aq.items.map(function(it,i){return {it:it,i:i,v:!!(
 
 function render(){var pk=S._lk;render0();var mn=document.querySelector('#app main');if(mn){var mk=mn.getAttribute('data-k');if(mk===pk)mn.classList.add('still');S._lk=mk}initVideo();scheduleSave()}
 /* 0.23.0: the Lounge is drawn by the server (#lg-src) and moved into the page when its tab is open */
-function vLounge(){return '<div id="lg-slot"></div>'}
+function vLounge(){return hero('lounge','Lounge','Share what worked, ask for ideas and see what other teachers are trying.')+'<div id="lg-slot"></div>'}
 function lgMount(){var sl=$('#lg-slot');if(!sl)return;if(!window.__lg)window.__lg=document.querySelector('#lg-src .lg');if(!window.__lg)return;sl.appendChild(window.__lg);if(!window.__lgr){window.__lgr=1;var m=location.search.match(/[?&]lgr=(\d+)/);if(m){setTimeout(function(){var r=document.getElementById('reply-'+m[1]);if(r&&r.scrollIntoView)r.scrollIntoView({block:'center'})},60)}}}
 function render0(){
  var app=$('#app');
@@ -1114,7 +1113,7 @@ function render0(){
  if(!S.user||S.view==='signin'){app.innerHTML=vSignin();return}
  if(S.doc!==null){app.innerHTML=vDoc();return}
  var b={'lobby':vLobby,'framework':vFramework,'first-two-weeks':vLobby,'workshops':vWorkshops,'strategies':vStrategies,'teams':vTeams,'pd':vPd,'dashboard':vDash,'notices':vNotices,'manage':vManage,'ask':vAsk,'insights':vInsights,'partners':vPartners,'courses':vCourses,'library':vLibrary,'study':vStudy,'pacing':vPacing,'account':vAccount,'welcome':vWelcome,'paths':vPaths,'report':vReport,'tried':vTried,'lounge':vLounge}[S.view]||(/^coll\d+$/.test(S.view)?vColl:vLobby);
- app.innerHTML=shell(b());
+ HEAD=null;app.innerHTML=shell(b());
  if(S.view==='lounge')lgMount();
  var rd=document.querySelector('.road');
  if(rd){if(!('IntersectionObserver' in window)){rd.classList.add('go')}else{new IntersectionObserver(function(es,o){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('go');o.disconnect()}})},{threshold:.3}).observe(rd)}}
