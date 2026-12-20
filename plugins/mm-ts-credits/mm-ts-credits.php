@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Thinking Space Monthly Credits
- * Description: Gives each active Thinking Space member (from Circle, or joined on the website) their own $10 store code every month on their join day. One code per paid month, stops when they cancel. Members with an auto renewing subscription can apply their monthly code to their next renewal instead ("Apply my monthly Thinking Space credit"), one credit per renewal, no stacking.
- * Version: 1.2.0
+ * Description: Gives each active Thinking Space member (from Circle, or joined on the website) their own $10 store code every month on their join day. One code per paid month, stops when they cancel. Members with an auto renewing resource subscription can apply their monthly code to its next renewal instead ("Apply my monthly Thinking Space credit"), one credit per renewal, no stacking. The credit never works on The Thinking Space membership itself.
+ * Version: 1.2.1
  * Author: Markers and Minions
  */
 
@@ -27,6 +27,8 @@ class MM_TS_Credits {
 		add_action( 'woocommerce_subscription_details_after_subscription_table', array( __CLASS__, 'echo_box' ), 20 );
 		add_shortcode( 'mmtsc_apply_credit', array( __CLASS__, 'shortcode' ) );
 		add_filter( 'wcs_renewal_order_created', array( __CLASS__, 'add_to_renewal' ), 20, 2 );
+		// Refuse a credit code at checkout when the cart or order holds The Thinking Space membership.
+		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'block_membership_checkout' ), 20, 3 );
 		// Backup in case WP cron is not firing: run on any request if the last run is over 26 hours old.
 		add_action( 'init', array( __CLASS__, 'fallback' ), 99 );
 	}
@@ -101,11 +103,16 @@ class MM_TS_Credits {
 		return array_merge( $c, self::fetch_site() );
 	}
 
+	/** The Thinking Space join products, from the membership plugin's own list. */
+	public static function join_ids() {
+		return array_values( array_filter( array_map( 'intval', preg_split( '/[\s,;]+/', (string) get_option( 'mmtsm_join_products', '47104,47105,47106,47107' ) ) ) ) );
+	}
+
 	/** Website members: active or pending cancel subscriptions to the four Thinking Space join products, shaped like Circle records. */
 	public static function fetch_site() {
 		$out = array();
 		if ( ! function_exists( 'wcs_get_subscriptions' ) ) { return $out; }
-		$ids = array_filter( array_map( 'intval', explode( ',', (string) get_option( 'mmtsm_join_products', '47104,47105,47106,47107' ) ) ) );
+		$ids = self::join_ids();
 		if ( ! $ids ) { return $out; }
 		$subs = wcs_get_subscriptions( array( 'subscriptions_per_page' => -1, 'subscription_status' => array( 'active', 'pending-cancel' ) ) );
 		foreach ( (array) $subs as $sub ) {
@@ -329,9 +336,43 @@ class MM_TS_Credits {
 		return is_object( $sub ) && method_exists( $sub, 'has_status' ) && $sub->has_status( 'active' ) && (int) $sub->get_time( 'next_payment' ) > time();
 	}
 
+	/** Monthly, Annual, Founders Monthly, Founders Annual. Always treated as the membership, even if the join product list is edited. */
+	const MEMBERSHIP_IDS = array( 47104, 47105, 47106, 47107 );
+
+	public static function is_membership_id( $id ) {
+		return $id && in_array( (int) $id, array_merge( self::MEMBERSHIP_IDS, self::join_ids() ), true );
+	}
+
+	/** True when a subscription (or its renewal order) holds The Thinking Space membership. The name check catches a future membership product that is not on the list yet. */
+	public static function is_membership( $sub ) {
+		if ( ! is_object( $sub ) || ! method_exists( $sub, 'get_items' ) ) { return false; }
+		foreach ( $sub->get_items() as $it ) {
+			if ( self::is_membership_id( $it->get_product_id() ) || self::is_membership_id( $it->get_variation_id() ) ) { return true; }
+			if ( false !== stripos( (string) $it->get_name(), 'Thinking Space' ) ) { return true; }
+		}
+		return false;
+	}
+
+	/** Checkout: a monthly credit code is refused if the membership is in the cart or order. Other coupons and other carts are not touched. */
+	public static function block_membership_checkout( $valid, $coupon, $discounts = null ) {
+		if ( ! $valid || ! is_object( $coupon ) || ! is_object( $discounts ) || ! method_exists( $discounts, 'get_items' ) ) { return $valid; }
+		$hit = false;
+		foreach ( (array) $discounts->get_items() as $item ) {
+			$product = isset( $item->product ) ? $item->product : null;
+			if ( ! is_object( $product ) ) { continue; }
+			if ( self::is_membership_id( $product->get_id() ) || self::is_membership_id( $product->get_parent_id() ) ) { $hit = true; break; }
+			if ( false !== stripos( (string) $product->get_name(), 'Thinking Space' ) && class_exists( 'WC_Subscriptions_Product' ) && WC_Subscriptions_Product::is_subscription( $product ) ) { $hit = true; break; }
+		}
+		if ( ! $hit || ! self::find_in_log( $coupon->get_code() ) ) { return $valid; }
+		// WooCommerce catches this and shows the message to the shopper.
+		throw new Exception( esc_html( self::MEMBERSHIP_MSG . ' If you have other items in your cart, check out with those on their own to use it.' ), 100 );
+	}
+
 	public static function money( $n ) {
 		return rtrim( rtrim( number_format( (float) $n, 2 ), '0' ), '.' );
 	}
+
+	const MEMBERSHIP_MSG = 'Your monthly credit works on a shop order or a resource subscription, but not on The Thinking Space membership itself.';
 
 	public static function messages() {
 		return array(
@@ -342,6 +383,7 @@ class MM_TS_Credits {
 			'expired'    => array( 'bad', 'That code has expired. Your newest code is in your most recent credit email.' ),
 			'tries'      => array( 'bad', 'Too many tries. Please wait an hour and try again.' ),
 			'ineligible' => array( 'bad', 'This subscription does not have an upcoming renewal to apply a credit to.' ),
+			'membership' => array( 'bad', self::MEMBERSHIP_MSG ),
 			'error'      => array( 'bad', 'Something went wrong. Please try again, or contact us and we will help.' ),
 		);
 	}
@@ -354,15 +396,21 @@ class MM_TS_Credits {
 		if ( ! is_user_logged_in() || ! function_exists( 'wcs_get_users_subscriptions' ) ) { return ''; }
 		$out = '';
 		foreach ( wcs_get_users_subscriptions( get_current_user_id() ) as $sub ) { $out .= self::render_box( $sub ); }
-		if ( '' === $out ) { $out = '<p>You do not have an active subscription with a renewal coming up.</p>'; }
+		if ( '' === $out ) { $out = '<p>You do not have a resource subscription with a renewal coming up. Your credit still works on any shop order.</p>'; }
 		return $out;
 	}
 
 	/** The "Apply my monthly Thinking Space credit" box for one subscription. */
 	public static function render_box( $sub ) {
 		if ( ! is_user_logged_in() || ! is_object( $sub ) || ! method_exists( $sub, 'get_user_id' ) ) { return ''; }
-		if ( (int) $sub->get_user_id() !== get_current_user_id() || ! self::eligible( $sub ) ) { return ''; }
+		if ( (int) $sub->get_user_id() !== get_current_user_id() ) { return ''; }
 		$id      = (int) $sub->get_id();
+		if ( self::is_membership( $sub ) ) {
+			// No box on the membership. Only the short message, if a credit was just refused here.
+			if ( ! isset( $_GET['mmtsc'], $_GET['mmtsc_sub'] ) || 'membership' !== $_GET['mmtsc'] || absint( $_GET['mmtsc_sub'] ) !== $id ) { return ''; }
+			return '<p id="mmtsc-' . $id . '" style="color:#b00020;font-weight:600;">' . esc_html( self::MEMBERSHIP_MSG ) . '</p>';
+		}
+		if ( ! self::eligible( $sub ) ) { return ''; }
 		$next    = wp_date( get_option( 'date_format' ), (int) $sub->get_time( 'next_payment' ) );
 		$pending = $sub->get_meta( self::META_PENDING );
 		$h       = '<div id="mmtsc-' . $id . '" class="mmtsc-box" style="border:1px solid #d9d9d9;border-radius:8px;padding:16px 20px;margin:24px 0;">';
@@ -402,11 +450,12 @@ class MM_TS_Credits {
 		exit;
 	}
 
-	/** Returns a status key: ok, pending, invalid, used, expired, tries, ineligible or error. */
+	/** Returns a status key: ok, pending, invalid, used, expired, tries, ineligible, membership or error. */
 	public static function apply_code( $sub_id, $user_id, $raw ) {
 		if ( ! class_exists( 'WC_Coupon' ) || ! function_exists( 'wcs_get_subscription' ) ) { return 'error'; }
 		$sub = wcs_get_subscription( $sub_id );
 		if ( ! $sub || (int) $sub->get_user_id() !== (int) $user_id ) { return 'error'; }
+		if ( self::is_membership( $sub ) ) { return 'membership'; }   // before the code is looked at, so it stays unused
 		if ( ! self::eligible( $sub ) ) { return 'ineligible'; }
 		$tries_key = 'mmtsc_tries_' . (int) $user_id;
 		$tries     = (int) get_transient( $tries_key );
@@ -462,6 +511,10 @@ class MM_TS_Credits {
 			if ( ! is_object( $renewal_order ) || ! is_object( $subscription ) ) { return $renewal_order; }
 			$pending = $subscription->get_meta( self::META_PENDING );
 			if ( ! is_array( $pending ) || empty( $pending['code'] ) ) { return $renewal_order; }
+			if ( self::is_membership( $subscription ) ) {
+				$subscription->add_order_note( 'Thinking Space monthly credit (code ' . strtoupper( $pending['code'] ) . ') was not taken off renewal #' . $renewal_order->get_id() . ', because credits do not work on the membership itself.' );
+				return $renewal_order;
+			}
 			$total  = (float) $renewal_order->get_total();
 			$amount = min( (float) $pending['amount'], $total );
 			if ( $amount <= 0 ) { return $renewal_order; }   // nothing to take off, keep the credit waiting
