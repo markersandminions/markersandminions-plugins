@@ -53,7 +53,7 @@ function mmmd_ff_sets() {
 			'more'  => array( '1' => 38606, '2' => 38607, '3' => 38604, '4' => 38608, '5' => 38609 ),
 			'see'   => 'See the flyers for the whole year',
 		),
-		// A paid product, free for the December 2027 email only (Toluca, Dec 21 2026). The regular product stays paid.
+		// A paid product, free only through the link in one email (Toluca, Dec 21 2026). No dates: that email isn't scheduled yet. The regular product stays paid.
 		'red-dec' => array(
 			'name'  => 'Little Red Riding Hood Read Aloud Companion',
 			'part'  => '',
@@ -64,9 +64,7 @@ function mmmd_ff_sets() {
 			'more'  => array(),
 			'see'   => 'See the companion in the shop',
 			'drive' => '1uzF07fdMjle3KOWJsW2OExQVCIBry9UV',
-			'key'   => 'red-dec27',
-			'open'  => '2027-12-01',
-			'close' => '2028-01-01', // the first day it is closed again
+			'key'   => 'red-email',
 			'shop'  => 33852,
 		),
 	);
@@ -88,8 +86,7 @@ function mmmd_ff_open( $set, $from ) {
 	if ( empty( $S['drive'] ) || current_user_can( 'manage_woocommerce' ) ) {
 		return true;
 	}
-	$today = wp_date( 'Y-m-d' );
-	return hash_equals( $S['key'], (string) $from ) && $today >= $S['open'] && $today < $S['close'];
+	return hash_equals( $S['key'], (string) $from );
 }
 
 /** Path of a pick's file, or '' when there isn't one. */
@@ -242,7 +239,7 @@ function mmmd_ff_only_html( $set ) {
 		<p class="mmffo-s" style="display:none;margin:0"><a href="<?php echo esc_url( get_permalink( $S['shop'] ) ); ?>"><?php echo esc_html( $S['see'] ); ?></a></p>
 	</div>
 	<script>(function(){var C=<?php echo wp_json_encode( $cfg ); ?>,b=document.getElementById('mmffo-'+C.set),q=new URLSearchParams(location.search),t=b.querySelector('.mmffo-t'),go=b.querySelector('button');
-	go.addEventListener('click',function(){go.disabled=true;var h={'Content-Type':'application/json'};if(C.nonce)h['X-WP-Nonce']=C.nonce;fetch(C.get,{method:'POST',credentials:'same-origin',headers:h,body:JSON.stringify({set:C.set,k:q.get('k')||'',from:q.get('from')||''})}).then(function(r){return r.json()}).then(function(d){go.disabled=false;if(d.link){location.href=d.link;return}go.style.display='none';t.textContent=d.closed?'This one is free only from the link in my email, while that email\'s offer is open.':'Something went wrong. Please refresh the page and try again.';if(d.closed)b.querySelector('.mmffo-s').style.display='block'}).catch(function(){go.disabled=false;t.textContent='Something went wrong. Please try again.'})})})();</script>
+	go.addEventListener('click',function(){go.disabled=true;var h={'Content-Type':'application/json'};if(C.nonce)h['X-WP-Nonce']=C.nonce;fetch(C.get,{method:'POST',credentials:'same-origin',headers:h,body:JSON.stringify({set:C.set,k:q.get('k')||'',from:q.get('from')||''})}).then(function(r){return r.json()}).then(function(d){go.disabled=false;if(d.link){location.href=d.link;return}go.style.display='none';t.textContent=d.closed?'This one is free only from the link in my email.':'Something went wrong. Please refresh the page and try again.';if(d.closed)b.querySelector('.mmffo-s').style.display='block'}).catch(function(){go.disabled=false;t.textContent='Something went wrong. Please try again.'})})})();</script>
 	<?php
 	return ob_get_clean();
 }
