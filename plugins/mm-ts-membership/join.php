@@ -164,16 +164,7 @@ add_action('woocommerce_email_before_order_table',function($order,$sent_to_admin
   if($sent_to_admin||!$order||!mmtsm_join_has_product($order))return;
   echo '<p><strong>You are in.</strong> Go to <a href="'.esc_url(mmtsm_member_url_safe()).'">markersandminions.com/thinking-space/</a> and sign in with the email you used at checkout.</p>';
 },10,2);
-add_action('woocommerce_subscription_status_active',function($sub){
-  delete_transient('mmtsm_join_members');
-  $tag=(int)get_option('mmtsm_kit_sitetag',0);
-  if(!$tag||!mmtsm_join_has_product($sub)||$sub->get_meta('_mmtsm_tagged'))return;
-  $e=$sub->get_billing_email();if(!is_email($e))return;
-  $r=mmtsm_kit('POST','subscribers',array('email_address'=>$e,'first_name'=>$sub->get_billing_first_name()));
-  if(is_wp_error($r))return;
-  $r2=mmtsm_kit('POST','tags/'.$tag.'/subscribers',array('email_address'=>$e));
-  if(!is_wp_error($r2)){$sub->update_meta_data('_mmtsm_tagged',1);$sub->save();}
-});
+/* Kit member tags are kept in step in includes/kit-members.php */
 add_action('woocommerce_subscription_status_updated',function(){delete_transient('mmtsm_join_members');});
 
 /* ---------- waitlist (Kit) ---------- */
@@ -514,7 +505,6 @@ function mmtsm_page_join(){
   if(isset($_POST['mmtsm_jsave'])&&check_admin_referer('mmtsm_j')){
     update_option('mmtsm_join_products',implode(',',array_filter(array_map('intval',preg_split('/[\s,;]+/',(string)wp_unslash($_POST['pids']??''))))));
     update_option('mmtsm_kit_waitlist',(int)($_POST['wtag']??0));
-    update_option('mmtsm_kit_sitetag',(int)($_POST['mtag']??0));
     $to=sanitize_email(wp_unslash($_POST['dto']??''));update_option('mmtsm_doors_to',is_email($to)?$to:'');
     $o=mmtsm_join_ts(wp_unslash($_POST['open_at']??''));$c=mmtsm_join_ts(wp_unslash($_POST['close_at']??''));
     if($o!==(int)get_option('mmtsm_doors_open_at'))delete_option('mmtsm_doors_opened_for');
@@ -536,7 +526,8 @@ function mmtsm_page_join(){
   echo '<form method="post">';wp_nonce_field('mmtsm_j');
   echo '<div class="mc"><h3>Doors dates (Eastern time)</h3><p>The switch turns itself on and off at these times, and you get an email each time. The boxes are filled with Jan 12 and Jan 17, 2027 as a suggestion, and nothing is saved until you press Save. Clear a box to turn that date off.</p><p><label>Doors open<br><input type="datetime-local" name="open_at" value="'.esc_attr($ov).'"></label> &nbsp; <label>Doors close<br><input type="datetime-local" name="close_at" value="'.esc_attr($cv).'"></label></p><p><label>Email me when doors open or close<br><input type="email" name="dto" size="40" value="'.esc_attr(get_option('mmtsm_doors_to','')).'" placeholder="'.esc_attr(get_option('admin_email')).'"></label></p></div>';
   echo '<div class="mc"><h3>Join products</h3><p>Product IDs people can join with, separated by commas. Anyone with an Active or Pending cancel subscription to one of these gets in. The Join buttons on the sales page use the first monthly and the first yearly product in this list. Monthly ones see the Fitting It All In course locked.</p><p><input type="text" name="pids" size="50" value="'.esc_attr(implode(', ',mmtsm_join_ids())).'"></p></div>';
-  echo '<div class="mc"><h3>Kit tags</h3><p><label>Waitlist tag ID<br><input type="number" name="wtag" value="'.($tag?:'').'"></label></p><p><label>Member tag ID for people who join on the site (optional, blank is off)<br><input type="number" name="mtag" value="'.((int)get_option('mmtsm_kit_sitetag',0)?:'').'"></label></p></div>';
+  echo '<div class="mc"><h3>Kit tags</h3><p><label>Waitlist tag ID<br><input type="number" name="wtag" value="'.($tag?:'').'"></label></p></div>';
+  if(function_exists('mmtsm_kit_members_box'))mmtsm_kit_members_box();
   echo '<p><button class="button button-primary button-hero" name="mmtsm_jsave" value="1">Save</button></p>';
   echo '<div class="mc"><h3>Set up join products</h3><p>One time. Turns the four products into subscription products ($17 a month, $170 a year, $12 a month and $120 a year, every 1 month or 1 year, no trial, no sign up fee, virtual). It keeps them as drafts and does not change which are hidden. It never adds the resource membership setting, so these never unlock resource downloads or the resource free trial.</p><p><button class="button" name="mmtsm_jsetup" value="1" onclick="return confirm(\'Make the join products subscription products now?\')">Set up join products</button></p>';
   if($res){echo '<ul style="list-style:disc;padding-left:22px">';foreach($res as $l)echo '<li>'.esc_html($l).'</li>';echo '</ul>';}

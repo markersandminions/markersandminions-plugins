@@ -5,10 +5,16 @@ function mmtsm_kit($method,$path,$body=null){
   $k=get_option('mmtsm_kit_key');if(!$k)return new WP_Error('nokey','Add your Kit API key in Settings first.');
   $args=array('method'=>$method,'timeout'=>20,'headers'=>array('X-Kit-Api-Key'=>$k,'Content-Type'=>'application/json','Accept'=>'application/json'));
   if($body!==null)$args['body']=wp_json_encode($body);
-  $r=wp_remote_request('https://api.kit.com/v4/'.$path,$args);
-  if(is_wp_error($r))return $r;
-  $c=wp_remote_retrieve_response_code($r);$j=json_decode(wp_remote_retrieve_body($r),true);
-  if($c<200||$c>=300)return new WP_Error('kit','Kit said '.$c.': '.wp_strip_all_tags(substr(wp_remote_retrieve_body($r),0,300)));
+  /* 0.25.0: when Kit says too many requests, wait and try again (twice at most). The HTTP status rides along on errors so callers can tell "not found" apart. */
+  for($try=0;;$try++){
+    $r=wp_remote_request('https://api.kit.com/v4/'.$path,$args);
+    if(is_wp_error($r))return $r;
+    $c=wp_remote_retrieve_response_code($r);
+    if($c!==429||$try>=2)break;
+    sleep(min(20,max(2,(int)wp_remote_retrieve_header($r,'retry-after')?:5)));
+  }
+  $j=json_decode(wp_remote_retrieve_body($r),true);
+  if($c<200||$c>=300)return new WP_Error('kit','Kit said '.$c.': '.wp_strip_all_tags(substr(wp_remote_retrieve_body($r),0,300)),array('status'=>$c));
   return is_array($j)?$j:array();
 }
 function mmtsm_journey_default(){
