@@ -69,6 +69,7 @@ var ICON={
  fs:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
  pause:'<path d="M8 5v14M16 5v14"/>',
  dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+ print:'<path d="M7 9V4h10v5"/><path d="M7 17H5a1 1 0 0 1-1-1v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/>',
  book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
@@ -459,7 +460,7 @@ function vStrategies(){
  var chips=[['all','All']].concat(CATS.map(function(c){return [c,c]})).map(function(c){return '<button class="chip" aria-pressed="'+(f===c[0])+'" data-a="filter" data-i="'+c[0]+'">'+c[1]+'</button>'}).join('');
  return hero('strategies','Strategies','Pick a strategy, add your own questions or text, and get a plan you can follow step by step.')
   +'<div class="chips filt" role="group" aria-label="Filter strategies">'+chips+'</div>'
-  +'<div class="sgrid">'+list.map(function(x){var s=x.s,c=CATOF[s.id||s.n],ci=CATI[c]||['plan','k0'];return '<button class="sc" data-a="open-strat" data-i="'+x.i+'"><span class="sch"><span class="sci '+ci[1]+'">'+ic(ci[0],16)+'</span><span class="scty">'+esc(c)+'</span></span><span class="sct">'+esc(s.n)+'</span><span class="scd">'+esc(s.line)+'</span><span class="scm"><span>'+s.mins+' min \u00b7 '+esc(s.group)+'</span><span class="go">Plan this \u2192</span></span></button>'}).join('')+'</div>';
+  +'<div class="sgrid">'+list.map(function(x){var s=x.s,c=CATOF[s.id||s.n],ci=CATI[c]||['plan','k0'];return '<button class="sc" data-a="open-strat" data-i="'+x.i+'"><span class="sch"><span class="sci '+ci[1]+'">'+ic(ci[0],16)+'</span><span class="scty">'+esc(c)+'</span>'+(s.card?'<span class="scpc">Printable card</span>':'')+'</span><span class="sct">'+esc(s.n)+'</span><span class="scd">'+esc(s.line)+'</span><span class="scm"><span>'+s.mins+' min \u00b7 '+esc(s.group)+'</span><span class="go">Plan this \u2192</span></span></button>'}).join('')+'</div>';
 }
 function usebox(l,v){return '<div class="card plain" style="padding:12px 16px"><div class="eyebrow">'+esc(l)+'</div>'+(v?'<p style="white-space:pre-line;font-size:18px">'+esc(v)+'</p>':'<p class="muted">Not added yet. Add it on the first page.</p>')+'</div>'}
 var RT={left:null,on:false,timer:null};
@@ -531,7 +532,7 @@ function vStrategy(){
    +(S.saved.length?'<section class="stack" style="gap:10px"><h3>Saved plans</h3><div class="list">'+S.saved.map(function(x){return '<div class="card plain" style="padding:14px 18px">'+esc(x.title)+'</div>'}).join('')+'</div></section>':'');
  }
  return '<div><button class="btn ghost sm" data-a="back-strats">All strategies</button></div>'
-  +'<div><h1>'+esc(s.n)+'</h1><p class="lede" style="margin-top:6px">'+esc(s.line)+'</p>'+''+'</div>'+bar+body;
+  +'<div><h1>'+esc(s.n)+'</h1><p class="lede" style="margin-top:6px">'+esc(s.line)+'</p>'+(s.card?'<a class="btn scard" href="'+esc(s.card)+'" target="_blank" rel="noopener">'+ic('print',18)+'Print the strategy card</a>':'')+'</div>'+bar+body;
 }
 
 var PART=[
@@ -1388,7 +1389,7 @@ window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(
  // notices
  S.nt=(MM.notices||[]).map(function(n){return {by:n.by||'Toluca',x:n.x,w:n.w==='lobby'?'lobby':n.w,r:n.r,when:n.when}});
  // owner strategies
- (MM.strats||[]).forEach(function(s){ST.push(T('ours',s.n,s.line,s.best,s.group,s.mins,s.mats,s.prep,s.run,s.say,s.look,s.slip,s.hands));CATOF[s.n]=s.cat});
+ (MM.strats||[]).forEach(function(s){var t=T('ours',s.n,s.line,s.best,s.group,s.mins,s.mats,s.prep,s.run,s.say,s.look,s.slip,s.hands);if(s.card)t.card=s.card;ST.push(t);CATOF[s.n]=s.cat}); /* card: the printable strategy card PDF, when there is one */
 
  // paths
  if(Array.isArray(MM.paths)){PATHS.length=0;MM.paths.forEach(function(p){if(p&&p.s&&p.s.length){p.nopd=1;p.id=p.id||String(p.n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');PATHS.push(p)}})}
