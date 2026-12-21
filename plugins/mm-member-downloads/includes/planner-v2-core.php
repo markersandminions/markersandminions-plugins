@@ -50,8 +50,26 @@ if ( ! function_exists( 'mm_pv2_config' ) ) {
 		$user  = wp_get_current_user();
 		$grades = function_exists( 'mmmd_planner_grades' ) ? array_values( array_map( 'strval', (array) mmmd_planner_grades( $uid ) ) ) : array();
 		$tier = 'complete'; $plan = ''; $trial = false; $grade = $grades ? $grades[0] : '';
+		$subs = array();
 		if ( function_exists( 'mmmd_user_memberships' ) ) {
 			$ms = (array) mmmd_user_memberships( $uid );
+			// One entry per grade (two subscriptions for the same grade count once), for planning two grades together.
+			foreach ( $ms as $x ) {
+				$g = isset( $x['grade'] ) ? (string) $x['grade'] : '';
+				if ( '' === $g || 'all' === $g ) continue;
+				$t  = ( isset( $x['tier'] ) && 'essentials' === $x['tier'] ) ? 'essentials' : 'complete';
+				$p  = ( isset( $x['plan'] ) && 'annual' === $x['plan'] ) ? 'annual' : 'monthly';
+				$tr = ! empty( $x['trial'] );
+				if ( ! isset( $subs[ $g ] ) ) {
+					$subs[ $g ] = array( 'grade' => $g, 'tier' => $t, 'plan' => $p, 'trial' => $tr );
+				} else {
+					if ( 'complete' === $t ) $subs[ $g ]['tier'] = 'complete';
+					if ( 'annual' === $p ) $subs[ $g ]['plan'] = 'annual';
+					if ( ! $tr ) $subs[ $g ]['trial'] = false;
+				}
+			}
+			ksort( $subs, SORT_NUMERIC );
+			$subs = array_values( $subs );
 			if ( $ms ) {
 				$m = $ms[0];
 				foreach ( $ms as $x ) { if ( empty( $x['trial'] ) ) { $m = $x; break; } }
@@ -83,6 +101,8 @@ if ( ! function_exists( 'mm_pv2_config' ) ) {
 		$limit = function_exists( 'mmmd_get' ) ? (int) mmmd_get( 'ai_monthly' ) : 10;
 		if ( $limit < 1 ) $limit = 10;
 		$used = function_exists( 'mmmd_planner_ai_used' ) ? (int) mmmd_planner_ai_used( $uid ) : 0;
+		$paid = 0; $any_ess = false;
+		foreach ( $subs as $x ) { if ( ! $x['trial'] ) $paid++; if ( 'essentials' === $x['tier'] ) $any_ess = true; }
 		return array(
 			'ajax'     => admin_url( 'admin-ajax.php' ),
 			'nonce'    => wp_create_nonce( 'mmmd_plan' ),
@@ -99,7 +119,10 @@ if ( ! function_exists( 'mm_pv2_config' ) ) {
 			'ai'       => function_exists( 'mmmd_planner_ai_on' ) ? (bool) mmmd_planner_ai_on() : false,
 			'aiLimit'  => $limit,
 			'aiLeft'   => $admin ? $limit : max( 0, $limit - $used ),
-			'bmIds'    => ( $admin || 'essentials' === $tier ) ? mm_pv2_bm_ids() : array(),
+			'bmIds'    => ( $admin || 'essentials' === $tier || $any_ess ) ? mm_pv2_bm_ids() : array(),
+			'subs'     => $subs,
+			// Two grades in one planner: teachers get it once the option mm_planner_combo_live is 1. The admin previews it as "Two grades".
+			'multi'    => ! $admin && $paid >= 2 && '1' === (string) get_option( 'mm_planner_combo_live', '0' ),
 			'name'     => $user->first_name ? $user->first_name : $user->display_name,
 			'shopUrl'  => home_url( '/shop/?mylibrary=1' ),
 		);
@@ -149,6 +172,14 @@ add_action( 'wp_ajax_mm_pv2_live', function () {
 	$v = ( isset( $_POST['v'] ) && '1' === (string) $_POST['v'] ) ? '1' : '0';
 	update_option( 'mm_planner_v2_live', $v, true );
 	wp_send_json_success( array( 'live' => get_option( 'mm_planner_v2_live' ) ) );
+} );
+
+/* Admin only: switch planning two grades together on (1) or off (0) for every teacher with two grade subscriptions. */
+add_action( 'wp_ajax_mm_pv2_combo_live', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! check_ajax_referer( 'mm_pv2', 'n', false ) ) wp_send_json_error( 'Not allowed.' );
+	$v = ( isset( $_POST['v'] ) && '1' === (string) $_POST['v'] ) ? '1' : '0';
+	update_option( 'mm_planner_combo_live', $v, true );
+	wp_send_json_success( array( 'live' => get_option( 'mm_planner_combo_live' ) ) );
 } );
 
 /* New planner page: leave out the old planner's script. It ran underneath the new one and saved a filled Unit 1, Week 1 the moment the page opened. The old planner's markup stays (the new one takes its place). The script is inline in the [mmmd_planner] output; a speed step can later move it to an external file (mm_js), so both forms are covered. */

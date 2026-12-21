@@ -41,6 +41,24 @@ var TRIAL = C.admin ? (AS === 'trial' || AS === 'trial_ess') : !!C.trial;
 var TL = TRIAL ? (C.admin ? {left:1, pids:[], next:'tomorrow'} : (C.trialLeft || null)) : null;
 var GRADE = String(C.admin ? (ss('mmpv2_grade') || C.grade || '3') : (C.grade || (C.grades && C.grades[0]) || '1'));
 if (C.grades && C.grades.length && C.grades.indexOf(GRADE) < 0 && !C.admin) GRADE = C.grades[0];
+/* ---------- two grades: a teacher with two paid grade subscriptions can plan either grade or both together (combo class).
+   Teachers get it only when the option mm_planner_combo_live is 1 (C.multi); the admin previews it as "Two grades". ---------- */
+var MULTI = C.admin ? AS === 'combo' : !!C.multi;
+if (C.admin && AS === 'combo') { ESS = false; TRIAL = false; TL = null; }
+var SUBS = (function(){
+  if (!MULTI) return [];
+  if (C.admin) {
+    var a = String(ss('mmpv2_grade') || C.grade || '2'), b = String(ss('mmpv2_grade2') || '');
+    if (!/^[1-5]$/.test(b) || b === a) b = a === '5' ? '4' : String(+a + 1);
+    return [{grade:a, tier:'complete'}, {grade:b, tier:ss('mmpv2_tier2') === 'essentials' ? 'essentials' : 'complete'}].sort(function(x, y){ return +x.grade - +y.grade; });
+  }
+  return (C.subs || []).filter(function(x){ return !x.trial; }).map(function(x){ return {grade:String(x.grade), tier:x.tier === 'essentials' ? 'essentials' : 'complete'}; });
+})();
+var GRADES = SUBS.map(function(x){ return x.grade; });
+if (GRADES.length < 2) MULTI = false;
+var ESS0 = ESS, LOST = '';
+function subOf(g){ for (var i = 0; i < SUBS.length; i++) if (SUBS[i].grade === String(g)) return SUBS[i]; return null; }
+function gradeIsEss(g){ var x = MULTI ? subOf(g) : null; return x ? x.tier === 'essentials' : ESS0; }
 var AI_LIMIT = C.aiLimit || 10;
 var aiLeft = (C.aiLeft === null || C.aiLeft === undefined) ? AI_LIMIT : C.aiLeft;
 
@@ -122,11 +140,30 @@ function cfgFromSaved(){
 }
 if (returning) { cfg = cfgFromSaved(); }
 if (!cfg) cfg = {v:1, setup:false, grade:GRADE, unit:(ESS ? 1 : 0), week:1, ed:store.get('mmmd_ed') || '', blocks:[], rot:{}, short:[], shortSkip:{}, fill:'library'};
-if (C.admin) cfg.grade = GRADE; else if (C.grade) cfg.grade = String(C.grade);
+if (MULTI) { if (GRADES.indexOf(String(cfg.grade)) < 0) cfg.grade = GRADES[0]; }
+else if (C.admin) cfg.grade = GRADE; else if (C.grade) cfg.grade = String(C.grade);
 GRADE = String(cfg.grade);
+if (MULTI) {
+  cfg.units = cfg.units || {};
+  if (!cfg.mode) { cfg.mode = cfg.setup ? 'single' : 'combo'; if (!cfg.setup) cfg.combo = GRADES.slice(0, 2); }
+  if (cfg.mode === 'combo') {
+    var okC = (cfg.combo || []).map(String).filter(function(g){ return GRADES.indexOf(g) >= 0; });
+    if (okC.length < 2) {
+      var gone = (cfg.combo || []).map(String).filter(function(g){ return GRADES.indexOf(g) < 0; });
+      cfg.mode = 'single'; cfg.grade = okC[0] || GRADES[0];
+      if (gone.length) LOST = 'Your Grade ' + gone.join(' and ') + ' subscription isn\'t active, so you\'re planning Grade ' + cfg.grade + ' for now. Your combined weeks are saved.';
+    } else { cfg.combo = okC.slice(0, 2).sort(function(x, y){ return +x - +y; }); cfg.grade = cfg.combo[0]; }
+  }
+  GRADE = String(cfg.grade); ESS = gradeIsEss(GRADE);
+  if (cfg.mode === 'combo') { cfg.combo.forEach(function(g){ if (!(+cfg.units[g] > 0)) cfg.units[g] = gradeIsEss(g) ? 1 : (+cfg.unit || 0); }); cfg.unit = +cfg.units[GRADE] || 0; }
+  else if (+cfg.units[GRADE] > 0) cfg.unit = +cfg.units[GRADE];
+  else if (ESS && !(+cfg.unit > 0)) cfg.unit = 1;
+  if (LOST && cfg.setup) jset(CFG_KEY, cfg);
+}
 if (!cfg.setup && !(cfg.blocks || []).length && !cfg.noDefault) cfg.blocks = defaultBlocks();
 if (!ESS && cfg.ed && C.eds && !C.eds[cfg.ed]) cfg.ed = '';
-function saveCfg(){ jset(CFG_KEY, cfg); if (cfg.ed) store.set('mmmd_ed', cfg.ed); saveTpl(); }
+function keepUnits(){ if (MULTI && !CB()) { cfg.units = cfg.units || {}; cfg.units[GRADE] = cfg.unit; } }
+function saveCfg(){ keepUnits(); jset(CFG_KEY, cfg); if (cfg.ed) store.set('mmmd_ed', cfg.ed); saveTpl(); }
 function saveTpl(){
   var days = DN.map(function(d, i){ return {name:FULL[d], blocks:cfg.blocks.filter(function(b){ return !b.days || b.days.indexOf(d) >= 0; }).map(function(b){ return {s:b.s, name:b.label, time:bTime(b), min:b.min || ''}; })}; });
   jset('mmmd_plan2_tpl', days);
@@ -144,6 +181,25 @@ function catalog(){
   return list;
 }
 var TITLES = {};
+/* ---------- combo helpers: run planner code "as" one grade, then put everything back ---------- */
+function CB(){ return MULTI && cfg.mode === 'combo' && !!cfg.combo && cfg.combo.length === 2; }
+function unitFor(g){ var u = +((cfg.units || {})[g]); return u > 0 ? u : (gradeIsEss(g) ? 1 : (+cfg.unit || 0)); }
+var GCACHE = {};
+function asGrade(g, fn){
+  g = String(g || GRADE);
+  if (!MULTI || g === GRADE) return fn();
+  var keep = {G:GRADE, E:ESS, U:cfg.unit, W:cfg.ww, T:TITLES, D:essDup.m};
+  var c = GCACHE[g] || {T:{}, D:null};
+  GRADE = g; ESS = gradeIsEss(g); cfg.unit = unitFor(g); cfg.ww = (cfg.wwg || {})[g] || 'pam'; TITLES = c.T; essDup.m = c.D;
+  try { return fn(); } finally { GCACHE[g] = {T:TITLES, D:essDup.m}; GRADE = keep.G; ESS = keep.E; cfg.unit = keep.U; cfg.ww = keep.W; TITLES = keep.T; essDup.m = keep.D; }
+}
+function setGrade(g){ g = String(g); if (g !== GRADE) { GCACHE[GRADE] = {T:TITLES, D:essDup.m}; var c = GCACHE[g] || {T:{}, D:null}; GRADE = g; TITLES = c.T; essDup.m = c.D; } ESS = gradeIsEss(g); }
+function chipG(x){ return String(x && x.g && x.g !== 'both' ? x.g : (CB() ? cfg.combo[0] : GRADE)); }
+function gTag(x){ if (!CB() || !x || !x.id) return ''; return x.g === 'both' ? 'Both' : 'G' + chipG(x); }
+function gTagHtml(x){ var t = gTag(x); if (!t) return ''; return '<span class="pv2-gtag ' + (t === 'Both' ? 'gb' : (chipG(x) === cfg.combo[1] ? 'g2' : 'g1')) + '">' + t + '</span>'; }
+function chipTitle(x){ return x.id ? asGrade(chipG(x), function(){ return titleOf(x.id); }) : x.x; }
+function chipUrl(x){ return x.id ? asGrade(chipG(x), function(){ return urlOf(x.id); }) : (x.url || ''); }
+function gLine(g){ return 'Grade ' + g + ' · ' + (gradeIsEss(g) ? 'ELA Essentials' : 'Unit ' + unitFor(g)); }
 function essDup(){ if (essDup.m) return essDup.m; var raw = rawCatalog(), cnt = {}; Object.keys(raw.units || {}).forEach(function(u){ var s = {}; (raw.units[u] || []).forEach(function(r){ if (!s[r.t]) { s[r.t] = 1; cnt[r.t] = (cnt[r.t] || 0) + 1; } }); }); essDup.m = cnt; return cnt; }
 function titleOf(id){
   if (ESS) { var raw0 = rawCatalog(), dup0 = essDup(), us0 = (raw0.units || {})[cfg.unit] || []; for (var q = 0; q < us0.length; q++) if (+us0[q].id === +id && dup0[us0[q].t] > 1) return us0[q].t + ' · Set ' + cfg.unit; }
@@ -238,7 +294,7 @@ function swapWw(){
   if (!to || !plan) return;
   plan.days.forEach(function(d){ (d.blocks || []).forEach(function(c){
     var ch = false, seen = {};
-    (c.chips || []).forEach(function(x){ if (!x.id) return; var f = flowOf(resOf(+x.id)); if (f && f.alt && f.alt !== pick) { x.id = to.id; ch = true; } });
+    (c.chips || []).forEach(function(x){ if (!x.id || (CB() && chipG(x) !== GRADE)) return; var f = flowOf(resOf(+x.id)); if (f && f.alt && f.alt !== pick) { x.id = to.id; ch = true; } });
     c.chips = (c.chips || []).filter(function(x){ if (!x.id) return true; if (seen[x.id]) return false; seen[x.id] = 1; return true; });
     if (ch && c.aiNote) c.note = flowNote(c);
   }); });
@@ -258,7 +314,7 @@ function trialTag(id){
 function mondayOf(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var wd = x.getDay(); x.setDate(x.getDate() + (wd === 0 ? 1 : (wd === 6 ? 2 : 1 - wd))); return x; }
 function iso(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function parseIso(s){ var p = String(s || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null; }
-function weekKey(){ return 'mmmd_plan2:' + GRADE + '-' + cfg.unit + '-' + cfg.week; }
+function weekKey(){ return CB() ? 'mmmd_plan2c:' + cfg.combo.map(function(g){ return g + '-' + unitFor(g); }).join('_') + '-' + cfg.week : 'mmmd_plan2:' + GRADE + '-' + cfg.unit + '-' + cfg.week; }
 var plan = null;
 function blankPlan(weekOf){ return {grade:GRADE, unit:cfg.unit, week:cfg.week, weekOf:weekOf, half:{}, off:{}, days:DN.map(function(d){ return {name:FULL[d], blocks:[]}; }), extras:{}}; }
 function loadWeek(weekOfHint){
@@ -290,6 +346,7 @@ function syncRows(){
 function saveWeek(){
   if (!plan) return;
   syncRows(); plan.grade = GRADE; plan.unit = cfg.unit; plan.week = cfg.week; plan.saved = new Date().toISOString();
+  if (CB()) { plan.combo = cfg.combo.slice(); plan.units = {}; cfg.combo.forEach(function(g){ plan.units[g] = unitFor(g); }); }
   jset(weekKey(), plan);
   jset('mmmd_plan2_last', {g:GRADE, u:cfg.unit, w:cfg.week});
 }
@@ -311,7 +368,13 @@ function fillLibrary(){
     cfg.blocks.forEach(function(b){
       if (b.rot || cellState(di, b) !== 'on') return;
       var c = cellOf(di, b);
-      (c.chips || []).forEach(function(x){ if (x.id) used[x.id] = 1; });
+      (c.chips || []).forEach(function(x){ if (x.id) used[x.id] = x; });
+      if (CB()) {
+        cfg.combo.forEach(function(g){ asGrade(g, function(){
+          placeFor(b, di).filter(function(r){ var u = used[r.id]; if (u && u.a && u.g && u.g !== g && u.g !== 'both') u.g = 'both'; return !u; }).slice(0, 3).forEach(function(r){ var nx = {id:r.id, a:1, g:g}; used[r.id] = nx; c.chips.push(nx); });
+        }); });
+        return;
+      }
       placeFor(b, di).filter(function(r){ return !used[r.id]; }).slice(0, 3).forEach(function(r){ used[r.id] = 1; c.chips.push({id:r.id, a:1}); });
     });
   });
@@ -322,7 +385,7 @@ function aiSchedule(){
     var st = cellState(di, b), nm = b.rot ? ((cfg.rot[b.id] || {})[d] || 'Specials') : b.label;
     if (st !== 'on') nm += ' (not today)';
     else if (!b.rot && b.s !== 'break') {
-      var c = cellOf(di, b), ts = (c.chips || []).map(function(x){ if (!x.id) return x.x; var f = flowOf(resOf(+x.id)); return titleOf(x.id) + (f.tag ? ' (' + f.tag + ')' : ''); });
+      var c = cellOf(di, b), ts = (c.chips || []).map(function(x){ if (!x.id) return x.x; return asGrade(chipG(x), function(){ var f = flowOf(resOf(+x.id)); return (CB() ? (x.g === 'both' ? 'Both grades ' : 'Grade ' + chipG(x) + ' ') : '') + titleOf(x.id) + (f.tag ? ' (' + f.tag + ')' : ''); }); });
       nm += ts.length ? ' [placed, in order: ' + ts.join(', then ') + ']' : ' [no resource: the teacher\'s own lesson]';
     }
     return {name:nm, s:(b.rot || st !== 'on' || b.s === 'break') ? 'specials' : (b.s || 'custom'), min:+b.min || 0, time:bTime(b)};
@@ -345,9 +408,9 @@ var NOTES = [
   [/High Frequency/i, 'High Frequency Words practice pages and fluency mat.']
 ];
 var MENTION = [/Teaching Slide|\bslides?\b/i, /Close Reading/i, /Comprehension Quiz/i, /Text Dependent|bookmark/i, /Comprehension Passage/i, /Hands-On/i, /Digital Word Work/i, /Spelling Test/i, /Pamphlet|Grammar Booklet/i, /Writing Companion/i, /Focus Wall/i, /Phonics Booklet/i, /Word of the Day/i, /Morpheme/i, /High Frequency/i, /Planned for Me/i, /Focus Flyer/i];
-function flowNote(c){ return (c.chips || []).map(function(x){ if (!x.id) return ''; var t = titleOf(x.id); for (var i = 0; i < NOTES.length; i++) if (NOTES[i][0].test(t)) return NOTES[i][1]; return 'Use ' + t + '.'; }).filter(Boolean).join(' '); }
+function flowNote(c){ return (c.chips || []).map(function(x){ if (!x.id) return ''; var t = chipTitle(x); for (var i = 0; i < NOTES.length; i++) if (NOTES[i][0].test(t)) return NOTES[i][1]; return 'Use ' + t + '.'; }).filter(Boolean).join(' '); }
 function noteFits(c, note){
-  var ts = (c.chips || []).filter(function(x){ return x.id; }).map(function(x){ return titleOf(x.id); }), named = 0;
+  var ts = (c.chips || []).filter(function(x){ return x.id; }).map(function(x){ return chipTitle(x); }), named = 0;
   for (var i = 0; i < MENTION.length; i++) { if (!MENTION[i].test(note)) continue; if (!ts.some(function(t){ return MENTION[i].test(t); })) return false; named++; }
   return ts.length ? named > 0 : true;
 }
@@ -357,7 +420,8 @@ function fillAi(done){
   var f = new FormData();
   f.append('action', 'mmmd_plan_ai'); f.append('nonce', C.nonce); f.append('grade', GRADE); f.append('unit', String(cfg.unit)); f.append('week', String(Math.min(3, cfg.week)));
   f.append('edition', cfg.ed || ''); f.append('schedule', JSON.stringify(aiSchedule()));
-  f.append('extra', ESS ? GUIDE_E : GUIDE_C);
+  var anyC = CB() ? cfg.combo.some(function(g){ return !gradeIsEss(g); }) : !ESS;
+  f.append('extra', (CB() ? 'This is a combo class: Grade ' + cfg.combo[0] + ' and Grade ' + cfg.combo[1] + ' are taught together in the same blocks. Each placed resource starts with its grade. Write one note per block that tells the teacher how to run both grades at once. ' : '') + (anyC ? GUIDE_C : GUIDE_E));
   var undo = function(msg){ plan = snap; cfg.fill = fillWas; done(msg); };
   fetch(C.ajax, {method:'POST', body:f, credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(j){
     if (!j || !j.success) { undo((j && j.data) || 'The planner could not finish this. Please try again in a minute.'); return; }
@@ -467,9 +531,9 @@ function applyParsed(days, typed){
 }
 
 /* ---------- UI state ---------- */
-var ui = {step: cfg.setup ? 5 : (ESS ? 2 : 1), view: window.innerWidth < 700 ? 'day' : 'week', dayIdx: (function(){ var w = new Date().getDay(); return (w === 0 || w === 6) ? 0 : w - 1; })(), tray:false, save:false, fb:false, files:false, pick:null, pickQ:'', newOpen:false, typeOpen:false, edHelp:false, busy:'', msg:'', parsed:'', fbType:'Request a feature', fbSent:false, toast:''};
+var ui = {step: cfg.setup ? 5 : ((ESS && !MULTI) ? 2 : 1), view: window.innerWidth < 700 ? 'day' : 'week', dayIdx: (function(){ var w = new Date().getDay(); return (w === 0 || w === 6) ? 0 : w - 1; })(), tray:false, save:false, fb:false, files:false, pick:null, pickQ:'', newOpen:false, typeOpen:false, edHelp:false, busy:'', msg:'', parsed:'', fbType:'Request a feature', fbSent:false, toast:''};
 if (ui.step === 5) loadWeek();
-var firstStep = ESS ? 2 : 1;
+var firstStep = (ESS && !MULTI) ? 2 : 1;
 
 /* ---------- views ---------- */
 var I = {
@@ -490,7 +554,13 @@ var I = {
 };
 function planLine(){ return 'Grade ' + GRADE + ' · ' + (ESS ? 'ELA Essentials' : 'Benchmark Complete'); }
 function edLabel(){ return (C.eds && C.eds[cfg.ed]) || ''; }
-function summary(){ return ESS ? 'Grade ' + GRADE + ' · ELA Essentials' : 'Grade ' + GRADE + ' · Unit ' + cfg.unit + (edLabel() ? ' · ' + edLabel() : ''); }
+function summary(){
+  if (CB()) {
+    var a = cfg.combo[0], b = cfg.combo[1], ea = gradeIsEss(a), eb = gradeIsEss(b);
+    var s = (!ea && !eb && unitFor(a) === unitFor(b)) ? 'Grades ' + a + ' and ' + b + ' · Unit ' + unitFor(a) : gLine(a).replace(' · ', ', ') + ' · ' + gLine(b).replace(' · ', ', ');
+    return s + (!(ea && eb) && edLabel() ? ' · ' + edLabel() : '');
+  }
+  return ESS ? 'Grade ' + GRADE + ' · ELA Essentials' : 'Grade ' + GRADE + ' · Unit ' + cfg.unit + (edLabel() ? ' · ' + edLabel() : ''); }
 
 function adminBar(){
   if (!C.admin) return '';
@@ -498,21 +568,24 @@ function adminBar(){
   var gopts = ['1','2','3','4','5'].map(function(g){ return '<option value="' + g + '"' + (g === GRADE ? ' selected' : '') + '>Grade ' + g + '</option>'; }).join('');
   return '<div class="pv2-admin" role="region" aria-label="Admin preview">'
     + '<div class="pv2-admin-row"><strong>Admin preview.</strong> The new planner is on for teachers. <a href="?pv2=0">Show the old planner</a></div>'
-    + '<div class="pv2-admin-row">Preview as ' + opt('complete', 'Benchmark Complete') + opt('essentials', 'ELA Essentials') + opt('trial', 'Free trial · Complete') + opt('trial_ess', 'Free trial · Essentials')
-    + ' <label>Grade <select data-set="adminGrade">' + gopts + '</select></label></div>'
+    + '<div class="pv2-admin-row">Preview as ' + opt('complete', 'Benchmark Complete') + opt('essentials', 'ELA Essentials') + opt('trial', 'Free trial · Complete') + opt('trial_ess', 'Free trial · Essentials') + opt('combo', 'Two grades')
+    + ' <label>Grade <select data-set="adminGrade">' + gopts + '</select></label>'
+    + (AS === 'combo' ? ' <label>and Grade <select data-set="adminGrade2">' + ['1','2','3','4','5'].filter(function(g){ return g !== String(ss('mmpv2_grade') || C.grade || '2'); }).map(function(g){ return '<option value="' + g + '"' + (GRADES.indexOf(g) >= 0 ? ' selected' : '') + '>Grade ' + g + '</option>'; }).join('') + '</select></label> <label>on <select data-set="adminTier2"><option value="complete">Benchmark Complete</option><option value="essentials"' + (ss('mmpv2_tier2') === 'essentials' ? ' selected' : '') + '>ELA Essentials</option></select></label>' : '')
+    + '</div>'
     + '<div class="pv2-admin-row"><label><input type="checkbox" data-set="sandbox"' + (SANDBOX ? ' checked' : '') + '> Practice copy (changes stay in this browser tab and never reach any account)</label>'
     + (SANDBOX ? ' <button type="button" class="pv2-link" data-act="sbclear">Empty the practice copy</button> · <label>Copy a teacher\'s saved weeks in (read only) <input type="text" data-set="peek" placeholder="email or user ID" style="width:200px"></label> <button type="button" class="pv2-pill" data-act="peek">Copy in</button>' : '')
     + '</div>' + (ui.adminMsg ? '<div class="pv2-admin-row"><em>' + esc(ui.adminMsg) + '</em></div>' : '') + '</div>';
 }
 
 function stepsBar(){
-  var all = [[1,'What you teach'],[2,'Your day'],[3,'Order'],[4,'Fill your week']].filter(function(x){ return !(ESS && x[0] === 1); });
+  var all = [[1,'What you teach'],[2,'Your day'],[3,'Order'],[4,'Fill your week']].filter(function(x){ return !(ESS && !MULTI && x[0] === 1); });
   return '<ol class="pv2-steps">' + all.map(function(x, i){
     var cls = ui.step === x[0] ? 'cur' : (ui.step > x[0] ? 'done' : 'todo');
     return '<li class="' + cls + '"' + (cls === 'cur' ? ' aria-current="step"' : '') + '>' + (cls === 'done' ? I.check : '<span class="n">' + (i + 1) + '</span>') + esc(x[1]) + '</li>';
   }).join('') + '</ol>';
 }
 function step1(){
+  if (MULTI) return step1Multi();
   var units = ''; for (var u = 1; u <= 10; u++) units += '<button type="button" class="pv2-unit' + (cfg.unit === u ? ' on' : '') + '" data-act="unit" data-v="' + u + '" aria-pressed="' + (cfg.unit === u) + '">' + u + '</button>';
   var eds = Object.keys(C.eds || {}).map(function(k){ return '<button type="button" class="pv2-ed' + (cfg.ed === k ? ' on' : '') + '" data-act="ed" data-v="' + esc(k) + '" aria-pressed="' + (cfg.ed === k) + '">' + esc(C.eds[k]) + '</button>'; }).join('');
   return '<div class="pv2-stack"><div><h1 class="pv2-h1">What are you teaching?</h1><p class="pv2-sub">We\'ll match your files and ideas to this. You can change it any time.</p></div>'
@@ -521,6 +594,45 @@ function step1(){
    + '<div class="pv2-field"><div class="pv2-labelrow"><div class="pv2-label">Your edition <span>· saved to your account, so you only pick it once</span></div><button type="button" class="pv2-link" data-act="edhelp" aria-expanded="' + ui.edHelp + '">Not sure which edition you have?</button></div>'
    + (ui.edHelp ? '<div class="pv2-note">Look at the cover or the first pages of your Benchmark Advance teacher\'s guide for the year and the state name (Florida editions say Florida). If it\'s still unclear, your literacy coach or school office will know. Picking the wrong one just means different files, and you can change it any time in Edit setup.</div>' : '')
    + '<div class="pv2-eds">' + eds + '</div></div></div>';
+}
+function step1Multi(){
+  var cur = CB() ? cfg.combo.join(',') : GRADE;
+  var pill = function(v, lab){ var on = v === cur; return '<button type="button" class="pv2-ed' + (on ? ' on' : '') + '" data-act="gpick" data-v="' + esc(v) + '" aria-pressed="' + on + '">' + esc(lab) + '</button>'; };
+  var pills = GRADES.map(function(g){ return pill(g, 'Grade ' + g + ' only'); }).join('');
+  for (var i = 0; i < GRADES.length; i++) for (var j = i + 1; j < GRADES.length; j++) pills += pill(GRADES[i] + ',' + GRADES[j], 'Grades ' + GRADES[i] + ' and ' + GRADES[j] + ' together');
+  var unitRow = function(g, lab){ var u = CB() ? (+cfg.units[g] || 0) : cfg.unit, h = ''; for (var k = 1; k <= 10; k++) h += '<button type="button" class="pv2-unit' + (u === k ? ' on' : '') + '" data-act="unitg" data-g="' + g + '" data-v="' + k + '" aria-pressed="' + (u === k) + '">' + k + '</button>'; return '<div class="pv2-field"><div class="pv2-label">' + esc(lab) + ' <span>· you\'ll move to the next unit from your week page</span></div><div class="pv2-wrap">' + h + '</div></div>'; };
+  var gs = CB() ? cfg.combo : [GRADE], units = gs.filter(function(g){ return !gradeIsEss(g); }).map(function(g){ return unitRow(g, CB() ? 'Grade ' + g + ' is on Unit' : 'Unit you\'re on now'); }).join('');
+  var needEd = gs.some(function(g){ return !gradeIsEss(g); });
+  var eds = Object.keys(C.eds || {}).map(function(k){ return '<button type="button" class="pv2-ed' + (cfg.ed === k ? ' on' : '') + '" data-act="ed" data-v="' + esc(k) + '" aria-pressed="' + (cfg.ed === k) + '">' + esc(C.eds[k]) + '</button>'; }).join('');
+  var mine = SUBS.map(function(x){ return 'Grade ' + x.grade + ' (' + (x.tier === 'essentials' ? 'ELA Essentials' : 'Benchmark Complete') + ')'; }).join(' and ');
+  return '<div class="pv2-stack"><div><h1 class="pv2-h1">What are you teaching?</h1><p class="pv2-sub">You have more than one grade, so you can plan one of them or put both in one week for a combo class.</p></div>'
+   + '<div class="pv2-lockline"><span class="pv2-lockname">' + I.lock + esc(mine) + '</span><span>Set by your subscriptions. You can switch a grade once a year in My Account.</span></div>'
+   + '<div class="pv2-field"><div class="pv2-label">Which grades are you planning for?</div><div class="pv2-eds">' + pills + '</div></div>'
+   + (CB() ? '<p class="pv2-sub">Both grades share your daily schedule. Each resource in your week shows which grade it\'s for.</p>' : '')
+   + units
+   + (needEd ? '<div class="pv2-field"><div class="pv2-labelrow"><div class="pv2-label">Your edition <span>· saved to your account, so you only pick it once</span></div><button type="button" class="pv2-link" data-act="edhelp" aria-expanded="' + ui.edHelp + '">Not sure which edition you have?</button></div>'
+     + (ui.edHelp ? '<div class="pv2-note">Look at the cover or the first pages of your Benchmark Advance teacher\'s guide for the year and the state name (Florida editions say Florida). If it\'s still unclear, your literacy coach or school office will know. Picking the wrong one just means different files, and you can change it any time in Edit setup.</div>' : '')
+     + '<div class="pv2-eds">' + eds + '</div></div>' : '')
+   + '</div>';
+}
+function pickGrades(v){
+  var gs = String(v).split(',').filter(function(g){ return GRADES.indexOf(g) >= 0; });
+  if (!gs.length) return;
+  keepUnits(); cfg.units = cfg.units || {};
+  if (gs.length === 2) {
+    cfg.mode = 'combo'; cfg.combo = gs.sort(function(x, y){ return +x - +y; });
+    cfg.combo.forEach(function(g){ if (!(+cfg.units[g] > 0)) cfg.units[g] = gradeIsEss(g) ? 1 : 0; });
+    setGrade(cfg.combo[0]); cfg.grade = GRADE; cfg.unit = +cfg.units[GRADE] || 0;
+  } else {
+    cfg.mode = 'single'; setGrade(gs[0]); cfg.grade = GRADE; cfg.unit = +cfg.units[GRADE] || (ESS ? 1 : 0);
+  }
+  cfg.week = cfg.week || 1; files = {skip:{}}; ui.files = false;
+}
+function gSwitch(){
+  if (!MULTI) return '';
+  var pair = (cfg.combo && cfg.combo.length === 2 && cfg.combo.every(function(g){ return GRADES.indexOf(String(g)) >= 0; }) ? cfg.combo : GRADES.slice(0, 2)).join(','), cur = CB() ? cfg.combo.join(',') : GRADE;
+  var opts = [[pair, 'Both grades']].concat(GRADES.map(function(g){ return [g, 'Grade ' + g]; }));
+  return '<div class="pv2-gswitch" role="group" aria-label="Which grades to show">' + opts.map(function(o){ var on = o[0] === cur; return '<button type="button" class="pv2-pill' + (on ? ' on' : '') + '" data-act="gview" data-v="' + esc(o[0]) + '" aria-pressed="' + on + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>';
 }
 function step2(){
   var chipOf = function(b){
@@ -586,8 +698,8 @@ function step4(){
    + '<button type="button" class="pv2-fill" data-act="fill" data-v="none"><span class="pv2-ficon grey">' + I.pen + '</span><span class="pv2-ftitle">I\'ll add things myself</span><span class="pv2-ftext">Start with an empty week built from your blocks.</span></button>'
    + '</div>' + (ui.msg ? '<div class="pv2-msg" role="status">' + esc(ui.msg) + '</div>' : '') + '</div>';
 }
-function hasEd(){ return ESS || !Object.keys(C.eds || {}).length || !!(C.eds || {})[cfg.ed]; }
-function needPick(){ return ui.step === 1 && (!(+cfg.unit > 0) || !hasEd()); }
+function hasEd(){ return (CB() ? cfg.combo.every(gradeIsEss) : ESS) || !Object.keys(C.eds || {}).length || !!(C.eds || {})[cfg.ed]; }
+function needPick(){ if (ui.step !== 1) return false; if (CB()) return cfg.combo.some(function(g){ return !(unitFor(g) > 0); }) || !hasEd(); return !(+cfg.unit > 0) || !hasEd(); }
 function edNeedHtml(){
   if (hasEd()) return '';
   return '<div class="pv2-note"><strong>Which edition do you teach?</strong> Pick it once so the right files show up in your week.<div class="pv2-eds" style="margin-top:10px">' + Object.keys(C.eds).map(function(k){ return '<button type="button" class="pv2-ed" data-act="edfix" data-v="' + esc(k) + '">' + esc(C.eds[k]) + '</button>'; }).join('') + '</div></div>';
@@ -596,7 +708,7 @@ function setupView(){
   var body = ui.step === 1 ? step1() : ui.step === 2 ? step2() : ui.step === 3 ? step3() : step4();
   var canBack = ui.step > firstStep;
   var nextDisabled = ((ui.step === 2 || ui.step === 3) && !cfg.blocks.length) || needPick();
-  return '<div class="pv2-card">' + stepsBar() + body + (needPick() ? '<p class="pv2-sub" role="status">Pick your unit and your edition, then press Next.</p>' : '') + '<div class="pv2-nav">'
+  return '<div class="pv2-card">' + stepsBar() + body + (needPick() ? '<p class="pv2-sub" role="status">' + (CB() ? 'Pick a unit for each grade and your edition, then press Next.' : 'Pick your unit and your edition, then press Next.') + '</p>' : '') + '<div class="pv2-nav">'
     + (canBack ? '<button type="button" class="pv2-link big" data-act="back">‹ Back</button>' : (cfg.setup ? '<button type="button" class="pv2-link big" data-act="toweek">‹ Back to my week</button>' : '<span></span>'))
     + (ui.step < 4 ? '<button type="button" class="pv2-btn lg" data-act="next"' + (nextDisabled ? ' disabled' : '') + '>' + (ui.step === 3 ? 'Save my day' : 'Next') + '</button>' : '')
     + '</div></div>';
@@ -604,8 +716,10 @@ function setupView(){
 
 function weekOfLabel(){ var d = parseIso(plan.weekOf) || mondayOf(new Date()); return 'Week of ' + MONTHS[d.getMonth()] + ' ' + d.getDate(); }
 function chipHtml(di, bid, x, idx){
+  return asGrade(chipG(x), function(){
   var title = x.id ? titleOf(x.id) : x.x, link = x.id ? urlOf(x.id) : (x.url || ''), tt = trialTag(x.id);
-  return '<span class="pv2-res' + (tt ? ' trial' : '') + '">' + '<span>' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(title) + '</a>' : esc(title)) + (tt ? '<span class="pv2-trialtag">' + esc(tt) + '</span>' : '') + '</span><button type="button" class="pv2-rm" data-act="rmchip" data-di="' + di + '" data-id="' + esc(bid) + '" data-i="' + idx + '" aria-label="Remove ' + esc(title) + '">' + I.x + '</button></span>';
+  return '<span class="pv2-res' + (tt ? ' trial' : '') + '">' + gTagHtml(x) + '<span>' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(title) + '</a>' : esc(title)) + (tt ? '<span class="pv2-trialtag">' + esc(tt) + '</span>' : '') + '</span><button type="button" class="pv2-rm" data-act="rmchip" data-di="' + di + '" data-id="' + esc(bid) + '" data-i="' + idx + '" aria-label="Remove ' + esc(title) + '">' + I.x + '</button></span>';
+  });
 }
 function cellInner(di, b, inEla){
   var st = cellState(di, b), d = DN[di];
@@ -627,7 +741,7 @@ function cellText(di, b){
   if (b.s === 'break') return blockLabel(b);
   var c = cellOf(di, b), parts = [];
   if (b.rot) parts.push((cfg.rot[b.id] || {})[d] || 'Free slot');
-  (c.chips || []).forEach(function(x){ parts.push(x.id ? titleOf(x.id) : x.x); });
+  (c.chips || []).forEach(function(x){ parts.push(x.id ? (gTag(x) ? gTag(x) + ': ' : '') + chipTitle(x) : x.x); });
   if (c.note) parts.push('Note: ' + c.note);
   return parts.join('; ') || (b.rot ? '' : 'Your own lesson');
 }
@@ -651,7 +765,7 @@ function weekGrid(){
       + DN.map(function(d, di){ var st = cellState(di, b); return '<div class="pv2-cell' + (st !== 'on' ? ' dim' : '') + '" style="background:' + (st === 'on' ? b.bg : '#F4F7F7') + '">' + cellInner(di, b) + '</div>'; }).join('') + '</div>';
   }).join('');
   var hasExtra = DN.some(function(d, di){ return extrasFor(di).length; });
-  var extra = hasExtra ? '<div class="pv2-grow"><div class="pv2-rowname"><span class="pv2-bar" style="background:#E07A9A"></span><div>Extras<span>From Ideas</span></div></div>' + DN.map(function(d, di){ return '<div class="pv2-cell extra">' + extrasFor(di).map(function(x, i){ return '<span class="pv2-res pink">' + (x.id ? '<a href="' + esc(urlOf(x.id)) + '" target="_blank" rel="noopener">' + esc(titleOf(x.id)) + '</a>' : (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.x) + '</a>' : esc(x.x))) + '<button type="button" class="pv2-rm" data-act="rmextra" data-di="' + di + '" data-i="' + i + '" aria-label="Remove">' + I.x + '</button></span>'; }).join('') + '</div>'; }).join('') + '</div>' : '';
+  var extra = hasExtra ? '<div class="pv2-grow"><div class="pv2-rowname"><span class="pv2-bar" style="background:#E07A9A"></span><div>Extras<span>From Ideas</span></div></div>' + DN.map(function(d, di){ return '<div class="pv2-cell extra">' + extrasFor(di).map(function(x, i){ return '<span class="pv2-res pink">' + gTagHtml(x) + (x.id ? '<a href="' + esc(chipUrl(x)) + '" target="_blank" rel="noopener">' + esc(chipTitle(x)) + '</a>' : (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.x) + '</a>' : esc(x.x))) + '<button type="button" class="pv2-rm" data-act="rmextra" data-di="' + di + '" data-i="' + i + '" aria-label="Remove">' + I.x + '</button></span>'; }).join('') + '</div>'; }).join('') + '</div>' : '';
   return '<div class="pv2-gridwrap"><div class="pv2-grid">' + head + rows + extra + '</div></div>';
 }
 function dayView(){
@@ -659,7 +773,7 @@ function dayView(){
   var tabs = '<div class="pv2-tabs" role="tablist">' + DN.map(function(d, i){ return '<button type="button" role="tab" aria-selected="' + (i === di) + '" class="' + (i === di ? 'on' : '') + '" data-act="daytab" data-v="' + i + '">' + d + '</button>'; }).join('') + '</div>';
   var off = !!plan.off[di];
   var cards = elaRows().map(function(x){ if (x.ela) return '<div class="pv2-dcard ela"><div class="pv2-between"><strong>ELA block</strong><span class="pv2-small">' + esc(cfg.elaTime || '') + '</span></div>' + elaCell(di, x.parts) + '</div>'; var b = x.b, st = cellState(di, b); return '<div class="pv2-dcard" style="background:' + (st === 'on' ? b.bg : '#F4F7F7') + '"><div class="pv2-between"><strong>' + esc(blockLabel(b)) + '</strong><span class="pv2-small">' + esc(b.time || '') + '</span></div>' + cellInner(di, b) + '</div>'; }).join('');
-  var ex = extrasFor(di).length ? '<div class="pv2-dcard extra"><strong>Extras</strong>' + extrasFor(di).map(function(x, i){ return '<span class="pv2-res pink">' + esc(x.id ? titleOf(x.id) : x.x) + '<button type="button" class="pv2-rm" data-act="rmextra" data-di="' + di + '" data-i="' + i + '" aria-label="Remove">' + I.x + '</button></span>'; }).join('') + '</div>' : '';
+  var ex = extrasFor(di).length ? '<div class="pv2-dcard extra"><strong>Extras</strong>' + extrasFor(di).map(function(x, i){ return '<span class="pv2-res pink">' + gTagHtml(x) + esc(x.id ? chipTitle(x) : x.x) + '<button type="button" class="pv2-rm" data-act="rmextra" data-di="' + di + '" data-i="' + i + '" aria-label="Remove">' + I.x + '</button></span>'; }).join('') + '</div>' : '';
   return '<div class="pv2-phone">' + tabs + '<div class="pv2-between"><div class="pv2-h3">' + FULL[DN[di]] + (off ? ' · No school' : (cfg.short.indexOf(DN[di]) >= 0 ? ' · Shorter day' : '')) + '</div><button type="button" class="pv2-link xs" data-act="dayoff" data-di="' + di + '">' + (off ? 'Undo day off' : 'Mark day off') + '</button></div>' + cards + ex + '</div>';
 }
 function ideas(){
@@ -688,11 +802,18 @@ function ideas(){
   return out;
 }
 function ideasHtml(){
-  var list = ideas();
+  var list, label;
+  if (CB()) {
+    list = [];
+    cfg.combo.forEach(function(g){ asGrade(g, function(){ ideas().filter(function(it){ return !it.cb; }).slice(0, 2).forEach(function(it){ it.g = g; list.push(it); }); }); });
+    list.forEach(function(it, i){ it.di = i % 5; });
+    if (C.centersUrl) list.push({cb:true, tag:'Small groups', title:'Differentiated Center Builder', why:'Print one center at three levels of support.', di:list.length % 5});
+    label = cfg.combo.map(function(g){ return gLine(g).replace(' · ', ', '); }).join(' and ');
+  } else { list = ideas(); label = ESS ? 'Grade ' + GRADE : 'Grade ' + GRADE + ', Unit ' + cfg.unit; }
   if (!list.length) return '';
-  return '<section class="pv2-ideas" aria-labelledby="pv2-ideas-h"><div class="pv2-between"><h2 id="pv2-ideas-h" class="pv2-h2">Ideas for this week</h2><span class="pv2-small">Picked for ' + esc(ESS ? 'Grade ' + GRADE : 'Grade ' + GRADE + ', Unit ' + cfg.unit) + '</span></div><div class="pv2-ideagrid">'
-   + list.map(function(it){ return '<div class="pv2-idea"><span class="pv2-ideatag">' + esc(it.tag) + '</span><div class="pv2-ideatitle">' + esc(it.title) + '</div><div class="pv2-small">' + esc(it.why) + '</div>'
-     + '<button type="button" class="pv2-btn ghost sm" data-act="addidea" data-v="' + (it.cb ? 'cb' : it.id) + '" data-di="' + it.di + '">Add to ' + FULL[DN[it.di]] + '</button></div>'; }).join('') + '</div></section>';
+  return '<section class="pv2-ideas" aria-labelledby="pv2-ideas-h"><div class="pv2-between"><h2 id="pv2-ideas-h" class="pv2-h2">Ideas for this week</h2><span class="pv2-small">Picked for ' + esc(label) + '</span></div><div class="pv2-ideagrid">'
+   + list.map(function(it){ return '<div class="pv2-idea"><span class="pv2-ideatag">' + esc(it.tag) + (it.g ? ' · Grade ' + esc(it.g) : '') + '</span><div class="pv2-ideatitle">' + esc(it.title) + '</div><div class="pv2-small">' + esc(it.why) + '</div>'
+     + '<button type="button" class="pv2-btn ghost sm" data-act="addidea" data-v="' + (it.cb ? 'cb' : it.id) + '"' + (it.g ? ' data-g="' + esc(it.g) + '"' : '') + ' data-di="' + it.di + '">Add to ' + FULL[DN[it.di]] + '</button></div>'; }).join('') + '</div></section>';
 }
 function weekFill(){ var ai = false, lib = false; plan.days.forEach(function(d){ (d.blocks || []).forEach(function(c){ if (c.aiNote) ai = true; (c.chips || []).forEach(function(x){ if (x.a) lib = true; }); }); }); return ai ? 'ai' : (lib ? 'library' : 'none'); }
 function fillBanner(){
@@ -707,14 +828,15 @@ function stripItems(role){
   if (ESS && role === 'prep') items = [];
   return items.sort(function(a, b){ return (flowOf(a).o || 9) - (flowOf(b).o || 9); });
 }
-function prepHtml(){
+function prepAll(){ return CB() ? cfg.combo.map(function(g){ return asGrade(g, function(){ return prepHtml('Grade ' + g); }); }).join('') : prepHtml(); }
+function prepHtml(gl){
   var items = stripItems('prep'), ctr = stripItems('center');
   var pre = (!ESS && +cfg.unit === 1 && +cfg.week === 1) ? catalog().filter(function(r){ return flowOf(r).r === 'pre1'; })[0] : null;
   var both = wwHas('pam') && wwHas('hand'), pick = wwPick();
   if (!items.length && !ctr.length && !pre && !both) return '';
   var chip = function(r){ var l = urlOf(r.id), tt = titleOf(r.id), tg = trialTag(r.id); return '<span class="pv2-res' + (tg ? ' trial' : '') + '"><span>' + (l ? '<a href="' + esc(l) + '" target="_blank" rel="noopener">' + esc(tt) + '</a>' : esc(tt)) + (tg ? '<span class="pv2-trialtag">' + esc(tg) + '</span>' : '') + '</span></span>'; };
-  var wwBtn = function(k, lab){ return '<button type="button" class="pv2-pill' + (pick === k ? ' strong' : '') + '" data-act="ww" data-v="' + k + '" aria-pressed="' + (pick === k) + '">' + lab + '</button>'; };
-  return '<section class="pv2-prep" aria-label="Set up this week"><div class="pv2-cap">Set up this week</div>'
+  var wwBtn = function(k, lab){ return '<button type="button" class="pv2-pill' + (pick === k ? ' strong' : '') + '" data-act="ww" data-g="' + GRADE + '" data-v="' + k + '" aria-pressed="' + (pick === k) + '">' + lab + '</button>'; };
+  return '<section class="pv2-prep" aria-label="Set up this week' + (gl ? ', ' + esc(gl) : '') + '"><div class="pv2-cap">Set up this week' + (gl ? ' · ' + esc(gl) : '') + '</div>'
     + (items.length ? '<span class="pv2-small"><strong>Prep</strong> · teacher tools, not lessons</span><div class="pv2-wrap">' + items.map(chip).join('') + '</div>' : '')
     + (ctr.length ? '<span class="pv2-small"><strong>Independent reading center</strong> · students answer the bookmark questions whenever they visit the center this week</span><div class="pv2-wrap">' + ctr.map(chip).join('') + '</div>' : '')
     + (both ? '<span class="pv2-small"><strong>Word work</strong> · most teachers use one or the other, pick yours</span><div class="pv2-wrap">' + wwBtn('pam', wwTitle('pam')) + wwBtn('hand', wwTitle('hand')) + '</div>' : '')
@@ -725,17 +847,27 @@ function trialHtml(){
   var t = TL.left > 0 ? 'Free trial: you can open ' + TL.left + ' more file' + (TL.left === 1 ? '' : 's') + ' today' + (TL.next ? ', and more open ' + TL.next : '') + '.' : 'Free trial: that\'s all your files for today. More open ' + (TL.next || 'tomorrow') + '.';
   return '<div class="pv2-note trial"><strong>' + esc(t) + '</strong> The whole plan is shown so you can see how the week fits together. Files you have not opened yet are marked.</div>';
 }
+function nuGrades(){ if (!CB()) return [GRADE]; var cg = cfg.combo.filter(function(g){ return !gradeIsEss(g); }); return ui.nuAsk === 'all' ? cg : cg.filter(function(g){ return g === ui.nuAsk; }); }
 function weekPage(){
-  var atEnd = cfg.week >= 3;
-  var nextUnit = !ESS && cfg.unit < 10 ? '<button type="button" class="pv2-pill' + (atEnd ? ' strong' : '') + '" data-act="nextunit">Ready for Unit ' + (cfg.unit + 1) + '? ›</button>' : '';
+  var atEnd = cfg.week >= 3, nextUnit = '';
+  if (CB()) {
+    var cg = cfg.combo.filter(function(g){ return !gradeIsEss(g) && unitFor(g) < 10; });
+    var nuBtn = function(g, lab){ return '<button type="button" class="pv2-pill' + (atEnd ? ' strong' : '') + '" data-act="nextunit" data-g="' + g + '">' + esc(lab) + ' ›</button>'; };
+    if (cg.length === 2 && unitFor(cg[0]) === unitFor(cg[1])) nextUnit = nuBtn('all', 'Ready for Unit ' + (unitFor(cg[0]) + 1) + '?');
+    else nextUnit = cg.map(function(g){ return nuBtn(g, 'Grade ' + g + ': ready for Unit ' + (unitFor(g) + 1) + '?'); }).join('');
+  } else nextUnit = !ESS && cfg.unit < 10 ? '<button type="button" class="pv2-pill' + (atEnd ? ' strong' : '') + '" data-act="nextunit">Ready for Unit ' + (cfg.unit + 1) + '? ›</button>' : '';
+  var offer = MULTI && !CB() && !cfg.comboAsked && !LOST ? '<div class="pv2-note"><strong>You have ' + GRADES.slice(0, 2).map(function(g){ return 'Grade ' + g; }).join(' and ') + '.</strong> Want to plan them together in one week? <button type="button" class="pv2-link" data-act="comboyes">Plan them together</button> · <button type="button" class="pv2-link" data-act="combono">Not now</button></div>' : '';
+  var lost = LOST ? '<div class="pv2-note">' + esc(LOST) + '</div>' : '';
   var tryNew = cfg.fromOld && !cfg.triedNew ? '<div class="pv2-note"><strong>Your planner got a refresh.</strong> All your saved weeks are right here. Want to set up your day the new way? <button type="button" class="pv2-link" data-act="trynew">Try the new setup</button> · <button type="button" class="pv2-link" data-act="hidetry">No thanks</button></div>' : '';
-  return '<div class="pv2-stack">' + tryNew
+  return '<div class="pv2-stack">' + lost + offer + tryNew
    + '<div class="pv2-weekhead"><div><div class="pv2-wrap"><button type="button" class="pv2-iconbtn" data-act="prevweek" aria-label="Last week">' + I.left + '</button><h1 class="pv2-h1 wk">' + weekOfLabel() + '</h1><button type="button" class="pv2-iconbtn" data-act="nextweek" aria-label="Next week">' + I.right + '</button></div>'
-   + '<div class="pv2-planline">' + esc(summary()) + (ESS ? '' : ' · Week ' + cfg.week) + (TRIAL ? ' · Free trial' : '') + ' · <button type="button" class="pv2-link" data-act="editsetup">Edit setup</button> ' + nextUnit + '</div></div>'
-   + (ui.nuAsk ? (function(){ var cur = parseIso(plan.weekOf) || mondayOf(new Date()), nd = new Date(cur); if (!weekIsEmpty()) nd.setDate(nd.getDate() + 7); var nu = cfg.unit + 1; return '<div class="pv2-note pv2-nuask"><strong>Move on to Unit ' + nu + '?</strong> Unit ' + nu + ', Week 1 would start the week of ' + MONTHS[nd.getMonth()] + ' ' + nd.getDate() + '. Your Unit ' + cfg.unit + ' weeks stay saved, and the arrows take you back any time.<div class="pv2-wrap"><button type="button" class="pv2-btn sm" data-act="nuyes">Yes, start Unit ' + nu + '</button><button type="button" class="pv2-link" data-act="nextunit">Not yet</button></div></div>'; })() : '')
+   + '<div class="pv2-planline">' + esc(summary()) + ((CB() ? cfg.combo.every(gradeIsEss) : ESS) ? '' : ' · Week ' + cfg.week) + (TRIAL ? ' · Free trial' : '') + ' · <button type="button" class="pv2-link" data-act="editsetup">Edit setup</button> ' + nextUnit + '</div></div>'
+   + gSwitch()
+   + (ui.nuAsk && CB() ? (function(){ var cur = parseIso(plan.weekOf) || mondayOf(new Date()), nd = new Date(cur); if (!weekIsEmpty()) nd.setDate(nd.getDate() + 7); var gs = nuGrades(); if (!gs.length) return ''; var nu = unitFor(gs[0]) + 1, who = gs.length === 2 ? 'both grades' : 'Grade ' + gs[0]; return '<div class="pv2-note pv2-nuask"><strong>Move ' + who + ' on to Unit ' + nu + '?</strong> Week 1 would start the week of ' + MONTHS[nd.getMonth()] + ' ' + nd.getDate() + '. Your earlier weeks stay saved, and the arrows take you back any time.<div class="pv2-wrap"><button type="button" class="pv2-btn sm" data-act="nuyes">Yes, start Unit ' + nu + '</button><button type="button" class="pv2-link" data-act="nextunit">Not yet</button></div></div>'; })() : '')
+   + (ui.nuAsk && !CB() ? (function(){ var cur = parseIso(plan.weekOf) || mondayOf(new Date()), nd = new Date(cur); if (!weekIsEmpty()) nd.setDate(nd.getDate() + 7); var nu = cfg.unit + 1; return '<div class="pv2-note pv2-nuask"><strong>Move on to Unit ' + nu + '?</strong> Unit ' + nu + ', Week 1 would start the week of ' + MONTHS[nd.getMonth()] + ' ' + nd.getDate() + '. Your Unit ' + cfg.unit + ' weeks stay saved, and the arrows take you back any time.<div class="pv2-wrap"><button type="button" class="pv2-btn sm" data-act="nuyes">Yes, start Unit ' + nu + '</button><button type="button" class="pv2-link" data-act="nextunit">Not yet</button></div></div>'; })() : '')
    + '<div class="pv2-tools"><button type="button" class="pv2-btn" data-act="files" aria-expanded="' + ui.files + '">' + I.down + 'Open this week\'s files</button><button type="button" class="pv2-btn ghost" data-act="fb" aria-expanded="' + ui.fb + '">' + I.chat + 'Feedback</button><button type="button" class="pv2-iconbtn lg" data-act="save" aria-label="Save or share" aria-expanded="' + ui.save + '">' + I.share + '</button>'
    + (ui.save ? saveMenu() : '') + '</div></div>'
-   + trayHtml() + (ui.fb ? fbHtml() : '') + (ui.files ? filesHtml() : '') + edNeedHtml() + (weekIsEmpty() ? '' : fillBanner()) + trialHtml() + prepHtml()
+   + trayHtml() + (ui.fb ? fbHtml() : '') + (ui.files ? filesHtml() : '') + edNeedHtml() + (weekIsEmpty() ? '' : fillBanner()) + trialHtml() + prepAll()
    + (weekIsEmpty() ? '<div class="pv2-empty"><div>This week is empty. Want a head start?</div><div class="pv2-wrap"><button type="button" class="pv2-btn sm" data-act="fill" data-v="library">Add my resources</button>' + (C.ai && aiLeft > 0 && !TRIAL ? '<button type="button" class="pv2-btn ghost sm" data-act="fill" data-v="ai">Plan it for me with AI</button>' : '') + '</div></div>' : '')
    + (ui.msg ? '<div class="pv2-msg" role="status">' + esc(ui.msg) + '</div>' : '')
    + '<div class="pv2-viewsw"><span class="pv2-small">View</span><button type="button" class="pv2-pill' + (ui.view === 'week' ? ' on' : '') + '" data-act="view" data-v="week" aria-pressed="' + (ui.view === 'week') + '">Week</button><button type="button" class="pv2-pill' + (ui.view === 'day' ? ' on' : '') + '" data-act="view" data-v="day" aria-pressed="' + (ui.view === 'day') + '">One day (phone view)</button></div>'
@@ -760,7 +892,11 @@ function fbHtml(){
      + (ui.fbErr ? '<div class="pv2-msg err" role="alert">' + esc(ui.fbErr) + '</div>' : '')) + '</div>';
 }
 function pickHtml(){
-  var p = ui.pick, b = cfg.blocks.filter(function(x){ return x.id === p.id; })[0];
+  var p = ui.pick;
+  return asGrade(CB() ? (p.g || cfg.combo[0]) : GRADE, function(){ return pickHtmlG(p); });
+}
+function pickHtmlG(p){
+  var b = cfg.blocks.filter(function(x){ return x.id === p.id; })[0];
   if (!b) return '';
   var q = (ui.pickQ || '').toLowerCase().trim();
   var match = function(r){ return !q || String(r.t).toLowerCase().indexOf(q) >= 0 || String(SUBJ_LABEL[r.s] || '').toLowerCase().indexOf(q) >= 0; };
@@ -773,7 +909,8 @@ function pickHtml(){
   Object.keys(groups).forEach(function(g){ html += '<div class="pv2-pickgroup"><div class="pv2-cap">' + esc(g) + '</div>' + groups[g].map(item).join('') + '</div>'; });
   if (!html) html = '<div class="pv2-soft">Nothing in your library matches that. Try the shop below.</div>';
   return '<div class="pv2-overlay" data-act="closepick"><div class="pv2-dialog" role="dialog" aria-modal="true" aria-labelledby="pv2-pick-h" data-stop="1">'
-   + '<div class="pv2-between top"><div><h2 class="pv2-h2" id="pv2-pick-h">Add to ' + esc(blockLabel(b)) + ' · ' + FULL[DN[p.di]] + '</h2><span class="pv2-small">' + esc(summary()) + '</span></div><button type="button" class="pv2-iconbtn" data-act="closepick" aria-label="Close">' + I.x + '</button></div>'
+   + '<div class="pv2-between top"><div><h2 class="pv2-h2" id="pv2-pick-h">Add to ' + esc(blockLabel(b)) + ' · ' + FULL[DN[p.di]] + '</h2><span class="pv2-small">' + esc(CB() ? gLine(GRADE) : summary()) + '</span></div><button type="button" class="pv2-iconbtn" data-act="closepick" aria-label="Close">' + I.x + '</button></div>'
+   + (CB() ? '<div class="pv2-wrap" role="group" aria-label="Add for which grade">' + cfg.combo.map(function(g){ var on = g === GRADE; return '<button type="button" class="pv2-pill' + (on ? ' on' : '') + '" data-act="pickg" data-v="' + g + '" aria-pressed="' + on + '">Grade ' + g + '</button>'; }).join('') + '</div>' : '')
    + '<label class="pv2-search">' + I.search + '<span class="pv2-sr">Search your resources</span><input type="text" id="pv2-pickq" data-set="pickQ" placeholder="Search your resources" value="' + esc(ui.pickQ || '') + '"></label>'
    + '<div class="pv2-picklist">' + html + '</div>'
    + '<div class="pv2-shopbox"><span>Looking for something else? Browse everything in your plan in the shop.</span><a class="pv2-shopbtn" href="' + esc(C.shopUrl || '/shop/') + '" target="_blank" rel="noopener">Find it in the shop</a></div>'
@@ -783,7 +920,7 @@ function pickHtml(){
 
 /* ---------- files panel (uses the existing read only helper, so counting stays exactly as it is) ---------- */
 var files = {loading:false, data:null, err:'', skip:{}, links:null, started:false};
-function weekIds(){ var ids = []; plan.days.forEach(function(d, di){ (d.blocks || []).forEach(function(c){ var b = cfg.blocks.filter(function(x){ return x.id === c.k; })[0]; if (b && cellState(di, b) !== 'on') return; (c.chips || []).forEach(function(x){ if (x.id && ids.indexOf(x.id) < 0) ids.push(x.id); }); }); }); Object.keys(plan.extras).forEach(function(k){ (plan.extras[k] || []).forEach(function(x){ if (x.id && ids.indexOf(x.id) < 0) ids.push(x.id); }); }); stripItems('prep').concat(stripItems('center')).forEach(function(r){ if (ids.indexOf(r.id) < 0) ids.push(r.id); }); return ids; }
+function weekIds(g){ var ids = [], mine = function(x){ return !g || chipG(x) === g; }; plan.days.forEach(function(d, di){ (d.blocks || []).forEach(function(c){ var b = cfg.blocks.filter(function(x){ return x.id === c.k; })[0]; if (b && cellState(di, b) !== 'on') return; (c.chips || []).forEach(function(x){ if (x.id && mine(x) && ids.indexOf(x.id) < 0) ids.push(x.id); }); }); }); Object.keys(plan.extras).forEach(function(k){ (plan.extras[k] || []).forEach(function(x){ if (x.id && mine(x) && ids.indexOf(x.id) < 0) ids.push(x.id); }); }); asGrade(g || GRADE, function(){ return stripItems('prep').concat(stripItems('center')); }).forEach(function(r){ if (ids.indexOf(r.id) < 0) ids.push(r.id); }); return ids; }
 /* status is read only; it is fetched quietly after the week opens so the panel opens fast. Cleared after a download. */
 var FCACHE = {};
 function filesEd(){ return ESS ? (cfg.fed || '') : (cfg.ed || ''); }
@@ -798,16 +935,32 @@ function fetchFiles(ids, cb){
   fetch(C.ajax, {method:'POST', body:f, credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(j){ if (j && j.success) fin(null, j.data); else fin((j && j.data) || 'Your files could not load. Please try again.'); }).catch(function(){ fin('Your files could not load. Please try again.'); });
 }
 function prefetchFiles(){
-  if (ui.step !== 5 || !plan || ui.files) return;
+  if (ui.step !== 5 || !plan || ui.files || CB()) return;
   var k = weekKey() + '|' + filesEd(); if (prefetchFiles.k === k) return;
   clearTimeout(prefetchFiles.t);
   prefetchFiles.t = setTimeout(function(){ if (ui.step !== 5 || !plan) return; prefetchFiles.k = k; var ids = weekIds(); if (ids.length) fetchFiles(ids, function(){}); }, 2500);
 }
 function loadFiles(){
+  if (CB()) { loadFilesCombo(); return; }
   var ids = weekIds(); files = {loading:true, data:null, err:'', skip:{}, links:null, started:false};
   if (!ids.length) { files.loading = false; files.data = {items:[]}; render(); return; }
   var tm = setTimeout(function(){ if (files.loading) { files.loading = false; files.err = 'Your files are taking too long. Please close this and open it again.'; render(); } }, 25000);
   fetchFiles(ids, function(err, data){ clearTimeout(tm); if (!files.loading) return; files.loading = false; if (err) files.err = err; else files.data = data; render(); });
+}
+function loadFilesCombo(){
+  files = {loading:true, data:null, err:'', skip:{}, links:null, started:false};
+  var gs = cfg.combo.slice(), left = gs.length, out = {items:[]}, err = '';
+  var tm = setTimeout(function(){ if (files.loading) { files.loading = false; files.err = 'Your files are taking too long. Please close this and open it again.'; render(); } }, 25000);
+  var finish = function(){ if (--left > 0) return; clearTimeout(tm); if (!files.loading) return; files.loading = false; if (err && !out.items.length) files.err = err; else files.data = out; render(); };
+  gs.forEach(function(g){
+    var ids = weekIds(g);
+    if (!ids.length) { finish(); return; }
+    asGrade(g, function(){ fetchFiles(ids, function(e2, data){
+      if (e2) err = e2;
+      else { (data.items || []).forEach(function(it){ var c2 = clone(it); c2.g = g; out.items.push(c2); }); if ('dailyLeft' in data) out.dailyLeft = data.dailyLeft; if ('monthLeft' in data) out.monthLeft = data.monthLeft; }
+      finish();
+    }); });
+  });
 }
 function cleanTitle(t){
   var s = String(t || '').replace(/&#0?38;|&amp;/g, '&').replace(/&#8217;/g, '’').replace(/\s*\(\s*[,\s]*\)/g, '').replace(/^Benchmark (Advance|Adelante)\s+/i, '').replace(/^(Kindergarten|First|Second|Third|Fourth|Fifth|Sixth) Grade\s+/i, '');
@@ -826,9 +979,12 @@ function filesHtml(){
   var items = (files.data && files.data.items) || [];
   if (!items.length) return h + '<div class="pv2-soft">No resources in your week yet. Add some first, or pick "Add my resources."</div></div>';
   var rows = '';
-  var needEd = ESS && items.some(function(it){ return it.state === 'edition'; });
-  if (ESS && (needEd || cfg.fed)) rows += '<div class="pv2-soft pv2-fed"><span class="pv2-label">Which version of the word work and spelling files do you use?</span><div class="pv2-wrap">' + Object.keys(C.eds || {}).map(function(k){ return '<button type="button" class="pv2-pill' + (cfg.fed === k ? ' on' : '') + '" data-act="fed" data-v="' + esc(k) + '" aria-pressed="' + (cfg.fed === k) + '">' + esc(C.eds[k]) + '</button>'; }).join('') + '</div></div>';
-  items.forEach(function(it){
+  var essOf = function(it){ return CB() ? gradeIsEss(it.g) : ESS; };
+  var needEd = items.some(function(it){ return essOf(it) && it.state === 'edition'; });
+  if ((CB() ? cfg.combo.some(gradeIsEss) : ESS) && (needEd || cfg.fed)) rows += '<div class="pv2-soft pv2-fed"><span class="pv2-label">Which version of the word work and spelling files do you use?</span><div class="pv2-wrap">' + Object.keys(C.eds || {}).map(function(k){ return '<button type="button" class="pv2-pill' + (cfg.fed === k ? ' on' : '') + '" data-act="fed" data-v="' + esc(k) + '" aria-pressed="' + (cfg.fed === k) + '">' + esc(C.eds[k]) + '</button>'; }).join('') + '</div></div>';
+  var lastG = '';
+  items.forEach(function(it){ asGrade(it.g || GRADE, function(){
+    if (CB() && it.g !== lastG) { lastG = it.g; rows += '<div class="pv2-cap pv2-fileg">Grade ' + esc(it.g) + '</div>'; }
     var title = it.title ? cleanTitle(it.title) : titleOf(it.id);
     if (it.state === 'edition') { rows += '<div class="pv2-file dis"><strong>' + esc(title) + '</strong><span class="pv2-small">' + (ESS ? 'Pick your version above to see these files.' : 'Pick your edition in Edit setup to see these files.') + '</span></div>'; return; }
     if (it.state === 'none' || !(it.files || []).length) { rows += '<div class="pv2-file dis"><strong>' + esc(title) + '</strong><span class="pv2-small">' + (ESS ? 'Nothing to download for this one right now.' : 'Nothing to download for your edition and unit.') + '</span></div>'; return; }
@@ -838,7 +994,7 @@ function filesHtml(){
       var on = !files.skip[f.k], before = f.month || f.today;
       rows += '<label class="pv2-file"><input type="checkbox" data-set="fileck" data-k="' + esc(f.k) + '"' + (on ? ' checked' : '') + '><span>' + (multi ? '<strong>' + esc(lab) + '</strong><span class="pv2-small">' + esc(title) + '</span>' : '<strong>' + esc(title) + '</strong>' + (lab ? '<span class="pv2-small">' + esc(lab) + '</span>' : '')) + (before ? '<span class="pv2-before">Downloaded before · free to get again</span>' : '') + '</span></label>';
     });
-  });
+  }); });
   var ok = fileRows().filter(function(r){ return r.f.st === 'ok'; });
   var picked = ok.filter(function(r){ return !files.skip[r.f.k]; });
   var newMonth = picked.filter(function(r){ return !r.f.month && !r.f.today; }).length;
@@ -885,7 +1041,7 @@ function tableData(){
   var rows = elaRows().map(function(x){
     if (x.ela) return ['ELA block', cfg.elaTime || ''].concat(DN.map(function(d, di){ if (plan.off[di]) return 'No school'; return x.parts.filter(function(b){ return cellState(di, b) === 'on'; }).map(function(b){ var t = cellText(di, b); return blockLabel(b) + (t && t !== 'Your own lesson' ? ': ' + t : ''); }).join(' | '); }));
     var b = x.b; return [blockLabel(b), b.time || ''].concat(DN.map(function(d, di){ return cellText(di, b); })); });
-  if (DN.some(function(d, di){ return extrasFor(di).length; })) rows.push(['Extras', ''].concat(DN.map(function(d, di){ return extrasFor(di).map(function(x){ return x.id ? titleOf(x.id) : x.x; }).join('; '); })));
+  if (DN.some(function(d, di){ return extrasFor(di).length; })) rows.push(['Extras', ''].concat(DN.map(function(d, di){ return extrasFor(di).map(function(x){ return x.id ? (gTag(x) ? gTag(x) + ': ' : '') + chipTitle(x) : x.x; }).join('; '); })));
   return {head:head, rows:rows};
 }
 function tableHtml(bw){
@@ -953,10 +1109,22 @@ function applyFill(kind){
 function moveWeek(dir){
   saveWeek();
   var cur = parseIso(plan.weekOf) || mondayOf(new Date());
-  var w = cfg.week + dir, u = cfg.unit;
-  if (w > 3) { if (u >= 10) return; u++; w = 1; }
-  if (w < 1) { if (u <= 1) return; u--; w = 3; }
-  cfg.unit = u; cfg.week = w; jset(CFG_KEY, cfg);
+  var w = cfg.week + dir;
+  if (CB()) {
+    if (w > 3 || w < 1) {
+      var us = cfg.combo.map(function(g){ return unitFor(g); });
+      if (w > 3 ? us.every(function(u0){ return u0 >= 10; }) : us.every(function(u0){ return u0 <= 1; })) return;
+      cfg.combo.forEach(function(g, i){ cfg.units[g] = Math.max(1, Math.min(10, us[i] + dir)); });
+      w = w > 3 ? 1 : 3;
+    }
+    cfg.week = w; cfg.unit = unitFor(GRADE);
+  } else {
+    var u = cfg.unit;
+    if (w > 3) { if (u >= 10) return; u++; w = 1; }
+    if (w < 1) { if (u <= 1) return; u--; w = 3; }
+    cfg.unit = u; cfg.week = w; keepUnits();
+  }
+  jset(CFG_KEY, cfg);
   var d = new Date(cur); d.setDate(d.getDate() + 7 * dir);
   loadWeek(iso(d)); plan.weekOf = iso(d); syncRows(); files = {skip:{}}; ui.files = false; render();
 }
@@ -1019,7 +1187,9 @@ root.addEventListener('click', function(e){
     case 'elagroup': var tms = []; cfg.blocks.forEach(function(b){ if (isElaPart(b)) { b.ela = true; if (b.time) tms.push(b.time); } }); if (!cfg.elaTime && tms.length) cfg.elaTime = tms.sort(function(a, c){ return toMin(a) - toMin(c); })[0]; flatRows(elaRows()); if (cfg.setup) saveCfg(); break;
     case 'elaadd': var ab = baseBlock(v); if (ab && !cfg.blocks.some(function(x){ return x.id === v; })) { var na = clone(ab); na.ela = true; var la = -1; cfg.blocks.forEach(function(x, ix){ if (x.ela) la = ix; }); cfg.blocks.splice(la + 1, 0, na); if (cfg.setup) saveCfg(); } break;
     case 'fed': cfg.fed = v; jset(CFG_KEY, cfg); loadFiles(); break;
-    case 'nuyes': saveWeek(); var cur0 = parseIso(plan.weekOf) || mondayOf(new Date()), same0 = weekIsEmpty(); cfg.unit = Math.min(10, cfg.unit + 1); cfg.week = 1; jset(CFG_KEY, cfg); var nd0 = new Date(cur0); if (!same0) nd0.setDate(nd0.getDate() + 7); loadWeek(iso(nd0)); plan.weekOf = iso(nd0); syncRows(); if (cfg.fill === 'library' && weekIsEmpty()) fillLibrary(); saveWeek(); ui.nuAsk = false; files = {skip:{}}; ui.files = false; break;
+    case 'nuyes': saveWeek(); var cur0 = parseIso(plan.weekOf) || mondayOf(new Date()), same0 = weekIsEmpty();
+      if (CB()) { nuGrades().forEach(function(g){ cfg.units[g] = Math.min(10, unitFor(g) + 1); }); cfg.unit = unitFor(GRADE); } else { cfg.unit = Math.min(10, cfg.unit + 1); keepUnits(); }
+      cfg.week = 1; jset(CFG_KEY, cfg); var nd0 = new Date(cur0); if (!same0) nd0.setDate(nd0.getDate() + 7); loadWeek(iso(nd0)); plan.weekOf = iso(nd0); syncRows(); if (cfg.fill === 'library' && weekIsEmpty()) fillLibrary(); saveWeek(); ui.nuAsk = false; files = {skip:{}}; ui.files = false; break;
     case 'newopen': ui.newOpen = !ui.newOpen; ui.newName = ''; render(); var ni = document.getElementById('pv2-newb'); if (ni) ni.focus(); return;
     case 'addcustom': addCustomBlock(); return;
     case 'typeopen': ui.typeOpen = !ui.typeOpen; break;
@@ -1041,7 +1211,13 @@ root.addEventListener('click', function(e){
     case 'reorder': go(3); return;
     case 'trynew': cfg.triedNew = true; jset(CFG_KEY, cfg); go(firstStep); return;
     case 'hidetry': cfg.triedNew = true; jset(CFG_KEY, cfg); break;
-    case 'nextunit': ui.nuAsk = !ui.nuAsk; break;
+    case 'nextunit': ui.nuAsk = ui.nuAsk ? false : (t.getAttribute('data-g') || true); break;
+    case 'gpick': pickGrades(v); break;
+    case 'unitg': var ug = t.getAttribute('data-g'); if (CB()) { cfg.units[ug] = +v; if (ug === GRADE) cfg.unit = +v; } else cfg.unit = +v; cfg.week = 1; break;
+    case 'gview': saveWeek(); var wo = plan ? plan.weekOf : ''; pickGrades(v); if (needPick() || (CB() ? cfg.combo.some(function(g){ return !(unitFor(g) > 0); }) : !(+cfg.unit > 0))) { saveCfg(); go(1); return; } saveCfg(); loadWeek(wo); syncRows(); if (cfg.fill === 'library' && weekIsEmpty()) { fillLibrary(); saveWeek(); } ui.nuAsk = false; break;
+    case 'comboyes': cfg.comboAsked = true; pickGrades(GRADES.slice(0, 2).join(',')); saveCfg(); go(1); return;
+    case 'combono': cfg.comboAsked = true; jset(CFG_KEY, cfg); break;
+    case 'pickg': if (ui.pick) ui.pick.g = v; break;
     case 'prevweek': ui.nuAsk = false; moveWeek(-1); return;
     case 'nextweek': moveWeek(1); if (cfg.fill === 'library' && weekIsEmpty()) { fillLibrary(); saveWeek(); render(); } return;
     case 'files': ui.files = !ui.files; ui.save = false; if (ui.files) loadFiles(); break;
@@ -1059,16 +1235,16 @@ root.addEventListener('click', function(e){
     case 'tray': ui.tray = !ui.tray; break;
     case 'view': ui.view = v; ui.userView = true; break;
     case 'daytab': ui.dayIdx = +v; break;
-    case 'ww': cfg.ww = v === 'hand' ? 'hand' : 'pam'; jset(CFG_KEY, cfg); swapWw(); saveWeek(); break;
+    case 'ww': var wg = t.getAttribute('data-g') || GRADE, wv = v === 'hand' ? 'hand' : 'pam'; if (CB() && wg !== GRADE) { cfg.wwg = cfg.wwg || {}; cfg.wwg[wg] = wv; } else cfg.ww = wv; jset(CFG_KEY, cfg); asGrade(wg, swapWw); saveWeek(); break;
     case 'dayoff': if (plan.off[di]) delete plan.off[di]; else plan.off[di] = 1; saveWeek(); break;
-    case 'openpick': ui.pick = {di:di, id:id}; ui.pickQ = ''; ui.ownNote = ''; ui.pickReturn = t; render(); setTimeout(function(){ var q = document.getElementById('pv2-pickq'); if (q) q.focus(); }, 0); return;
+    case 'openpick': ui.pick = {di:di, id:id}; if (CB()) { var pb = cfg.blocks.filter(function(x){ return x.id === id; })[0], pc = pb ? cellOf(di, pb).chips || [] : [], cnt = function(g){ return pc.filter(function(x){ return x.id && chipG(x) === g; }).length; }; ui.pick.g = cnt(cfg.combo[1]) < cnt(cfg.combo[0]) ? cfg.combo[1] : cfg.combo[0]; } ui.pickQ = ''; ui.ownNote = ''; ui.pickReturn = t; render(); setTimeout(function(){ var q = document.getElementById('pv2-pickq'); if (q) q.focus(); }, 0); return;
     case 'closepick': ui.pick = null; render(); return;
-    case 'pickres': var cb = cfg.blocks.filter(function(x){ return x.id === ui.pick.id; })[0]; if (cb) { cellOf(ui.pick.di, cb).chips.push({id:+v}); saveWeek(); } ui.pick = null; break;
+    case 'pickres': var cb = cfg.blocks.filter(function(x){ return x.id === ui.pick.id; })[0]; if (cb) { cellOf(ui.pick.di, cb).chips.push(CB() ? {id:+v, g:ui.pick.g || cfg.combo[0]} : {id:+v}); saveWeek(); } ui.pick = null; break;
     case 'addown': var ob = cfg.blocks.filter(function(x){ return x.id === ui.pick.id; })[0]; var txt = String(ui.ownNote || '').trim(); if (ob && txt) { cellOf(ui.pick.di, ob).chips.push({x:txt.slice(0, 200)}); saveWeek(); } ui.pick = null; break;
     case 'rmchip': var rb = cfg.blocks.filter(function(x){ return x.id === id; })[0]; if (rb) { cellOf(di, rb).chips.splice(+t.getAttribute('data-i'), 1); saveWeek(); } break;
     case 'rmextra': (plan.extras[di] || []).splice(+t.getAttribute('data-i'), 1); saveWeek(); break;
     case 'editnote': var nb2 = cfg.blocks.filter(function(x){ return x.id === id; })[0]; if (nb2) { var c2 = cellOf(di, nb2); var nv = window.prompt('Teaching note for ' + blockLabel(nb2) + ', ' + FULL[DN[di]], c2.note || ''); if (nv !== null) { c2.note = nv.trim(); c2.aiNote = false; saveWeek(); } } break;
-    case 'addidea': (plan.extras[di] = plan.extras[di] || []).push(v === 'cb' ? {x:'Differentiated Center Builder', url:C.centersUrl} : {id:+v}); saveWeek(); toast('Added to ' + FULL[DN[di]] + '. See the Extras row.'); return;
+    case 'addidea': (plan.extras[di] = plan.extras[di] || []).push(v === 'cb' ? {x:'Differentiated Center Builder', url:C.centersUrl} : (CB() && t.getAttribute('data-g') ? {id:+v, g:t.getAttribute('data-g')} : {id:+v})); saveWeek(); toast('Added to ' + FULL[DN[di]] + '. See the Extras row.'); return;
     default: return;
   }
   render();
@@ -1089,6 +1265,8 @@ root.addEventListener('input', function(e){
 root.addEventListener('change', function(e){
   var t = e.target, k = t.getAttribute('data-set'); if (!k) return;
   if (k === 'adminGrade') { ss('mmpv2_grade', t.value); location.reload(); }
+  else if (k === 'adminGrade2') { ss('mmpv2_grade2', t.value); location.reload(); }
+  else if (k === 'adminTier2') { ss('mmpv2_tier2', t.value); location.reload(); }
   else if (k === 'sandbox') { ss('mmpv2_sandbox', t.checked ? '1' : '0'); location.reload(); }
   else if (k === 'fileck') { files.skip[t.getAttribute('data-k')] = !t.checked; render(); }
   else if (k === 'time' || k === 'rot' || k === 'elatime') { if (cfg.setup) saveCfg(); }
@@ -1140,7 +1318,7 @@ function sendFb(){
   if (msg.length < 5) { ui.fbErr = 'Tell me a little more first.'; render(); return; }
   ui.busy = 'fb'; ui.fbErr = ''; render();
   var f = new FormData(); f.append('action', 'mm_pv2_feedback'); f.append('n', C.pv2nonce); f.append('type', ui.fbType); f.append('msg', msg); f.append('website', ui.fbHp || '');
-  f.append('t', String(Math.round((Date.now() - (ui.fbOpenedAt || Date.now())) / 1000))); f.append('page', location.href.split('?')[0]); f.append('grade', GRADE); f.append('plan', ESS ? 'ELA Essentials' : 'Benchmark Complete');
+  f.append('t', String(Math.round((Date.now() - (ui.fbOpenedAt || Date.now())) / 1000))); f.append('page', location.href.split('?')[0]); f.append('grade', CB() ? cfg.combo.join(' and ') : GRADE); f.append('plan', CB() ? summary() : (ESS ? 'ELA Essentials' : 'Benchmark Complete'));
   fetch(C.ajax, {method:'POST', body:f, credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(j){ ui.busy = ''; if (j && j.success) { ui.fbSent = true; ui.fbText = ''; } else ui.fbErr = (j && j.data) || 'That did not send. Please try again in a minute.'; render(); }).catch(function(){ ui.busy = ''; ui.fbErr = 'That did not send. Please try again in a minute.'; render(); });
 }
 
