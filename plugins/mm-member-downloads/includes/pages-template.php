@@ -400,9 +400,11 @@ a.mmp-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(29,111,1
 .mmhs-sub{max-width:760px;font-size:17px;line-height:1.6;color:#3d4b4b;margin:-6px 0 22px}
 .mmhs-price{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:24px;padding:20px 24px;border-radius:18px;background:#fff3ec;border:1px solid #f6d9c8}
 .mmhs-price p{margin:0;font-size:17px;color:#3d4b4b}
-.mmhs-band{background:#fff3ec}
+.mmb .mmb-band.mmhs-band{background:#c9592c}
+.mmb .mmhs-band .mmb-eye{color:#ffe3d4}
+.mmb .mmhs-band .mmb-btn{background:#fff!important;color:#c4501f!important}
 .mmhs-form{display:flex;gap:10px;flex-wrap:wrap}
-.mmhs-form input{flex:1 1 180px;padding:13px 16px;border:1px solid #f0c9b3;border-radius:999px;font:400 16px Outfit,sans-serif;background:#fff}
+.mmhs-form input{flex:1 1 180px;padding:13px 16px;border:1px solid #fff;border-radius:999px;font:400 16px Outfit,sans-serif;background:#fff}
 .mmhs-ok{font-weight:700;color:#c4501f;margin:0}
 body:has(.mmp-homeschool) .mmh-bar,body:has(.mmp-homeschool) .mmf-news{display:none}
 @media (max-width:1000px){.mmp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.mmb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mmp-photo{flex-basis:280px}}
