@@ -176,8 +176,8 @@ main.nohead{box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
 .linkbtn.go:hover{text-decoration:underline}
 .prgrid{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .prt{background:#FFFFFF;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.prth{display:grid;place-items:center;aspect-ratio:5/4;background:var(--band);border-radius:10px;overflow:hidden;margin-bottom:10px;color:var(--teal)}
-.prth img{height:92%;width:auto;max-width:92%;object-fit:contain;box-shadow:0 2px 8px rgba(31,42,42,.12);transition:transform .25s}
+.prth{position:relative;display:grid;place-items:center;aspect-ratio:5/4;background:var(--band);border-radius:10px;overflow:hidden;margin-bottom:10px;color:var(--teal)}
+.prth img{position:absolute;inset:0;margin:auto;height:90%;width:auto;max-width:90%;object-fit:contain;box-shadow:0 2px 8px rgba(31,42,42,.12);transition:transform .25s}
 .prth:hover img{transform:translateY(-2px)}
 .prty{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
 .prtn{font-size:17px;font-weight:600;line-height:1.3}
