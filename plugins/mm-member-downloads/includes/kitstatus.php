@@ -12,8 +12,9 @@
  *   Paid, then cancelled  Active off, Canceled on, plan tags off, trial_status stays "paid".
  *   Paid but on hold .... (paused, or a renewal payment failed) only Free Trial comes off.
  *
- * Canceled + trial_status "ended" is the "never joined" group.
- * Note: in Kit, adding Subscriber: Canceled starts the rule "WINBACK - Canceled Trial Check In".
+ * Canceled + trial_status "ended" is the "never joined" group. Only that group is put into the Kit
+ * sequence "WINBACK - Canceled Trial Check In", from here. (The Kit rule that used to start it for
+ * anyone tagged Subscriber: Canceled, paying members included, was switched off Dec 21 2026.)
  *
  * This replaces the Kit tagging that used to live in engage.php and the WPCode snippet
  * 40399 "Free Trial emails with Kit" (that snippet must be switched off when this goes live,
@@ -35,7 +36,8 @@ const MMMD_KIT_TAG = array(
 	'complete'   => 24341200, // Subscriber: Benchmark Complete
 	'essentials' => 24806143, // Subscriber: ELA Essentials
 );
-const MMMD_KIT_TRIAL_SEQ = 2920765; // Kit sequence: TRIAL - 3 Day Free Trial
+const MMMD_KIT_TRIAL_SEQ   = 2920765; // Kit sequence: TRIAL - 3 Day Free Trial
+const MMMD_KIT_WINBACK_SEQ = 2942978; // Kit sequence: WINBACK - Canceled Trial Check In (never joined only)
 
 /* ---- Reading the truth from WooCommerce ---------------------------------- */
 
@@ -196,6 +198,14 @@ function mmmd_kit_sync( $uid, $dry = false ) {
 				if ( ! $dry ) {
 					mm_wl_kit( 'DELETE', 'tags/' . $id . '/subscribers/' . (int) $kit['id'] );
 				}
+			}
+		}
+		// Never joined: start the trial check-in emails, once, at the moment they first become Canceled.
+		if ( ! $dry && 'ended' === $want['state'] && $live && empty( $have[ MMMD_KIT_TAG['canceled'] ] ) && ! get_user_meta( $uid, 'mmmd_kit_winback', true ) ) {
+			$ok = mm_wl_kit( 'POST', 'sequences/' . MMMD_KIT_WINBACK_SEQ . '/subscribers', array( 'email_address' => $email ) );
+			if ( null !== $ok ) {
+				update_user_meta( $uid, 'mmmd_kit_winback', time() );
+				$out[] = $email . ': started WINBACK - Canceled Trial Check In';
 			}
 		}
 		$cur_ts = isset( $kit['fields']['trial_status'] ) ? (string) $kit['fields']['trial_status'] : '';
