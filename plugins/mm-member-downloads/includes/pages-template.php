@@ -224,18 +224,7 @@ $blog     = mmmd_pages_utm( get_permalink( get_option( 'page_for_posts' ) ), 'bl
   </div>
  </section>
 
-<?php endif; ?>
-
- <?php if ( 'benchmark' !== $which ) : ?>
- <section class="mmb-sec">
-  <div class="mmb-wrap">
-   <div class="mmb-sub">
-    <div><span class="mmb-eye">The Subscription</span><h2>Every resource for your grade, in one place</h2><p>Close reading, word work, spelling, writing and more for grades 1 to 5, plus the Weekly Planner, Center Builder and Classroom Display.</p></div>
-    <div class="mmb-sub-b"><a class="mmb-btn" href="<?php echo esc_url( $sub ); ?>">See what&#8217;s included</a><a class="mmb-btn line" href="<?php echo esc_url( $try ); ?>">Try it free for 3 days</a></div>
-   </div>
-  </div>
- </section>
- <?php elseif ( 'homeschool' === $which ) : ?>
+<?php elseif ( 'homeschool' === $which ) : ?>
 <?php
 $hs_dq    = mmmd_pages_utm( '/daily-quest-for-families/', 'daily_quest' );
 $hs_cat   = mmmd_pages_utm( '/category/homeschool/', 'homeschool_blog' );
@@ -324,6 +313,17 @@ $hs_prods = array( 3265, 3321, 2897, 39950, 38852, 35357 );
   </div>
  </section>
 
+<?php endif; ?>
+
+ <?php if ( 'benchmark' !== $which && 'homeschool' !== $which ) : ?>
+ <section class="mmb-sec">
+  <div class="mmb-wrap">
+   <div class="mmb-sub">
+    <div><span class="mmb-eye">The Subscription</span><h2>Every resource for your grade, in one place</h2><p>Close reading, word work, spelling, writing and more for grades 1 to 5, plus the Weekly Planner, Center Builder and Classroom Display.</p></div>
+    <div class="mmb-sub-b"><a class="mmb-btn" href="<?php echo esc_url( $sub ); ?>">See what&#8217;s included</a><a class="mmb-btn line" href="<?php echo esc_url( $try ); ?>">Try it free for 3 days</a></div>
+   </div>
+  </div>
+ </section>
 <?php endif; ?>
 </div>
 
