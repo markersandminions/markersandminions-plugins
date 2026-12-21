@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Markers and Minions Member Downloads
  * Description: Member Download buttons on product pages for active WooCommerce Subscriptions members. Protected links, a daily download limit, a download log, grade and plan access rules, a membership box for non members, and retargeting events for Meta and Google ads.
- * Version: 2.9.50
+ * Version: 2.9.51
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
  * Text Domain: mm-member-downloads
@@ -51,7 +51,7 @@ require_once __DIR__ . '/includes/exclusive.php';
 require_once __DIR__ . '/includes/checkout.php';
 require_once __DIR__ . '/includes/kitstatus.php'; // Kit trial/active/canceled tags, Dec 21 2026
 
-define( 'MMMD_VERSION', '2.9.50' );
+define( 'MMMD_VERSION', '2.9.51' );
 define( 'MMMD_DB_VERSION', '3' );
 
 /* -------------------------------------------------------------------------
@@ -746,6 +746,18 @@ function mmmd_drive_list( $folder_id, $prefix = '', $depth = 0 ) {
 }
 
 /**
+ * True for the free PDFs in the Drive folders that invite TPT buyers over to the website.
+ * Subscribers never see them, and they never count toward any limit.
+ */
+function mmmd_is_tpt_insert( $name ) {
+	$name = (string) $name;
+	if ( preg_match( '/free\s+teacher\s+tools/i', $name ) ) {
+		return true;
+	}
+	return (bool) ( preg_match( '/start\s*here/i', $name ) && preg_match( '/free\s+account|\$\s*10\s*off/i', $name ) );
+}
+
+/**
  * Every file a member can download for a product, one entry per button.
  */
 function mmmd_product_items( $product ) {
@@ -798,8 +810,9 @@ function mmmd_product_items( $product ) {
 	$seen = array();
 	$out  = array();
 	foreach ( $items as $it ) {
-		// The "Free Teacher Tools + 5 Free Resources" insert from the TPT downloads is not a subscriber resource.
-		if ( preg_match( '/free\s+teacher\s+tools/i', (string) $it['name'] ) ) {
+		// The free PDFs put in the Drive folders for TPT buyers ("Free Teacher Tools + 5 Free Resources",
+		// "START HERE - Free account + $10 off") are ads for the website, not subscriber resources.
+		if ( mmmd_is_tpt_insert( (string) $it['name'] ) ) {
 			continue;
 		}
 		// A "Unit 3" folder (or file name) puts the file in that unit.
@@ -2183,4 +2196,26 @@ add_action( 'admin_init', function () {
 	global $wpdb;
 	$n = $wpdb->query( "DELETE FROM " . mmmd_table() . " WHERE file_name LIKE '%Free Teacher Tools%'" ); // phpcs:ignore
 	update_option( 'mmmd_ftt_cleaned', (int) $n, false );
+} );
+
+/* One time: past downloads of the "START HERE - Free account + $10 off" PDF no longer count toward anyone's limits or open a unit.
+   The removed rows are kept in the option mmmd_sh_cleaned (who, which product, when) so they can be looked up later. */
+add_action( 'admin_init', function () {
+	if ( false !== get_option( 'mmmd_sh_cleaned', false ) || ! current_user_can( 'manage_woocommerce' ) ) {
+		return;
+	}
+	global $wpdb;
+	$table = mmmd_table();
+	$rows  = $wpdb->get_results( "SELECT id, user_id, product_id, file_name, unit_key, created_at FROM $table WHERE file_name LIKE '%START HERE%'", ARRAY_A ); // phpcs:ignore
+	$gone  = array();
+	foreach ( (array) $rows as $r ) {
+		if ( mmmd_is_tpt_insert( $r['file_name'] ) ) {
+			$gone[] = $r;
+		}
+	}
+	if ( $gone ) {
+		$ids = implode( ',', array_map( 'intval', wp_list_pluck( $gone, 'id' ) ) );
+		$wpdb->query( "DELETE FROM $table WHERE id IN ($ids)" ); // phpcs:ignore
+	}
+	update_option( 'mmmd_sh_cleaned', $gone, false );
 } );
