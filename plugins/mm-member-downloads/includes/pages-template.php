@@ -271,7 +271,7 @@ $hs_prods = array( 3265, 3321, 2897, 39950, 38852, 35357 );
      <input type="text" name="mmhs_site" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
      <button type="submit" class="mmb-btn">Sign me up</button>
     </form>
-    <p class="mmhs-ok"<?php echo isset( $_GET['joined'] ) && '1' === $_GET['joined'] ? '' : ' hidden'; // phpcs:ignore ?>>You&#8217;re in! Check your inbox for a quick email from me.</p>
+    <p class="mmhs-ok"<?php echo isset( $_GET['joined'] ) && '1' === $_GET['joined'] ? '' : ' hidden'; // phpcs:ignore ?>>YouYou&#8217;re in! Check your inbox for a quick email from me.#8217;re in! Watch your inbox for homeschool ideas from me.</p>
     <p class="mmhs-err" hidden>Something went wrong there. Please check your email address and try again.</p>
    </div>
   </div>
