@@ -264,18 +264,19 @@ $hs_prods = array( 3265, 3321, 2897, 39950, 38852, 35357 );
   <div class="mmb-wrap mmb-band-in">
    <div><span class="mmb-eye">Free homeschool ELA ideas</span><h2>Ideas for teaching reading and writing at home</h2><p>New posts, simple routines and Daily Quest news now and then, written for homeschool families and kept separate from my teacher emails.</p></div>
    <div class="mmhs-form-wrap">
-    <form class="mmhs-form" action="https://app.kit.com/forms/9937417/subscriptions" method="post" target="mmhs-kit">
-     <input name="fields[first_name]" type="text" placeholder="First name" aria-label="First name" required>
+    <form class="mmhs-form" action="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" method="post">
+     <input type="hidden" name="action" value="mmhs_join">
+     <input name="first_name" type="text" placeholder="First name" aria-label="First name" required>
      <input name="email_address" type="email" placeholder="Email" aria-label="Email" required>
-     <input type="hidden" name="tags[]" value="27199960">
+     <input type="text" name="mmhs_site" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
      <button type="submit" class="mmb-btn">Sign me up</button>
     </form>
-    <p class="mmhs-ok" hidden>You&#8217;re in! Check your inbox for a quick email from me.</p>
-    <iframe name="mmhs-kit" title="Sign up" hidden></iframe>
+    <p class="mmhs-ok"<?php echo isset( $_GET['joined'] ) && '1' === $_GET['joined'] ? '' : ' hidden'; // phpcs:ignore ?>>You&#8217;re in! Check your inbox for a quick email from me.</p>
+    <p class="mmhs-err" hidden>Something went wrong there. Please check your email address and try again.</p>
    </div>
   </div>
  </section>
- <script>(function(){var f=document.querySelector('.mmhs-form');if(!f){return;}f.addEventListener('submit',function(){setTimeout(function(){f.hidden=true;document.querySelector('.mmhs-ok').hidden=false;},400);});})();</script>
+ <script>(function(){var f=document.querySelector('.mmhs-form');if(!f||!window.fetch||!window.FormData){return;}var ok=document.querySelector('.mmhs-ok'),er=document.querySelector('.mmhs-err');if(!ok.hidden){f.hidden=true;}f.addEventListener('submit',function(e){e.preventDefault();var b=f.querySelector('button');b.disabled=true;er.hidden=true;var d=new FormData(f);d.append('mmhs_ajax','1');fetch(f.action,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok){f.hidden=true;ok.hidden=false;}else{er.hidden=false;b.disabled=false;}}).catch(function(){er.hidden=false;b.disabled=false;});});})();</script>
 
  <?php if ( $hs_posts ) : ?>
  <section class="mmb-sec">
@@ -406,6 +407,7 @@ a.mmp-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(29,111,1
 .mmhs-form{display:flex;gap:10px;flex-wrap:wrap}
 .mmhs-form input{flex:1 1 180px;padding:13px 16px;border:1px solid #fff;border-radius:999px;font:400 16px Outfit,sans-serif;background:#fff}
 .mmhs-ok{font-weight:700;color:#c4501f;margin:0}
+.mmhs-err{font-weight:600;color:#fff;margin:8px 0 0}
 body:has(.mmp-homeschool) .mmh-bar,body:has(.mmp-homeschool) .mmf-news{display:none}
 @media (max-width:1000px){.mmp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.mmb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mmp-photo{flex-basis:280px}}
 @media (max-width:760px){.mmp-hero{padding:36px 0 30px}.mmp-hero-in{flex-direction:column-reverse;gap:24px;text-align:center}.mmp-btns{justify-content:center}.mmp-photo{flex-basis:auto;width:220px}.mmp-cards,.mmp-cards.three,.mmp-cards.two,.mmb-grid{grid-template-columns:1fr}.mmb-band-in,.mmb-sub{flex-direction:column;align-items:stretch;text-align:center}.mmb-btn{text-align:center}.mmb-sub{padding:22px 18px}}
