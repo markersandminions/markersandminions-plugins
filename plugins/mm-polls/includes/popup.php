@@ -96,27 +96,21 @@ function mmpoll_popup_for_request() {
 	return $found;
 }
 
-add_action( 'wp_enqueue_scripts', function () {
-	$poll = mmpoll_popup_for_request();
-	if ( ! $poll ) {
-		return;
-	}
-	wp_enqueue_style( 'mmpoll-popup', MMPOLL_URL . 'assets/popup.css', array(), MMPOLL_VERSION );
-	wp_enqueue_script( 'mmpoll-popup', MMPOLL_URL . 'assets/popup.js', array(), MMPOLL_VERSION, true );
-	wp_localize_script( 'mmpoll-popup', 'mmpollPopup', array(
-		'ajax'    => admin_url( 'admin-ajax.php' ),
-		'poll'    => $poll['id'],
-		'delay'   => max( 0, (int) ( $poll['popup_delay'] ?? 15 ) ),
-		'preview' => ( ! empty( $_GET['mmpoll_preview'] ) && current_user_can( 'manage_options' ) ) ? 1 : 0, // phpcs:ignore
-	) );
-} );
-
 add_action( 'wp_footer', function () {
 	$poll = mmpoll_popup_for_request();
 	if ( ! $poll ) {
 		return;
 	}
 	$label = ! empty( $poll['comment_label'] ) ? $poll['comment_label'] : 'Want to tell me more? (optional)';
+	// Styles and script are printed into the page (not as files) because the site's speed plugin re-serves
+	// files at an address with no version number, so browsers would keep an old copy after an update.
+	$cfg = array(
+		'ajax'    => admin_url( 'admin-ajax.php' ),
+		'poll'    => $poll['id'],
+		'delay'   => max( 0, (int) ( $poll['popup_delay'] ?? 15 ) ),
+		'preview' => ( ! empty( $_GET['mmpoll_preview'] ) && current_user_can( 'manage_options' ) ) ? 1 : 0, // phpcs:ignore
+	);
+	echo '<style id="mmpoll-popup-css">' . file_get_contents( MMPOLL_DIR . 'assets/popup.css' ) . '</style>'; // phpcs:ignore
 	?>
 	<div class="mmpp" id="mmpp" hidden>
 	 <div class="mmpp-back" data-mmpp-close></div>
@@ -140,6 +134,7 @@ add_action( 'wp_footer', function () {
 	  <div class="mmpp-thanks" hidden><span class="mmpp-check" aria-hidden="true">&#10003;</span><p><?php echo esc_html( $poll['thanks'] ); ?></p></div>
 	 </div>
 	</div>
+	<script id="mmpoll-popup-js">window.mmpollPopup=<?php echo wp_json_encode( $cfg ); ?>;<?php echo file_get_contents( MMPOLL_DIR . 'assets/popup.js' ); // phpcs:ignore ?></script>
 	<?php
 }, 5 );
 
