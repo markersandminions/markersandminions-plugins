@@ -34,6 +34,21 @@
 		return;
 	}
 
+	// Kit's own pop-up ("07. 2023 Popup Form on Website") lives in .formkit-overlay.
+	// One pop-up per page view: if Kit's has opened, the poll waits for another visit.
+	var kitSeen = false;
+	function kitOpen() {
+		return Array.prototype.some.call( document.querySelectorAll( '.formkit-overlay' ), function ( el ) {
+			var st = window.getComputedStyle( el );
+			return st.display !== 'none' && st.visibility !== 'hidden' && parseFloat( st.opacity || '1' ) > 0;
+		} );
+	}
+	var kitWatch = setInterval( function () {
+		if ( kitOpen() ) {
+			kitSeen = true;
+		}
+	}, 500 );
+
 	var form = wrap.querySelector( '.mmpp-form' );
 	var btn = wrap.querySelector( '.mmpp-btn' );
 	var err = wrap.querySelector( '.mmpp-err' );
@@ -53,6 +68,10 @@
 		}
 		shown = true;
 		window.removeEventListener( 'scroll', onScroll );
+		clearInterval( kitWatch );
+		if ( ! preview && ( kitSeen || kitOpen() ) ) {
+			return; // Kit's pop-up already showed on this page view
+		}
 		getToken().then( function ( t ) {
 			if ( ! t ) {
 				return; // poll closed since the page was cached

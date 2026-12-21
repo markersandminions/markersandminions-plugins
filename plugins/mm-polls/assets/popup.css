@@ -5,6 +5,8 @@
 .mmpp.is-in .mmpp-back { opacity: 1; }
 .mmpp.is-in .mmpp-box { transform: none; opacity: 1; }
 html.mmpp-open { overflow: hidden; }
+/* If Kit's pop-up fires while the poll is open, it waits and shows after the poll is closed. */
+html.mmpp-open .formkit-overlay { display: none !important; }
 .mmpp .mmpp-x { position: absolute !important; top: 8px; right: 10px; width: 38px; height: 38px; padding: 0 !important; border: 0 !important; background: transparent !important; color: #5F6E6E !important; font-size: 28px !important; line-height: 1 !important; cursor: pointer; border-radius: 50% !important; box-shadow: none !important; }
 .mmpp .mmpp-x:hover { background: #F2F5F5 !important; }
 .mmpp .mmpp-eye { margin: 0 0 6px !important; color: #ED758A; font-size: .78rem !important; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
