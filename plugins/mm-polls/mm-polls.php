@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MM Polls
  * Description: Markers and Minions email polls. Each poll lives at /poll/<slug>/. A vote only counts when a real person presses "Send my answer" (a POST with a nonce), so school email link scanners that open every link never count. Polls are added and read under Polls in the admin menu.
- * Version: 1.0.1
+ * Version: 1.1.0
  * Author: Markers and Minions
  */
 
@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MMPOLL_VERSION', '1.0.1' );
+define( 'MMPOLL_VERSION', '1.1.0' );
 define( 'MMPOLL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MMPOLL_URL', plugin_dir_url( __FILE__ ) );
 
@@ -18,6 +18,7 @@ require_once MMPOLL_DIR . 'includes/store.php';
 require_once MMPOLL_DIR . 'includes/front.php';
 require_once MMPOLL_DIR . 'includes/admin.php';
 require_once MMPOLL_DIR . 'includes/rest.php';
+require_once MMPOLL_DIR . 'includes/popup.php';
 
 /** Creates the votes table and the /poll/ address. Runs on activation and after every update (deploys don't fire activation). */
 function mmpoll_install() {
@@ -33,6 +34,8 @@ function mmpoll_install() {
 		answer varchar(60) NOT NULL,
 		comment text NULL,
 		ip_hash varchar(64) NOT NULL DEFAULT '',
+		source varchar(20) NOT NULL DEFAULT '',
+		page varchar(255) NOT NULL DEFAULT '',
 		created datetime NOT NULL,
 		updated datetime NOT NULL,
 		PRIMARY KEY  (id),

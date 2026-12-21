@@ -1,0 +1,146 @@
+( function () {
+	var cfg = window.mmpollPopup;
+	var wrap = document.getElementById( 'mmpp' );
+	if ( ! cfg || ! wrap ) {
+		return;
+	}
+	var KEY_X = 'mmpoll_x_' + cfg.poll; // closed without answering
+	var REST_DAYS = 14;
+
+	function store( k, v ) {
+		try {
+			if ( v === undefined ) {
+				return window.localStorage.getItem( k );
+			}
+			window.localStorage.setItem( k, v );
+		} catch ( e ) {}
+		return null;
+	}
+	function answered() {
+		return document.cookie.indexOf( 'mmpoll_done_' + cfg.poll + '=1' ) !== -1 || store( 'mmpoll_done_' + cfg.poll ) === '1';
+	}
+	function restingAfterClose() {
+		var t = parseInt( store( KEY_X ) || '0', 10 );
+		return t && ( Date.now() - t ) < REST_DAYS * 864e5;
+	}
+	if ( ! cfg.preview && ( answered() || restingAfterClose() ) ) {
+		return;
+	}
+
+	var form = wrap.querySelector( '.mmpp-form' );
+	var btn = wrap.querySelector( '.mmpp-btn' );
+	var err = wrap.querySelector( '.mmpp-err' );
+	var token = null;
+	var shown = false;
+	var pressed = false;
+
+	function getToken() {
+		return fetch( cfg.ajax + '?action=mmpoll_token&poll=' + encodeURIComponent( cfg.poll ), { credentials: 'same-origin', cache: 'no-store' } )
+			.then( function ( r ) { return r.json(); } )
+			.then( function ( j ) { token = j && j.success ? j.data : null; return token; } );
+	}
+
+	function show() {
+		if ( shown ) {
+			return;
+		}
+		shown = true;
+		window.removeEventListener( 'scroll', onScroll );
+		getToken().then( function ( t ) {
+			if ( ! t ) {
+				return; // poll closed since the page was cached
+			}
+			wrap.hidden = false;
+			document.documentElement.classList.add( 'mmpp-open' );
+			requestAnimationFrame( function () { wrap.classList.add( 'is-in' ); } );
+		} ).catch( function () {} );
+	}
+
+	function close() {
+		if ( ! wrap.classList.contains( 'is-done' ) ) {
+			store( KEY_X, String( Date.now() ) );
+		}
+		wrap.classList.remove( 'is-in' );
+		document.documentElement.classList.remove( 'mmpp-open' );
+		setTimeout( function () { wrap.hidden = true; }, 200 );
+	}
+
+	function onScroll() {
+		var h = document.documentElement.scrollHeight - window.innerHeight;
+		if ( h > 0 && window.scrollY / h >= 0.4 ) {
+			show();
+		}
+	}
+
+	wrap.querySelectorAll( '[data-mmpp-close]' ).forEach( function ( el ) {
+		el.addEventListener( 'click', close );
+	} );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( e.key === 'Escape' && ! wrap.hidden ) {
+			close();
+		}
+	} );
+	form.addEventListener( 'change', function () {
+		wrap.querySelectorAll( '.mmpp-opt' ).forEach( function ( o ) {
+			o.classList.toggle( 'is-on', o.querySelector( 'input' ).checked );
+		} );
+	} );
+	// Only a real press of the button counts.
+	btn.addEventListener( 'click', function () { pressed = true; } );
+
+	form.addEventListener( 'submit', function ( e ) {
+		e.preventDefault();
+		err.hidden = true;
+		var pick = form.querySelector( 'input[name="answer"]:checked' );
+		if ( ! pick ) {
+			err.textContent = 'Please pick an answer first.';
+			err.hidden = false;
+			return;
+		}
+		if ( ! token ) {
+			err.textContent = 'Please try again in a moment.';
+			err.hidden = false;
+			getToken();
+			return;
+		}
+		var fd = new FormData( form );
+		fd.append( 'action', 'mmpoll_vote' );
+		fd.append( 'poll', cfg.poll );
+		fd.append( 'vid', token.vid );
+		fd.append( 'ts', token.ts );
+		fd.append( 't', token.t );
+		fd.append( 'pressed', pressed ? '1' : '' );
+		fd.append( 'page', window.location.pathname );
+		btn.disabled = true;
+		btn.textContent = 'Sending...';
+		fetch( cfg.ajax, { method: 'POST', body: fd, credentials: 'same-origin' } )
+			.then( function ( r ) { return r.json(); } )
+			.then( function ( j ) {
+				if ( j && j.success ) {
+					store( 'mmpoll_done_' + cfg.poll, '1' );
+					wrap.classList.add( 'is-done' );
+					form.hidden = true;
+					wrap.querySelector( '.mmpp-thanks' ).hidden = false;
+					return;
+				}
+				err.textContent = ( j && j.data && j.data.msg ) || 'Please try again.';
+				err.hidden = false;
+				return getToken();
+			} )
+			.catch( function () {
+				err.textContent = 'Please try again.';
+				err.hidden = false;
+			} )
+			.then( function () {
+				btn.disabled = false;
+				btn.textContent = 'Send my answer';
+			} );
+	} );
+
+	if ( cfg.preview ) {
+		show();
+		return;
+	}
+	setTimeout( show, cfg.delay * 1000 );
+	window.addEventListener( 'scroll', onScroll, { passive: true } );
+} )();

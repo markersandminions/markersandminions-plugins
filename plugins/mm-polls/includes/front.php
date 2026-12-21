@@ -19,6 +19,15 @@ const MMPOLL_COOKIE    = 'mmpoll_vid';
 const MMPOLL_RATE_MAX  = 20;   // votes per IP...
 const MMPOLL_RATE_SECS = 600;  // ...per 10 minutes.
 
+function mmpoll_error_messages() {
+	return array(
+		'pick'    => 'Please pick an answer, then press Send my answer.',
+		'again'   => 'Almost there! Please press Send my answer one more time.',
+		'expired' => 'This page was open a while, so please press Send my answer one more time.',
+		'slow'    => 'Lots of answers are coming from your network right now. Please try again in a few minutes.',
+	);
+}
+
 function mmpoll_current() {
 	static $poll = false;
 	if ( false === $poll ) {
@@ -92,11 +101,17 @@ add_action( 'template_redirect', function () {
 }, 1 );
 
 function mmpoll_handle_post( $poll ) {
-	// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked with the signed token below.
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked with the signed token in mmpoll_try_vote().
 	$k      = mmpoll_clean_k( wp_unslash( $_POST['k'] ?? '' ) );
 	$answer = sanitize_title( wp_unslash( $_POST['answer'] ?? '' ) );
-	$back   = function ( $err ) use ( $poll, $k, $answer ) {
-		$args = array( 'err' => $err );
+	// phpcs:enable
+	$res = mmpoll_try_vote( $poll, wp_unslash( $_POST ), $k ? 'email' : 'link' ); // phpcs:ignore
+	if ( 'closed' === $res ) {
+		wp_safe_redirect( mmpoll_url( $poll ) );
+		exit;
+	}
+	if ( 'ok' !== $res ) {
+		$args = array( 'err' => $res );
 		if ( $answer ) {
 			$args['a'] = $answer;
 		}
@@ -105,52 +120,72 @@ function mmpoll_handle_post( $poll ) {
 		}
 		wp_safe_redirect( mmpoll_url( $poll, $args ) . '#mmpoll' );
 		exit;
-	};
+	}
+	wp_safe_redirect( mmpoll_url( $poll, array( 'sent' => 1 ) ) . '#mmpoll' );
+	exit;
+}
 
+/**
+ * Every check a vote has to pass, shared by the poll page and the pop-up.
+ * Returns 'ok', 'closed', or an error code (expired, again, pick, slow).
+ */
+function mmpoll_try_vote( $poll, $in, $source, $page = '' ) {
 	if ( empty( $poll['open'] ) ) {
-		wp_safe_redirect( mmpoll_url( $poll ) );
-		exit;
+		return 'closed';
 	}
-	// Honeypot: people never see this box. Quietly show the thank-you so bots learn nothing.
-	if ( '' !== trim( (string) ( $_POST['website'] ?? '' ) ) ) {
-		wp_safe_redirect( mmpoll_url( $poll, array( 'sent' => 1 ) ) . '#mmpoll' );
-		exit;
+	// Honeypot: people never see this box. Act as if it worked so bots learn nothing.
+	if ( '' !== trim( (string) ( $in['website'] ?? '' ) ) ) {
+		return 'ok';
 	}
-	$vid   = preg_replace( '/[^a-f0-9]/', '', (string) ( $_POST['vid'] ?? '' ) );
-	$ts    = (int) ( $_POST['ts'] ?? 0 );
-	$token = (string) ( $_POST['t'] ?? '' );
+	$k     = mmpoll_clean_k( $in['k'] ?? '' );
+	$vid   = preg_replace( '/[^a-f0-9]/', '', (string) ( $in['vid'] ?? '' ) );
+	$ts    = (int) ( $in['ts'] ?? 0 );
+	$token = (string) ( $in['t'] ?? '' );
 	$age   = time() - $ts;
 	if ( strlen( $vid ) !== 32 || ! hash_equals( mmpoll_token( $poll['id'], $vid, $ts ), $token ) || $age > 7 * DAY_IN_SECONDS ) {
-		$back( 'expired' );
+		return 'expired';
 	}
-	if ( '1' !== (string) ( $_POST['pressed'] ?? '' ) || $age < 2 ) {
-		$back( 'again' );
+	if ( '1' !== (string) ( $in['pressed'] ?? '' ) || $age < 2 ) {
+		return 'again';
 	}
-	$codes = wp_list_pluck( $poll['answers'], 'code' );
-	if ( ! in_array( $answer, $codes, true ) ) {
-		$back( 'pick' );
+	$answer = sanitize_title( (string) ( $in['answer'] ?? '' ) );
+	if ( ! in_array( $answer, wp_list_pluck( $poll['answers'], 'code' ), true ) ) {
+		return 'pick';
 	}
 	$ip   = mmpoll_ip_hash();
 	$rl   = 'mmpoll_rl_' . substr( $ip, 0, 20 );
 	$hits = (int) get_transient( $rl );
 	if ( $hits >= MMPOLL_RATE_MAX ) {
-		$back( 'slow' );
+		return 'slow';
 	}
 	set_transient( $rl, $hits + 1, MMPOLL_RATE_SECS );
 
 	$comment = '';
 	if ( ! empty( $poll['comment_box'] ) ) {
-		$comment = trim( sanitize_textarea_field( wp_unslash( $_POST['comment'] ?? '' ) ) );
+		$comment = trim( sanitize_textarea_field( (string) ( $in['comment'] ?? '' ) ) );
 		$comment = function_exists( 'mb_substr' ) ? mb_substr( $comment, 0, 2000 ) : substr( $comment, 0, 2000 );
 	}
 	// One vote per person: their Kit id when the link had one, otherwise this browser.
 	$cookie = isset( $_COOKIE[ MMPOLL_COOKIE ] ) ? preg_replace( '/[^a-f0-9]/', '', (string) $_COOKIE[ MMPOLL_COOKIE ] ) : ''; // phpcs:ignore
 	$voter  = $k ? 'k:' . $k : 'c:' . ( strlen( $cookie ) === 32 ? $cookie : $vid );
-	// phpcs:enable
 
-	mmpoll_record_vote( $poll['id'], $voter, $answer, $comment, $ip );
-	wp_safe_redirect( mmpoll_url( $poll, array( 'sent' => 1 ) ) . '#mmpoll' );
-	exit;
+	mmpoll_record_vote( $poll['id'], $voter, $answer, $comment, $ip, $source, $page );
+	mmpoll_mark_voted( $poll['id'] );
+	return 'ok';
+}
+
+/** Readable by the pop-up script, so someone who already answered (from email or a pop-up) is never asked again. */
+function mmpoll_mark_voted( $poll_id ) {
+	if ( headers_sent() ) {
+		return;
+	}
+	setcookie( 'mmpoll_done_' . $poll_id, '1', array(
+		'expires'  => time() + YEAR_IN_SECONDS,
+		'path'     => '/',
+		'secure'   => is_ssl(),
+		'httponly' => false,
+		'samesite' => 'Lax',
+	) );
 }
 
 add_filter( 'template_include', function ( $t ) {

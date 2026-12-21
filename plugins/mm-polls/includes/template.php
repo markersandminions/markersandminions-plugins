@@ -14,12 +14,7 @@ $k    = mmpoll_clean_k( wp_unslash( $_GET['k'] ?? '' ) );
 // phpcs:enable
 $vid  = mmpoll_visitor_id();
 $ts   = time();
-$msgs = array(
-	'pick'    => 'Please pick an answer, then press Send my answer.',
-	'again'   => 'Almost there! Please press Send my answer one more time.',
-	'expired' => 'This page was open a while, so please press Send my answer one more time.',
-	'slow'    => 'Lots of answers are coming from your network right now. Please try again in a few minutes.',
-);
+$msgs = mmpoll_error_messages();
 get_header();
 ?>
 <main class="mmpoll-wrap" id="mmpoll">

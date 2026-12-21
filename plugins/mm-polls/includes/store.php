@@ -65,7 +65,8 @@ function mmpoll_answer_label( $poll, $code ) {
 }
 
 /** Saves a vote, or updates the person's earlier vote. Returns 'new' or 'updated'. */
-function mmpoll_record_vote( $poll_id, $voter, $answer, $comment, $ip_hash ) {
+function mmpoll_record_vote( $poll_id, $voter, $answer, $comment, $ip_hash, $source = '', $page = '' ) {
+	$page = substr( (string) $page, 0, 255 );
 	global $wpdb;
 	$t   = mmpoll_table();
 	$now = current_time( 'mysql' );
@@ -78,6 +79,8 @@ function mmpoll_record_vote( $poll_id, $voter, $answer, $comment, $ip_hash ) {
 				// A re-vote with an empty box keeps what they wrote before.
 				'comment' => '' !== $comment ? $comment : $row->comment,
 				'ip_hash' => $ip_hash,
+				'source'  => $source,
+				'page'    => $page,
 				'updated' => $now,
 			),
 			array( 'id' => (int) $row->id )
@@ -92,6 +95,8 @@ function mmpoll_record_vote( $poll_id, $voter, $answer, $comment, $ip_hash ) {
 			'answer'  => $answer,
 			'comment' => $comment,
 			'ip_hash' => $ip_hash,
+			'source'  => $source,
+			'page'    => $page,
 			'created' => $now,
 			'updated' => $now,
 		)
@@ -112,6 +117,15 @@ function mmpoll_results( $poll ) {
 		$counts[ $r->answer ] = (int) $r->n;
 	}
 	$total   = array_sum( $counts );
+	$sources = array( 'email' => 0, 'popup' => 0, 'link' => 0 );
+	foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT source, COUNT(*) n FROM {$t} WHERE poll_id = %s GROUP BY source", $poll['id'] ) ) as $sr ) { // phpcs:ignore
+		$key             = isset( $sources[ $sr->source ] ) ? $sr->source : 'link';
+		$sources[ $key ] += (int) $sr->n;
+	}
+	$pages = array();
+	foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT page, COUNT(*) n FROM {$t} WHERE poll_id = %s AND source = 'popup' AND page <> '' GROUP BY page ORDER BY n DESC", $poll['id'] ) ) as $pr ) { // phpcs:ignore
+		$pages[] = array( 'page' => $pr->page, 'votes' => (int) $pr->n );
+	}
 	$answers = array();
 	foreach ( $counts as $code => $n ) {
 		$answers[] = array(
@@ -121,7 +135,7 @@ function mmpoll_results( $poll ) {
 			'percent' => $total ? round( 100 * $n / $total, 1 ) : 0,
 		);
 	}
-	$crow     = $wpdb->get_results( $wpdb->prepare( "SELECT answer, comment, created, updated, voter FROM {$t} WHERE poll_id = %s AND comment IS NOT NULL AND comment <> '' ORDER BY updated DESC", $poll['id'] ) ); // phpcs:ignore
+	$crow     = $wpdb->get_results( $wpdb->prepare( "SELECT answer, comment, created, updated, voter, source, page FROM {$t} WHERE poll_id = %s AND comment IS NOT NULL AND comment <> '' ORDER BY updated DESC", $poll['id'] ) ); // phpcs:ignore
 	$comments = array();
 	foreach ( $crow as $c ) {
 		$comments[] = array(
@@ -130,6 +144,8 @@ function mmpoll_results( $poll ) {
 			'comment'      => $c->comment,
 			'date'         => $c->updated,
 			'from_email'   => 0 === strpos( $c->voter, 'k:' ),
+			'source'       => $c->source ? $c->source : 'link',
+			'page'         => $c->page,
 		);
 	}
 	return array(
@@ -140,6 +156,8 @@ function mmpoll_results( $poll ) {
 		'open'         => ! empty( $poll['open'] ),
 		'total_voters' => $total,
 		'answers'      => $answers,
+		'sources'      => $sources,
+		'popup_pages'  => $pages,
 		'comments'     => $comments,
 	);
 }

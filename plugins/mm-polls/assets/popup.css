@@ -1,0 +1,37 @@
+.mmpp[hidden] { display: none !important; }
+.mmpp { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+.mmpp-back { position: absolute; inset: 0; background: rgba(20, 40, 40, .45); opacity: 0; transition: opacity .2s; }
+.mmpp-box { position: relative; width: 100%; max-width: 520px; max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border-radius: 18px; padding: 26px 24px 22px; box-sizing: border-box; box-shadow: 0 18px 50px rgba(20, 82, 82, .25); color: #22302F; transform: translateY(16px); opacity: 0; transition: transform .2s, opacity .2s; }
+.mmpp.is-in .mmpp-back { opacity: 1; }
+.mmpp.is-in .mmpp-box { transform: none; opacity: 1; }
+html.mmpp-open { overflow: hidden; }
+.mmpp .mmpp-x { position: absolute !important; top: 8px; right: 10px; width: 38px; height: 38px; padding: 0 !important; border: 0 !important; background: transparent !important; color: #5F6E6E !important; font-size: 28px !important; line-height: 1 !important; cursor: pointer; border-radius: 50% !important; box-shadow: none !important; }
+.mmpp .mmpp-x:hover { background: #F2F5F5 !important; }
+.mmpp .mmpp-eye { margin: 0 0 6px !important; color: #ED758A; font-size: .78rem !important; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.mmpp h2.mmpp-q { color: #145252 !important; font-size: 1.25rem !important; line-height: 1.3 !important; margin: 0 30px 16px 0 !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: normal !important; }
+.mmpp-opts { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; }
+.mmpp-opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border: 2px solid #E3E8EE; border-radius: 12px; cursor: pointer; font-size: .98rem; line-height: 1.3; background: #fff; transition: border-color .15s, background .15s; -webkit-tap-highlight-color: transparent; }
+.mmpp-opt:hover { border-color: #9cc6c8; }
+.mmpp-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.mmpp-dot { flex: 0 0 20px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #9aa9a9; box-sizing: border-box; }
+.mmpp-opt.is-on, .mmpp-opt:has(input:checked) { border-color: #397E83; background: #EAF5F3; }
+.mmpp-opt.is-on .mmpp-dot, .mmpp-opt:has(input:checked) .mmpp-dot { border-color: #397E83; background: #397E83; box-shadow: inset 0 0 0 4px #fff; }
+.mmpp-opt input:focus-visible + .mmpp-dot { outline: 3px solid #ED758A; outline-offset: 2px; }
+.mmpp .mmpp-more { display: block; margin: 0 0 16px; }
+.mmpp .mmpp-more > span { display: block; color: #145252 !important; font-weight: 600; font-size: .95rem !important; margin-bottom: 6px; }
+.mmpp .mmpp-more textarea { width: 100%; box-sizing: border-box; border: 2px solid #E3E8EE; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: .98rem; resize: vertical; }
+.mmpp .mmpp-more textarea:focus { border-color: #397E83; outline: none; }
+.mmpp-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.mmpp .mmpp-err { background: #FDF0F2; color: #8a2a3b; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: .95rem; }
+.mmpp button.mmpp-btn, .mmpp button.mmpp-btn:hover, .mmpp button.mmpp-btn:focus { display: block; width: 100%; padding: 14px 24px !important; border: 0 !important; border-radius: 999px !important; background: #ED758A !important; background-image: none !important; color: #fff !important; font-size: 1.05rem !important; font-weight: 700 !important; line-height: 1.2 !important; text-transform: none !important; letter-spacing: normal !important; box-shadow: none !important; cursor: pointer; }
+.mmpp button.mmpp-btn:hover { background: #D65F85 !important; }
+.mmpp button.mmpp-btn[disabled] { opacity: .7; }
+.mmpp-thanks { text-align: center; padding: 18px 6px 8px; }
+.mmpp-thanks p { margin: 0; font-size: 1.08rem; line-height: 1.55; }
+.mmpp-check { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 50%; background: #EAF5F3; color: #397E83; font-size: 26px; font-weight: 700; margin-bottom: 12px; }
+@media (max-width: 560px) {
+	.mmpp { align-items: flex-end; padding: 0; }
+	.mmpp-box { max-width: none; border-radius: 20px 20px 0 0; padding: 22px 16px 18px; max-height: 92vh; transform: translateY(40px); }
+	.mmpp h2.mmpp-q { font-size: 1.12rem !important; }
+	.mmpp-opt { min-height: 44px; padding: 9px 12px; font-size: .95rem; }
+}

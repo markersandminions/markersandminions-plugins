@@ -27,6 +27,10 @@ function mmpoll_blank() {
 		'comment_label' => 'Want to tell me more? (optional)',
 		'thanks'        => 'Thank you, that helps so much!',
 		'open'          => 0,
+		'popup'         => 0,
+		'popup_words'   => '',
+		'popup_extra'   => '',
+		'popup_delay'   => 15,
 		'created'       => '',
 	);
 }
@@ -121,6 +125,15 @@ function mmpoll_admin_edit( $p ) {
 				<input name="comment_label" class="large-text" value="<?php echo esc_attr( $p['comment_label'] ); ?>" placeholder="Want to tell me more? (optional)">
 			</td></tr>
 			<tr><th><label for="mmp-thanks">Thank-you message</label></th><td><textarea id="mmp-thanks" name="thanks" class="large-text" rows="3"><?php echo esc_textarea( $p['thanks'] ); ?></textarea></td></tr>
+			<tr><th>Pop-up on the website</th><td>
+				<label><input type="checkbox" name="popup" value="1" <?php checked( ! empty( $p['popup'] ) ); ?>> Also show this poll as a pop-up</label>
+				<p style="margin:10px 0 4px">Show it on posts and pages whose title or address includes any of these words (separate with commas):</p>
+				<input name="popup_words" class="large-text" value="<?php echo esc_attr( $p['popup_words'] ); ?>" placeholder="small group">
+				<p style="margin:10px 0 4px">Also show it on these addresses (one per line, optional):</p>
+				<textarea name="popup_extra" class="large-text" rows="2" placeholder="https://markersandminions.com/some-page/"><?php echo esc_textarea( $p['popup_extra'] ); ?></textarea>
+				<p style="margin:10px 0 4px">Open it after <input type="number" name="popup_delay" min="0" max="120" style="width:70px" value="<?php echo esc_attr( (int) $p['popup_delay'] ); ?>"> seconds, or once they scroll 40% of the way down, whichever comes first.</p>
+				<p class="description">It never shows to someone who already answered (from the email or a pop-up), and after someone closes it, it stays away for 14 days.</p>
+			</td></tr>
 			<tr><th>Status</th><td>
 				<label><input type="radio" name="open" value="1" <?php checked( ! empty( $p['open'] ) ); ?>> Open</label>&nbsp;&nbsp;
 				<label><input type="radio" name="open" value="0" <?php checked( empty( $p['open'] ) ); ?>> Closed</label>
@@ -170,6 +183,10 @@ add_action( 'admin_post_mmpoll_save', function () {
 		'comment_label' => sanitize_text_field( wp_unslash( $_POST['comment_label'] ?? '' ) ),
 		'thanks'        => sanitize_textarea_field( wp_unslash( $_POST['thanks'] ?? '' ) ),
 		'open'          => empty( $_POST['open'] ) ? 0 : 1,
+		'popup'         => empty( $_POST['popup'] ) ? 0 : 1,
+		'popup_words'   => sanitize_text_field( wp_unslash( $_POST['popup_words'] ?? '' ) ),
+		'popup_extra'   => sanitize_textarea_field( wp_unslash( $_POST['popup_extra'] ?? '' ) ),
+		'popup_delay'   => min( 120, max( 0, (int) ( $_POST['popup_delay'] ?? 15 ) ) ),
 		'created'       => $old['created'] ?? current_time( 'mysql' ),
 	);
 	$err = '';
@@ -209,7 +226,27 @@ function mmpoll_admin_results( $p ) {
 		$w = $max ? round( 100 * $a['votes'] / $max ) : 0;
 		echo '<div class="mmpoll-row"><div class="mmpoll-rl">' . esc_html( $a['label'] ) . '</div><div class="mmpoll-bar"><span style="width:' . (int) $w . '%"></span></div><div class="mmpoll-rn"><strong>' . (int) $a['votes'] . '</strong> &middot; ' . esc_html( $a['percent'] ) . '%</div></div>';
 	}
+	$src = $r['sources'];
+	echo '<p class="mmpoll-src">From the email: <strong>' . (int) $src['email'] . '</strong> &nbsp;&middot;&nbsp; From the website pop-up: <strong>' . (int) $src['popup'] . '</strong>' . ( $src['link'] ? ' &nbsp;&middot;&nbsp; Poll page with no email id: <strong>' . (int) $src['link'] . '</strong>' : '' ) . '</p>';
 	echo '<p><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=mmpoll_csv&id=' . $p['id'] ), 'mmpoll_csv_' . $p['id'] ) ) . '">Download CSV</a></p></div>';
+
+	echo '<div class="mmpoll-box"><h2>Website pop-up ' . ( ! empty( $p['popup'] ) && $r['open'] ? '<span class="mmpoll-open">On</span>' : '<span class="mmpoll-shut">Off</span>' ) . '</h2>';
+	$pages = mmpoll_popup_pages( $p );
+	if ( ! $pages ) {
+		echo '<p>No pages or posts match yet. Add words or addresses under Edit poll.</p>';
+	} else {
+		echo '<p>' . ( ! empty( $p['popup'] ) ? 'Showing' : 'Would show' ) . ' on these ' . count( $pages ) . ' pages and posts. The Preview link opens the pop-up right away for you only.</p><table class="widefat striped"><tbody>';
+		$by = array();
+		foreach ( $r['popup_pages'] as $pp ) {
+			$by[ $pp['page'] ] = $pp['votes'];
+		}
+		foreach ( $pages as $pg ) {
+			$path = '/' . trim( (string) wp_parse_url( $pg['url'], PHP_URL_PATH ), '/' ) . '/';
+			echo '<tr><td><a href="' . esc_url( $pg['url'] ) . '" target="_blank">' . esc_html( $pg['title'] ) . '</a></td><td style="width:120px">' . (int) ( $by[ $path ] ?? 0 ) . ' answers</td><td style="width:90px"><a href="' . esc_url( add_query_arg( 'mmpoll_preview', 1, $pg['url'] ) ) . '" target="_blank">Preview</a></td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+	echo '</div>';
 
 	echo '<div class="mmpoll-box"><h2>Links for your Kit email</h2><p class="description">One per answer. Each already has &amp;k={{subscriber.id}} on it. Opening a link only picks the answer; the vote counts when they press Send my answer.</p>';
 	foreach ( $p['answers'] as $a ) {
@@ -222,9 +259,9 @@ function mmpoll_admin_results( $p ) {
 	if ( ! $r['comments'] ) {
 		echo '<p>No comments yet.</p>';
 	} else {
-		echo '<table class="widefat striped"><thead><tr><th style="width:130px">Date</th><th style="width:28%">Answer</th><th>Comment</th></tr></thead><tbody>';
+		echo '<table class="widefat striped"><thead><tr><th style="width:130px">Date</th><th style="width:28%">Answer</th><th>Comment</th><th style="width:150px">From</th></tr></thead><tbody>';
 		foreach ( $r['comments'] as $c ) {
-			echo '<tr><td>' . esc_html( mysql2date( 'M j, g:i a', $c['date'] ) ) . '</td><td>' . esc_html( $c['answer_label'] ) . '</td><td>' . nl2br( esc_html( $c['comment'] ) ) . '</td></tr>';
+			echo '<tr><td>' . esc_html( mysql2date( 'M j, g:i a', $c['date'] ) ) . '</td><td>' . esc_html( $c['answer_label'] ) . '</td><td>' . nl2br( esc_html( $c['comment'] ) ) . '</td><td>' . esc_html( 'popup' === $c['source'] ? 'Pop-up on ' . $c['page'] : ( 'email' === $c['source'] ? 'Email' : 'Poll page' ) ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
 	}
@@ -256,7 +293,7 @@ add_action( 'admin_post_mmpoll_csv', function () {
 	global $wpdb;
 	$t    = mmpoll_table();
 	$r    = mmpoll_results( $p );
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT voter, answer, comment, created, updated FROM {$t} WHERE poll_id = %s ORDER BY created ASC", $p['id'] ) ); // phpcs:ignore
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT voter, answer, comment, created, updated, source, page FROM {$t} WHERE poll_id = %s ORDER BY created ASC", $p['id'] ) ); // phpcs:ignore
 	nocache_headers();
 	header( 'Content-Type: text/csv; charset=utf-8' );
 	header( 'Content-Disposition: attachment; filename="poll-' . $p['slug'] . '-' . gmdate( 'Y-m-d' ) . '.csv"' );
@@ -269,9 +306,12 @@ add_action( 'admin_post_mmpoll_csv', function () {
 	}
 	fputcsv( $out, array( 'Total voters', $r['total_voters'] ) );
 	fputcsv( $out, array() );
-	fputcsv( $out, array( 'Voted', 'Last changed', 'Answer', 'Tell me more', 'Kit subscriber id' ) );
+	fputcsv( $out, array( 'From the email', $r['sources']['email'] ) );
+	fputcsv( $out, array( 'From the website pop-up', $r['sources']['popup'] ) );
+	fputcsv( $out, array() );
+	fputcsv( $out, array( 'Voted', 'Last changed', 'Answer', 'Tell me more', 'Kit subscriber id', 'From', 'Pop-up page' ) );
 	foreach ( $rows as $v ) {
-		fputcsv( $out, array( $v->created, $v->updated, mmpoll_answer_label( $p, $v->answer ), (string) $v->comment, 0 === strpos( $v->voter, 'k:' ) ? substr( $v->voter, 2 ) : '' ) );
+		fputcsv( $out, array( $v->created, $v->updated, mmpoll_answer_label( $p, $v->answer ), (string) $v->comment, 0 === strpos( $v->voter, 'k:' ) ? substr( $v->voter, 2 ) : '', 'popup' === $v->source ? 'Pop-up' : ( 'email' === $v->source ? 'Email' : 'Poll page' ), $v->page ) );
 	}
 	fclose( $out );
 	exit;
@@ -306,6 +346,7 @@ function mmpoll_admin_css() {
 	.mmpoll-admin .mmpoll-ans td{padding:3px 6px 3px 0}
 	.mmpoll-admin .mmpoll-ans th{text-align:left;padding:0 6px 4px 0;font-weight:600}
 	.mmpoll-admin .mmpoll-danger h2{color:#8a2a3b}
+	.mmpoll-admin .mmpoll-src{color:#50575e;margin:14px 0 6px}
 	</style>
 	<?php
 }
