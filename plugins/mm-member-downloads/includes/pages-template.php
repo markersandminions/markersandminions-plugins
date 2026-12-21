@@ -276,7 +276,7 @@ $hs_prods = array( 3265, 3321, 2897, 39950, 38852, 35357 );
    </div>
   </div>
  </section>
- <script>(function(){var f=document.querySelector('.mmhs-form');if(!f||!window.fetch||!window.FormData){return;}var ok=document.querySelector('.mmhs-ok'),er=document.querySelector('.mmhs-err');if(!ok.hidden){f.hidden=true;}f.addEventListener('submit',function(e){e.preventDefault();var b=f.querySelector('button');b.disabled=true;er.hidden=true;var d=new FormData(f);d.append('mmhs_ajax','1');fetch(f.action,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok){f.hidden=true;ok.hidden=false;}else{er.hidden=false;b.disabled=false;}}).catch(function(){er.hidden=false;b.disabled=false;});});})();</script>
+ <script>(function(){var f=document.querySelector('.mmhs-form');if(!f||!window.fetch||!window.FormData){return;}var ok=document.querySelector('.mmhs-ok'),er=document.querySelector('.mmhs-err');if(!ok.hidden){f.hidden=true;}f.addEventListener('submit',function(e){e.preventDefault();var b=f.querySelector('button');b.disabled=true;er.hidden=true;var d=new FormData(f);d.append('mmhs_ajax','1');fetch(f.getAttribute('action'),{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok){f.hidden=true;ok.hidden=false;}else{er.hidden=false;b.disabled=false;}}).catch(function(){er.hidden=false;b.disabled=false;});});})();</script>
 
  <?php if ( $hs_posts ) : ?>
  <section class="mmb-sec">
