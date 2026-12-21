@@ -1081,7 +1081,20 @@ function vLobby(){
  HEAD={x:'<section class="hhero'+(card?'':' solo')+'"><div class="hl">'+pill+'<h1>Welcome to <span class="mark">The Thinking Space</span>, '+esc(first(S.user))+'</h1><p class="lede">'+esc(WD('home.lede','Pick up where you left off, or start something small. Everything here is self-paced, so it fits around your week.'))+'</p>'+btns+'</div>'+card+'</section>'};
  return (S.quiz.step>=QZ.length?gquiz():'')+creed()
   +pathRow('hp','Bite-sized PD','Short on time? Start with a path','workshops')
-  +'<div class="htwo">'+gstart()+newCard()+'</div>'+vFramework();
+  +'<div class="htwo">'+gstart()+newCard()+'</div>'+printRow()+vFramework();
+}
+/* Home: Printables you can use tomorrow. One tile per strategy with a printable card and Show on Home ticked, newest first. */
+function printRow(){
+ var P=MM.prow||{};if(P.on!==undefined&&!+P.on)return '';
+ var L=ST.filter(function(s){return s.card&&s.home}).sort(function(a,b){return b.card_at-a.card_at});
+ if(!L.length)return '';
+ var tc=tsColl(),C=tc>-1?COLLS[tc]:null,n=Math.max(1,parseInt(P.n,10)||4);
+ var clipAt=function(s){if(!C)return -1;for(var i=0;i<C.items.length;i++){var it=C.items[i];if(s.clip!==''?String(it.id)===String(s.clip):String(it.t).toLowerCase()===String(s.n).toLowerCase())return i}return -1};
+ return '<section class="prow"><div class="rowh"><div><h2>'+esc(P.h||'Printables you can use tomorrow')+'</h2>'+(P.d?'<p class="muted">'+esc(P.d)+'</p>':'')+'</div><button class="linkbtn go" data-a="go" data-v="strategies">See all strategies \u2192</button></div>'
+  +'<div class="prgrid">'+L.slice(0,n).map(function(s){var ci=clipAt(s),u=esc(s.card);
+   return '<div class="prt"><a class="prth" href="'+u+'" target="_blank" rel="noopener" aria-label="Print the '+esc(s.n)+' card">'+(s.cpic?'<img src="'+esc(s.cpic)+'" alt="" loading="lazy">':'<span class="prtph">'+ic('print',30)+'</span>')+'</a>'
+    +'<span class="prty">'+esc(CATOF[s.n]||'')+'</span><b class="prtn">'+esc(s.n)+'</b>'
+    +'<span class="prtf"><a class="btn sm" href="'+u+'" target="_blank" rel="noopener">Print it</a>'+(ci>-1?'<button class="linkbtn go" data-a="srch" data-k="x" data-i="'+tc+':'+ci+'">Watch the clip \u2192</button>':'')+'</span></div>'}).join('')+'</div></section>';
 }
 function tsItems(){var out=[],tc=tsColl(),EXM=MM.extype||{};
  COLLS.forEach(function(c,ci){if(ci!==tc&&!c.inlib)return;c.items.forEach(function(e,ei){var key=c.id+':'+e.id,ty=EXM[key]||'';if(!ty&&c.inlib&&EXT.indexOf(c.name)>-1)ty=c.name;
@@ -1389,7 +1402,7 @@ window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(
  // notices
  S.nt=(MM.notices||[]).map(function(n){return {by:n.by||'Toluca',x:n.x,w:n.w==='lobby'?'lobby':n.w,r:n.r,when:n.when}});
  // owner strategies
- (MM.strats||[]).forEach(function(s){var t=T('ours',s.n,s.line,s.best,s.group,s.mins,s.mats,s.prep,s.run,s.say,s.look,s.slip,s.hands);if(s.card)t.card=s.card;ST.push(t);CATOF[s.n]=s.cat}); /* card: the printable strategy card PDF, when there is one */
+ (MM.strats||[]).forEach(function(s){var t=T('ours',s.n,s.line,s.best,s.group,s.mins,s.mats,s.prep,s.run,s.say,s.look,s.slip,s.hands);if(s.card){t.card=s.card;t.cpic=s.cpic||'';t.clip=s.clip||'';t.home=s.home===undefined?1:+s.home;t.card_at=+s.card_at||0}ST.push(t);CATOF[s.n]=s.cat}); /* card fields: see includes/strategy-cards.php */
 
  // paths
  if(Array.isArray(MM.paths)){PATHS.length=0;MM.paths.forEach(function(p){if(p&&p.s&&p.s.length){p.nopd=1;p.id=p.id||String(p.n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');PATHS.push(p)}})}
