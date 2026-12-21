@@ -92,6 +92,15 @@
 .mmhm .more{font-weight:600;color:var(--deep)!important;font-size:16px;white-space:nowrap}
 .mmhm .more:hover{color:var(--pink)!important}
 .mmhm .bs ul.products{margin:0!important}
+.mmhm .mmhm-scroll{overflow:hidden;padding:10px 0 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.mmhm .mmhm-scroll ul.products{display:flex!important;flex-wrap:nowrap!important;gap:24px;width:max-content!important}
+.mmhm .mmhm-scroll ul.products::before,.mmhm .mmhm-scroll ul.products::after{display:none!important}
+.mmhm .mmhm-scroll ul.products li.product{flex:0 0 240px!important;width:240px!important;margin:0!important;float:none!important;clear:none!important}
+.mmhm .mmhm-scroll.mmhm-on ul.products{animation:mmhm-drift 80s linear infinite}
+.mmhm .mmhm-scroll:hover ul.products,.mmhm .mmhm-scroll:focus-within ul.products{animation-play-state:paused}
+@keyframes mmhm-drift{to{transform:translateX(-50%)}}
+@media (max-width:600px){.mmhm .mmhm-scroll ul.products li.product{flex-basis:180px!important;width:180px!important}.mmhm .mmhm-scroll ul.products{gap:16px}}
+@media (prefers-reduced-motion:reduce){.mmhm .mmhm-scroll{overflow-x:auto;-webkit-mask-image:none;mask-image:none}}
 /* categories */
 .mmhm .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:36px}
 .mmhm .cat{display:block;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);transition:transform .2s,box-shadow .2s}

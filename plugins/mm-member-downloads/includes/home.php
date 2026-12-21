@@ -44,7 +44,7 @@ add_shortcode( 'mm_home', function () {
 		'{{THINK}}'        => 'https://markersandminions.com/thinking-space/',
 		'{{IMG_PASSAGE}}'  => esc_url( $up . '2026/10/hero-paper-passage.webp' ),
 		'{{IMG_PAMPHLET}}' => esc_url( $up . '2026/10/hero-paper-pamphlet.webp' ),
-		'{{PRODUCTS}}'     => do_shortcode( '[products limit="4" columns="4" orderby="popularity"]' ),
+		'{{PRODUCTS}}'     => '<div class="mmhm-scroll">' . do_shortcode( '[products limit="10" columns="4" orderby="popularity"]' ) . '</div>',
 		'{{CAT_CRC}}'      => esc_url( $cat . 'benchmark-close-reading-companions/' ),
 		'{{CAT_PFM}}'      => esc_url( $cat . 'benchmark-planned-for-me/' ),
 		'{{CAT_SLIDES}}'   => esc_url( $cat . 'benchmark-teaching-slides/' ),
@@ -61,3 +61,11 @@ add_shortcode( 'mm_home', function () {
 	$html = (string) file_get_contents( __DIR__ . '/home-view.html' );
 	return strtr( $html, $rep );
 } );
+
+/* Best Sellers row: 10 best sellers drift slowly sideways, pause on hover, stay still for reduced motion. */
+add_action( 'wp_footer', function () {
+	if ( ! mmmd_home_is_page() ) {
+		return;
+	}
+	echo '<script>(function(){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){return;}document.querySelectorAll(".mmhm-scroll ul.products").forEach(function(ul){var items=Array.prototype.slice.call(ul.children);if(items.length<2){return;}items.forEach(function(li){var c=li.cloneNode(true);c.setAttribute("aria-hidden","true");c.querySelectorAll("a,button,input").forEach(function(el){el.setAttribute("tabindex","-1");});c.querySelectorAll("img[data-src]").forEach(function(img){img.src=img.getAttribute("data-src");if(img.getAttribute("data-srcset")){img.srcset=img.getAttribute("data-srcset");}});ul.appendChild(c);});ul.closest(".mmhm-scroll").classList.add("mmhm-on");});})();</script>';
+}, 50 );
