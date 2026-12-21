@@ -8,6 +8,9 @@
 	if ( ! cfg || ! wrap ) {
 		return;
 	}
+	// WordPress hands these over as text ("0", "15"), so turn them into real numbers first.
+	var preview = parseInt( cfg.preview, 10 ) === 1;
+	var delay = parseInt( cfg.delay, 10 ) || 0;
 	var KEY_X = 'mmpoll_x_' + cfg.poll; // closed without answering
 	var REST_DAYS = 14;
 
@@ -27,7 +30,7 @@
 		var t = parseInt( store( KEY_X ) || '0', 10 );
 		return t && ( Date.now() - t ) < REST_DAYS * 864e5;
 	}
-	if ( ! cfg.preview && ( answered() || restingAfterClose() ) ) {
+	if ( ! preview && ( answered() || restingAfterClose() ) ) {
 		return;
 	}
 
@@ -56,7 +59,7 @@
 			}
 			wrap.hidden = false;
 			document.documentElement.classList.add( 'mmpp-open' );
-			requestAnimationFrame( function () { wrap.classList.add( 'is-in' ); } );
+			setTimeout( function () { wrap.classList.add( 'is-in' ); }, 20 );
 		} ).catch( function () {} );
 	}
 
@@ -141,10 +144,10 @@
 			} );
 	} );
 
-	if ( cfg.preview ) {
+	if ( preview ) {
 		show();
 		return;
 	}
-	setTimeout( show, cfg.delay * 1000 );
+	setTimeout( show, delay * 1000 );
 	window.addEventListener( 'scroll', onScroll, { passive: true } );
 } )();
