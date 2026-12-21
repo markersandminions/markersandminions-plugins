@@ -950,18 +950,20 @@ function loadFiles(){
 }
 function loadFilesCombo(){
   files = {loading:true, data:null, err:'', skip:{}, links:null, started:false};
-  var gs = cfg.combo.slice(), left = gs.length, out = {items:[]}, err = '';
-  var tm = setTimeout(function(){ if (files.loading) { files.loading = false; files.err = 'Your files are taking too long. Please close this and open it again.'; render(); } }, 25000);
-  var finish = function(){ if (--left > 0) return; clearTimeout(tm); if (!files.loading) return; files.loading = false; if (err && !out.items.length) files.err = err; else files.data = out; render(); };
-  gs.forEach(function(g){
-    var ids = weekIds(g);
-    if (!ids.length) { finish(); return; }
+  var gs = cfg.combo.slice(), out = {items:[], failed:[]}, err = '';
+  var tm = setTimeout(function(){ if (files.loading) { files.loading = false; files.err = 'Your files are taking too long. Please close this and open it again.'; render(); } }, 50000);
+  /* one grade at a time, so the two requests don't slow each other down */
+  var next = function(i){
+    if (i >= gs.length) { clearTimeout(tm); if (!files.loading) return; files.loading = false; if (err && !out.items.length) files.err = err; else files.data = out; render(); return; }
+    var g = gs[i], ids = weekIds(g);
+    if (!ids.length) { next(i + 1); return; }
     asGrade(g, function(){ fetchFiles(ids, function(e2, data){
-      if (e2) err = e2;
+      if (e2) { err = e2; out.failed.push(g); }
       else { (data.items || []).forEach(function(it){ var c2 = clone(it); c2.g = g; out.items.push(c2); }); if ('dailyLeft' in data) out.dailyLeft = data.dailyLeft; if ('monthLeft' in data) out.monthLeft = data.monthLeft; }
-      finish();
+      next(i + 1);
     }); });
-  });
+  };
+  next(0);
 }
 function cleanTitle(t){
   var s = String(t || '').replace(/&#0?38;|&amp;/g, '&').replace(/&#8217;/g, '’').replace(/\s*\(\s*[,\s]*\)/g, '').replace(/^Benchmark (Advance|Adelante)\s+/i, '').replace(/^(Kindergarten|First|Second|Third|Fourth|Fifth|Sixth) Grade\s+/i, '');
@@ -984,6 +986,7 @@ function filesHtml(){
   var needEd = items.some(function(it){ return essOf(it) && it.state === 'edition'; });
   if ((CB() ? cfg.combo.some(gradeIsEss) : ESS) && (needEd || cfg.fed)) rows += '<div class="pv2-soft pv2-fed"><span class="pv2-label">Which version of the word work and spelling files do you use?</span><div class="pv2-wrap">' + Object.keys(C.eds || {}).map(function(k){ return '<button type="button" class="pv2-pill' + (cfg.fed === k ? ' on' : '') + '" data-act="fed" data-v="' + esc(k) + '" aria-pressed="' + (cfg.fed === k) + '">' + esc(C.eds[k]) + '</button>'; }).join('') + '</div></div>';
   var lastG = '';
+  if (CB() && files.data.failed && files.data.failed.length) rows += '<div class="pv2-msg err">Grade ' + esc(files.data.failed.join(' and ')) + ' files could not load. Please close this and open it again.</div>';
   items.forEach(function(it){ asGrade(it.g || GRADE, function(){
     if (CB() && it.g !== lastG) { lastG = it.g; rows += '<div class="pv2-cap pv2-fileg">Grade ' + esc(it.g) + '</div>'; }
     var title = it.title ? cleanTitle(it.title) : titleOf(it.id);
