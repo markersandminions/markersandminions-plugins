@@ -50,6 +50,7 @@ require_once __DIR__ . '/includes/revenue.php';
 require_once __DIR__ . '/includes/exclusive.php';
 require_once __DIR__ . '/includes/checkout.php';
 require_once __DIR__ . '/includes/kitstatus.php'; // Kit trial/active/canceled tags, Dec 21 2026
+require_once __DIR__ . '/includes/homeschool-join.php'; // /homeschool email sign up: Parent tag + HOMESCHOOL welcome sequence, Dec 21 2026
 
 define( 'MMMD_VERSION', '2.9.51' );
 define( 'MMMD_DB_VERSION', '3' );

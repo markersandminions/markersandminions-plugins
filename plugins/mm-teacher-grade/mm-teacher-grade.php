@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Markers and Minions Teacher Grade
  * Description: Asks "What grade do you teach?" and "Which Benchmark Advance edition do you use?" when a teacher makes an account or checks out, saves both on their account, and tags them in Kit with the matching grade and edition tags. Daily Quest families get the Parent and Daily Quest Subscriber tags instead.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
  */
@@ -29,7 +29,7 @@ function mmtg_choices() {
 		'6'     => array( '6th', 1101344 ),          // 06. BA Sixth Grade Teachers
 		'coach' => array( 'Coach', 1249236 ),  // Coach/Other Role
 		'admin' => array( 'Admin', 1249236 ),  // Coach/Other Role (her FB group rule puts coaches and admins together)
-		'parent' => array( 'Parent', 27199960 ), // Parent (made Dec 10 2026)
+		'parent' => array( 'Parent', 0 ), // Saved on the account only. Dec 21 2026: the Parent tag now comes only from the /homeschool sign up and Daily Quest purchases.
 		'other' => array( 'Something else', 0 ),
 	);
 }
