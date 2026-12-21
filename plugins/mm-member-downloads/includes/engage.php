@@ -158,87 +158,11 @@ add_filter( 'wcs_renewal_order_created', function ( $order, $subscription ) {
 	return $order;
 }, 20, 2 );
 
-/* ---- Kit: onboarding sequence and tags ----------------------------------- */
+/* ---- Kit: status tags and onboarding sequence now live in includes/kitstatus.php (Dec 21 2026) ---- */
 
 add_action( 'woocommerce_subscription_status_active', function ( $sub ) {
-	$uid = $sub->get_user_id();
-	if ( $uid && mmmd_eng_sub_cfg( $sub ) && ! user_can( $uid, 'manage_woocommerce' ) ) {
-		wp_schedule_single_event( time() + 10, 'mmmd_eng_kit', array( $uid, 'active', $sub->get_id() ) );
-	}
 	mmmd_eng_referral_check( $sub );
 } );
-
-// Set to cancel (pending-cancel) still counts as a subscriber until the paid time runs out.
-foreach ( array( 'cancelled', 'expired' ) as $mmmd_st ) {
-	add_action( 'woocommerce_subscription_status_' . $mmmd_st, function ( $sub ) {
-		$uid = $sub->get_user_id();
-		if ( $uid && mmmd_eng_sub_cfg( $sub ) && ! user_can( $uid, 'manage_woocommerce' ) ) {
-			wp_schedule_single_event( time() + 10, 'mmmd_eng_kit', array( $uid, 'ended', $sub->get_id() ) );
-		}
-	} );
-}
-
-function mmmd_eng_kit_tag( $email, $name, $add = true, $kit_id = 0 ) {
-	$tag = mm_wl_kit_tag_id( $name );
-	if ( ! $tag ) {
-		return;
-	}
-	if ( $add ) {
-		mm_wl_kit( 'POST', 'tags/' . $tag . '/subscribers', array( 'email_address' => $email ) );
-	} elseif ( $kit_id ) {
-		mm_wl_kit( 'DELETE', 'tags/' . $tag . '/subscribers/' . $kit_id );
-	}
-}
-
-add_action( 'mmmd_eng_kit', function ( $uid, $what, $sub_id = 0 ) {
-	if ( ! function_exists( 'mm_wl_kit' ) || ! function_exists( 'mm_wl_kit_auth' ) || ! mm_wl_kit_auth() ) {
-		mmmd_eng_log( 'Kit is not connected, skipped ' . $what . ' for user ' . $uid );
-		return;
-	}
-	$u = get_userdata( $uid );
-	if ( ! $u ) {
-		return;
-	}
-	$email = $u->user_email;
-	$kit   = mm_wl_kit_find( $email );
-	if ( 'active' === $what ) {
-		if ( $kit && in_array( $kit['state'], array( 'cancelled', 'bounced', 'complained' ), true ) ) {
-			mmmd_eng_log( $email . ' unsubscribed from Kit before, so no subscriber emails were started' );
-			return;
-		}
-		if ( ! $kit ) {
-			$made = mm_wl_kit( 'POST', 'subscribers', array( 'email_address' => $email, 'first_name' => $u->first_name ) );
-			$kit  = ( $made && ! empty( $made['subscriber'] ) ) ? $made['subscriber'] : null;
-		}
-		mmmd_eng_kit_tag( $email, 'Subscriber: Active' );
-		if ( $kit ) {
-			mmmd_eng_kit_tag( $email, 'Subscriber: Canceled', false, $kit['id'] );
-		}
-		$sub = $sub_id && function_exists( 'wcs_get_subscription' ) ? wcs_get_subscription( $sub_id ) : null;
-		$cfg = $sub ? mmmd_eng_sub_cfg( $sub ) : null;
-		if ( $cfg ) {
-			mmmd_eng_kit_tag( $email, 'essentials' === $cfg['tier'] ? 'Subscriber: ELA Essentials' : 'Subscriber: Benchmark Complete' );
-			mmmd_eng_kit_tag( $email, 'annual' === $cfg['plan'] ? 'Subscriber: Annual' : 'Subscriber: Monthly' );
-		}
-		$seq = (int) mmmd_eng( 'seq' );
-		if ( $seq && ! get_user_meta( $uid, 'mmmd_eng_seq', true ) ) {
-			$ok = mm_wl_kit( 'POST', 'sequences/' . $seq . '/subscribers', array( 'email_address' => $email ) );
-			if ( null !== $ok ) {
-				update_user_meta( $uid, 'mmmd_eng_seq', time() );
-				mmmd_eng_log( $email . ' started the subscriber emails' );
-			}
-		}
-	} else {
-		if ( mmmd_eng_active_cfgs( $uid, $sub_id ) ) {
-			return; // Still has another active subscription.
-		}
-		mmmd_eng_kit_tag( $email, 'Subscriber: Canceled' );
-		if ( $kit ) {
-			mmmd_eng_kit_tag( $email, 'Subscriber: Active', false, $kit['id'] );
-		}
-		mmmd_eng_log( $email . ' ended their subscription (' . $what . ')' );
-	}
-}, 10, 3 );
 
 /* ---- Referrals ----------------------------------------------------------- */
 
@@ -716,7 +640,7 @@ function mmmd_reviews_admin() {
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'mmmd_engage_save' );
 	echo '<input type="hidden" name="action" value="mmmd_engage_save"><p><label>Kit sequence ID for new subscribers <input type="number" name="seq" value="' . (int) mmmd_eng( 'seq' ) . '"></label> <button class="button">Save</button></p></form>';
-	echo '<p>New subscribers are added to that Kit sequence and tagged <strong>Subscriber: Active</strong>, plus their path and plan. When they cancel they get <strong>Subscriber: Canceled</strong> instead.</p>';
+	echo '<p>Paying members are added to that Kit sequence (free trials are not). Kit tags follow the real subscription: <strong>Free Trial</strong> while in a trial; <strong>Subscriber: Active</strong> plus their current plan once they pay; <strong>Subscriber: Canceled</strong> when a trial ends without joining (trial_status "ended") or a paying member cancels (trial_status stays "paid").</p>';
 	$log = get_option( 'mmmd_eng_log', array() );
 	echo '<h3>Recent activity</h3><table class="widefat striped"><tbody>';
 	if ( ! $log ) {
