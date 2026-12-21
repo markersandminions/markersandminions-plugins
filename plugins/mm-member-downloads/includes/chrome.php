@@ -54,6 +54,7 @@ function mmmd_chrome_links() {
 		'account'  => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/shop/my-account/' ),
 		'cart'     => function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ),
 		'blog'     => home_url( '/blog/' ),
+		'home_ed'  => home_url( '/homeschool/' ),
 		'thinking' => 'https://markersandminions.com/thinking-space/',
 		'cat'      => function ( $path ) {
 			return home_url( $path );
@@ -264,6 +265,7 @@ function mmmd_chrome_menu() {
 		array( 'Science of Reading', '', home_url( '/category/literacy/the-science-of-reading/' ) ),
 		array( 'Writing', '', home_url( '/category/literacy/writing/' ) ),
 		array( 'Organization + Tips', '', home_url( '/category/tips-and-organization/' ) ),
+		array( 'Homeschool', '', home_url( '/category/homeschool/' ) ),
 	);
 	$mine = array(
 		array( 'My Library', 'Everything for your grade', $l['library'] ),
@@ -319,6 +321,7 @@ add_action( 'wp_body_open', function () {
 				<li><a class="<?php echo esc_attr( trim( $cur( $l['sub'] ) ) ); ?>" href="<?php echo esc_url( $l['sub'] ); ?>">Subscription</a></li>
 				<?php endif; ?>
 				<li><button type="button" aria-expanded="false">Blog<?php echo mmmd_chrome_svg( 'chev' ); // phpcs:ignore ?></button><div class="mmh-drop"><?php echo mmmd_chrome_drop( $m['blog'] ); // phpcs:ignore ?></div></li>
+				<li><a class="<?php echo esc_attr( trim( $cur( $l['home_ed'] ) ) ); ?>" href="<?php echo esc_url( $l['home_ed'] ); ?>">Homeschool</a></li>
 				<li><a href="<?php echo esc_url( $l['thinking'] ); ?>">The Thinking Space</a></li>
 			</ul>
 			<div class="mmh-act">
@@ -340,6 +343,7 @@ add_action( 'wp_body_open', function () {
 		<details><summary>Shop<?php echo mmmd_chrome_svg( 'chev' ); // phpcs:ignore ?></summary><div><?php echo mmmd_chrome_drop( $m['shop'] ); // phpcs:ignore ?></div></details>
 		<?php if ( ! $sub ) : ?><a href="<?php echo esc_url( $l['sub'] ); ?>">Subscription</a><?php endif; ?>
 		<details><summary>Blog<?php echo mmmd_chrome_svg( 'chev' ); // phpcs:ignore ?></summary><div><?php echo mmmd_chrome_drop( $m['blog'] ); // phpcs:ignore ?></div></details>
+		<a href="<?php echo esc_url( $l['home_ed'] ); ?>">Homeschool</a>
 		<a href="<?php echo esc_url( $l['thinking'] ); ?>">The Thinking Space</a>
 		<a href="<?php echo esc_url( $l['account'] ); ?>">My account</a>
 		<?php if ( $sub ) : ?>

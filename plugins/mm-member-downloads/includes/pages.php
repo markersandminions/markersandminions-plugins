@@ -1,6 +1,7 @@
 <?php
 /**
- * Fresh layouts for older pages: About, Join My Group, Benchmark Advance, Printing help.
+ * Fresh layouts for older pages: About, Join My Group, Benchmark Advance, Printing help,
+ * plus the Homeschool landing page (Daily Quest, homeschool email opt in, posts, resources).
  * The site header and footer stay the same; only the middle of each page is new.
  * Remove this file's require line to go back to the old Elementor layouts.
  */
@@ -14,6 +15,7 @@ function mmmd_pages_map() {
 		1055 => 'group',
 		2231 => 'benchmark',
 		8942 => 'printing',
+		50811 => 'homeschool',
 	);
 }
 
