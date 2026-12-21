@@ -260,6 +260,13 @@ html.pv2-modal #wp-ai-studio-container{display:none!important}
 #mmpv2 .pv2-grid .pv2-rm{width:20px;margin-right:-2px}
 @media (max-width:1200px){#mmpv2 .pv2-grid .pv2-res{font-size:13px;padding:5px 2px 5px 7px;gap:2px}#mmpv2 .pv2-cell.ela{padding:4px}#mmpv2 .pv2-part{padding:5px 3px 5px 5px;border-left-width:3px}}
 @media (max-width:1000px) and (min-width:701px){#mmpv2 .pv2-grid{min-width:860px}#mmpv2 .pv2-grow{grid-template-columns:110px repeat(5,minmax(144px,1fr))}}
+#mmpv2 .pv2-gtag{display:inline-block;flex:0 0 auto;align-self:flex-start;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:999px;border:1.5px solid var(--t);color:#145252;background:#fff;letter-spacing:.02em;margin:1px 0 2px}
+#mmpv2 .pv2-gtag.g2{border-color:#D9775A;color:#9A4528}
+#mmpv2 .pv2-gtag.gb{border-color:#6F63C4;color:#4B3FA0}
+#mmpv2 .pv2-gswitch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#mmpv2 .pv2-gswitch .pv2-pill{min-height:36px;padding:4px 14px;font-size:14px}
+#mmpv2 .pv2-fileg{margin:10px 0 2px}
+@media print{.pv2-gtag{border-color:#333!important;color:#000!important}}
 MMCSS;
 }
 }
