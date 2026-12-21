@@ -54,6 +54,7 @@ function mmmd_chrome_links() {
 		'account'  => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/shop/my-account/' ),
 		'cart'     => function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ),
 		'blog'     => home_url( '/blog/' ),
+		'home_ed'  => home_url( '/homeschool/' ),
 		'thinking' => 'https://markersandminions.com/thinking-space/',
 		'cat'      => function ( $path ) {
 			return home_url( $path );
@@ -106,7 +107,7 @@ add_action( 'wp_head', function () {
 .mmh-logo img{height:46px;width:auto;display:block}
 .mmh-nav{display:flex;align-items:center;gap:4px;flex:1;justify-content:center;margin:0;padding:0;list-style:none}
 .mmh-nav>li{position:relative;list-style:none;margin:0}
-.mmh-nav>li>a,.mmh-nav>li>button{display:flex;align-items:center;gap:5px;font:500 16px/1 Outfit,sans-serif;color:var(--mm-ink)!important;background:none;border:0;padding:11px 14px;border-radius:999px;cursor:pointer;transition:background .15s,color .15s}
+.mmh-nav>li>a,.mmh-nav>li>button{display:flex;align-items:center;gap:5px;white-space:nowrap;font:500 16px/1 Outfit,sans-serif;color:var(--mm-ink)!important;background:none;border:0;padding:11px 11px;border-radius:999px;cursor:pointer;transition:background .15s,color .15s}
 .mmh-nav>li>a:hover,.mmh-nav>li>button:hover,.mmh-nav>li.open>button{background:var(--mm-mist);color:var(--mm-deep)!important}
 .mmh-nav>li>a.cur{color:var(--mm-deep)!important;background:var(--mm-mist)}
 .mmh-nav .chev{width:14px;height:14px;transition:transform .2s}
@@ -137,7 +138,7 @@ add_action( 'wp_head', function () {
 .mmh .mmh-ic{padding:0!important;border:0!important;background:none!important;font-size:0}
 .mmh .mmh-ic:hover{background:var(--mm-mist)!important}
 .mmh .mmh-ic svg{width:22px!important;height:22px!important;flex:0 0 22px}
-.mmh .mmh-nav>li>button{padding:11px 14px!important;background:none!important;border:0!important;font-family:Outfit,sans-serif!important}
+.mmh .mmh-nav>li>button{padding:11px 11px!important;background:none!important;border:0!important;font-family:Outfit,sans-serif!important}
 .mmh .mmh-nav>li>button:hover,.mmh .mmh-nav>li.open>button{background:var(--mm-mist)!important}
 .mmh-bar a{font:inherit!important;font-weight:600!important}
 .mmh *,.mmf *,.mmc *{font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif!important}
@@ -264,6 +265,7 @@ function mmmd_chrome_menu() {
 		array( 'Science of Reading', '', home_url( '/category/literacy/the-science-of-reading/' ) ),
 		array( 'Writing', '', home_url( '/category/literacy/writing/' ) ),
 		array( 'Organization + Tips', '', home_url( '/category/tips-and-organization/' ) ),
+		array( 'Homeschool', '', home_url( '/category/homeschool/' ) ),
 	);
 	$mine = array(
 		array( 'My Library', 'Everything for your grade', $l['library'] ),
@@ -319,6 +321,7 @@ add_action( 'wp_body_open', function () {
 				<li><a class="<?php echo esc_attr( trim( $cur( $l['sub'] ) ) ); ?>" href="<?php echo esc_url( $l['sub'] ); ?>">Subscription</a></li>
 				<?php endif; ?>
 				<li><button type="button" aria-expanded="false">Blog<?php echo mmmd_chrome_svg( 'chev' ); // phpcs:ignore ?></button><div class="mmh-drop"><?php echo mmmd_chrome_drop( $m['blog'] ); // phpcs:ignore ?></div></li>
+				<li><a class="<?php echo esc_attr( trim( $cur( $l['home_ed'] ) ) ); ?>" href="<?php echo esc_url( $l['home_ed'] ); ?>">Homeschool</a></li>
 				<li><a href="<?php echo esc_url( $l['thinking'] ); ?>">The Thinking Space</a></li>
 			</ul>
 			<div class="mmh-act">
@@ -340,6 +343,7 @@ add_action( 'wp_body_open', function () {
 		<details><summary>Shop<?php echo mmmd_chrome_svg( 'chev' ); // phpcs:ignore ?></summary><div><?php echo mmmd_chrome_drop( $m['shop'] ); // phpcs:ignore ?></div></details>
 		<?php if ( ! $sub ) : ?><a href="<?php echo esc_url( $l['sub'] ); ?>">Subscription</a><?php endif; ?>
 		<details><summary>Blog<?php echo mmmd_chrome_svg( 'chev' ); // phpcs:ignore ?></summary><div><?php echo mmmd_chrome_drop( $m['blog'] ); // phpcs:ignore ?></div></details>
+		<a href="<?php echo esc_url( $l['home_ed'] ); ?>">Homeschool</a>
 		<a href="<?php echo esc_url( $l['thinking'] ); ?>">The Thinking Space</a>
 		<a href="<?php echo esc_url( $l['account'] ); ?>">My account</a>
 		<?php if ( $sub ) : ?>

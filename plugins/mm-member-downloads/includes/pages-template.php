@@ -1,6 +1,6 @@
 <?php
 /**
- * About, Join My Group, Benchmark Advance and Printing help (see pages.php).
+ * About, Join My Group, Benchmark Advance, Printing help and Homeschool (see pages.php).
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -235,7 +235,96 @@ $blog     = mmmd_pages_utm( get_permalink( get_option( 'page_for_posts' ) ), 'bl
    </div>
   </div>
  </section>
+ <?php elseif ( 'homeschool' === $which ) : ?>
+<?php
+$hs_dq    = mmmd_pages_utm( '/daily-quest-for-families/', 'daily_quest' );
+$hs_cat   = mmmd_pages_utm( '/category/homeschool/', 'homeschool_blog' );
+$hs_posts = get_posts( array( 'category' => 2895, 'numberposts' => 6, 'post_status' => 'publish', 'fields' => 'ids' ) );
+// Resources that work at home without a classroom or a particular curriculum.
+$hs_prods = array( 3265, 3321, 2897, 39950, 38852, 35357 );
+?>
+ <section class="mmp-hero">
+  <div class="mmb-wrap mmp-hero-in mmp-center">
+   <div class="mmp-hero-txt">
+    <span class="mmb-eye">For homeschool families</span>
+    <h1>Reading and writing that fits your homeschool day</h1>
+    <p class="mmp-lead">I&#8217;m Toluca, a former classroom teacher and a homeschool mom to two girls. This is where you&#8217;ll find Daily Quest, my daily reading and writing program for kids, plus simple ideas and resources for teaching English language arts at home.</p>
+    <div class="mmp-btns"><a class="mmb-btn" href="<?php echo esc_url( $hs_dq ); ?>">Try Daily Quest for $1</a><a class="mmb-btn line" href="#mmhs-join">Get homeschool ideas by email</a></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="mmb-sec">
+  <div class="mmb-wrap">
+   <h2 class="mmb-h2">Daily Quest: a little reading and writing quest every day</h2>
+   <p class="mmhs-sub">Your kid gets a fresh set of 6 to 8 short tasks each day (spelling, grammar, reading, writing and more) that adjusts to where they really are. It&#8217;s for grades 1 to 8.</p>
+   <div class="mmp-cards">
+    <div class="mmp-card"><span class="mmp-ico">&#127919;</span><strong>Built around your kid</strong><span>When a skill gets easy it moves up, and tricky skills come back more often. Passages can be themed around what they love.</span></div>
+    <div class="mmp-card"><span class="mmp-ico">&#9997;&#65039;</span><strong>Writing feedback right away</strong><span>Kids see what&#8217;s working, one next step to try and a sentence they could add, while the writing is still fresh.</span></div>
+    <div class="mmp-card"><span class="mmp-ico">&#128202;</span><strong>A grown-up dashboard</strong><span>See what your kid did each day, plus fall, winter and spring checkpoints in the same format each time.</span></div>
+    <div class="mmp-card"><span class="mmp-ico">&#128009;</span><strong>A reason to come back</strong><span>Kids earn stars to raise their own dragon, and siblings can cheer each other on.</span></div>
+   </div>
+   <div class="mmhs-price">
+    <p><strong>$10 a month or $99 a year.</strong> Both plans start with a $1 first day, so your kid can try a real quest first.</p>
+    <a class="mmb-btn" href="<?php echo esc_url( $hs_dq ); ?>">See how Daily Quest works</a>
+   </div>
+  </div>
+ </section>
+
+ <section class="mmb-band mmhs-band" id="mmhs-join">
+  <div class="mmb-wrap mmb-band-in">
+   <div><span class="mmb-eye">Free homeschool ELA ideas</span><h2>Ideas for teaching reading and writing at home</h2><p>New posts, simple routines and Daily Quest news now and then, written for homeschool families and kept separate from my teacher emails.</p></div>
+   <div class="mmhs-form-wrap">
+    <form class="mmhs-form" action="https://app.kit.com/forms/9937417/subscriptions" method="post" target="mmhs-kit">
+     <input name="fields[first_name]" type="text" placeholder="First name" aria-label="First name" required>
+     <input name="email_address" type="email" placeholder="Email" aria-label="Email" required>
+     <input type="hidden" name="tags[]" value="27199960">
+     <button type="submit" class="mmb-btn">Sign me up</button>
+    </form>
+    <p class="mmhs-ok" hidden>You&#8217;re in! Check your inbox for a quick email from me.</p>
+    <iframe name="mmhs-kit" title="Sign up" hidden></iframe>
+   </div>
+  </div>
+ </section>
+ <script>(function(){var f=document.querySelector('.mmhs-form');if(!f){return;}f.addEventListener('submit',function(){setTimeout(function(){f.hidden=true;document.querySelector('.mmhs-ok').hidden=false;},400);});})();</script>
+
+ <?php if ( $hs_posts ) : ?>
+ <section class="mmb-sec">
+  <div class="mmb-wrap">
+   <h2 class="mmb-h2">From the homeschool blog</h2>
+   <div class="mmb-grid"><?php foreach ( $hs_posts as $id ) { echo mmmd_blog_card( $id ); } // phpcs:ignore ?></div>
+   <p class="mmp-more"><a href="<?php echo esc_url( $hs_cat ); ?>">See every homeschool post &rarr;</a></p>
+  </div>
+ </section>
  <?php endif; ?>
+
+ <section class="mmb-sec">
+  <div class="mmb-wrap">
+   <h2 class="mmb-h2">Resources that work at home</h2>
+   <p class="mmhs-sub">These don&#8217;t need a classroom or a particular curriculum, so they slide right into a homeschool week.</p>
+   <div class="mmb-grid">
+   <?php
+   foreach ( $hs_prods as $pid ) {
+       $prod = function_exists( 'wc_get_product' ) ? wc_get_product( $pid ) : null;
+       if ( ! $prod || 'publish' !== $prod->get_status() ) {
+           continue;
+       }
+       $img   = wp_get_attachment_image_url( $prod->get_image_id(), 'medium_large' );
+       $name  = trim( preg_replace( '/\s*\|.*$/', '', $prod->get_name() ) );
+       $price = (float) $prod->get_price() > 0 ? wp_strip_all_tags( wc_price( $prod->get_price() ) ) : 'Free';
+       $ex    = wp_trim_words( wp_strip_all_tags( $prod->get_short_description() ), 18, '&hellip;' );
+       echo '<a class="mmb-card" href="' . esc_url( mmmd_pages_utm( get_permalink( $pid ), 'homeschool_resources' ) ) . '">'; // phpcs:ignore
+       echo $img ? '<span class="mmb-img"><img src="' . esc_url( $img ) . '" alt="" loading="lazy"></span>' : ''; // phpcs:ignore
+       echo '<span class="mmb-body"><span class="mmb-cat">' . esc_html( $price ) . '</span><span class="mmb-t">' . esc_html( html_entity_decode( $name, ENT_QUOTES, 'UTF-8' ) ) . '</span>'; // phpcs:ignore
+       echo $ex ? '<span class="mmb-ex">' . esc_html( html_entity_decode( $ex, ENT_QUOTES, 'UTF-8' ) ) . '</span>' : ''; // phpcs:ignore
+       echo '<span class="mmb-more">Take a look &rarr;</span></span></a>';
+   }
+   ?>
+   </div>
+  </div>
+ </section>
+
+<?php endif; ?>
 </div>
 
 <style>
@@ -304,6 +393,20 @@ a.mmp-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(29,111,1
 .mmb .mmp-more{margin:18px 0 0;font-weight:700}
 .mmb .mmp-fine{font-size:13px;color:#7a8888;text-align:center;margin:-30px 0 40px}
 .mmp .mmf{margin:0}
+.mmp-homeschool .mmp-hero{background:linear-gradient(180deg,#fff3ec 0%,#fffaf7 100%)}
+.mmp-homeschool .mmb-eye{color:#c4501f}
+.mmp-homeschool .mmb-btn:not(.line){background:#e07a4f}
+.mmp-homeschool .mmb-btn.line{color:#c4501f;border-color:#e07a4f}
+.mmhs-sub{max-width:760px;font-size:17px;line-height:1.6;color:#3d4b4b;margin:-6px 0 22px}
+.mmhs-price{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:24px;padding:20px 24px;border-radius:18px;background:#fff3ec;border:1px solid #f6d9c8}
+.mmhs-price p{margin:0;font-size:17px;color:#3d4b4b}
+.mmb .mmb-band.mmhs-band{background:#c9592c}
+.mmb .mmhs-band .mmb-eye{color:#ffe3d4}
+.mmb .mmhs-band .mmb-btn{background:#fff!important;color:#c4501f!important}
+.mmhs-form{display:flex;gap:10px;flex-wrap:wrap}
+.mmhs-form input{flex:1 1 180px;padding:13px 16px;border:1px solid #fff;border-radius:999px;font:400 16px Outfit,sans-serif;background:#fff}
+.mmhs-ok{font-weight:700;color:#c4501f;margin:0}
+body:has(.mmp-homeschool) .mmh-bar,body:has(.mmp-homeschool) .mmf-news{display:none}
 @media (max-width:1000px){.mmp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.mmb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mmp-photo{flex-basis:280px}}
 @media (max-width:760px){.mmp-hero{padding:36px 0 30px}.mmp-hero-in{flex-direction:column-reverse;gap:24px;text-align:center}.mmp-btns{justify-content:center}.mmp-photo{flex-basis:auto;width:220px}.mmp-cards,.mmp-cards.three,.mmp-cards.two,.mmb-grid{grid-template-columns:1fr}.mmb-band-in,.mmb-sub{flex-direction:column;align-items:stretch;text-align:center}.mmb-btn{text-align:center}.mmb-sub{padding:22px 18px}}
 </style>
