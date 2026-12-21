@@ -270,7 +270,7 @@ $hs_prods = array( 3265, 3321, 2897, 39950, 38852, 35357 );
      <input type="hidden" name="tags[]" value="27199960">
      <button type="submit" class="mmb-btn">Sign me up</button>
     </form>
-    <p class="mmhs-ok" hidden>YouYou&#8217;re in! Check your inbox for a quick email from me.#8217;re in! Watch your inbox for homeschool ideas from me.</p>
+    <p class="mmhs-ok" hidden>You&#8217;re in! Watch your inbox for homeschool ideas from me.</p>
     <iframe name="mmhs-kit" title="Sign up" hidden></iframe>
    </div>
   </div>
