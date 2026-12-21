@@ -1547,6 +1547,22 @@ add_action( 'rest_api_init', function () {
 	) );
 } );
 
+/**
+ * Emails that give a fresh pick, by the link's ?from= key. A pick made from one of these never uses up the
+ * teacher's one Five Days pick, and an earlier pick never blocks it (Toluca, Dec 21 2026). One new pick per email.
+ */
+function mmmd_fb_emails() {
+	return array(
+		'crc-u1' => 'crc', // Aug: Unit 1 Close Reading
+		'pfm-u1' => 'pfm', // Aug: Unit 1 free set
+		'ww-u1'  => 'ww',  // Sep: Unit 1 Word Work
+		'sl-u3'  => 'slides', // Oct: Unit 3 Teaching Slides
+		'crc-u3' => 'crc', // Oct: Unit 3 Close Reading
+		'ww-u4'  => 'ww',  // Nov: Unit 4 Word Work
+		'crc-u5' => 'crc', // Dec: Unit 5 Close Reading
+	);
+}
+
 function mmmd_fb_rest_pick( $req ) {
 	global $wpdb;
 	$t     = mmmd_fb_table();
@@ -1572,12 +1588,16 @@ function mmmd_fb_rest_pick( $req ) {
 		$week = 0;
 	}
 	$fallback = array( 'fallback' => true, 'file' => $lines[ $line ]['file'] );
+	$from     = sanitize_key( $req->get_param( 'from' ) );
+	$emails   = mmmd_fb_emails();
+	$tag      = isset( $emails[ $from ] ) && $emails[ $from ] === $line ? 'email:' . $from : '';
+	$scope    = $tag ? "note = '" . esc_sql( $tag ) . "'" : "note NOT LIKE 'email:%%'"; // each email counts on its own; %% because this goes through prepare()
 	// Same pick again: give the same file.
 	$same = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE who = %s AND line = %s AND grade = %s AND ed = %s AND unit = %d AND week = %d AND part = %d AND status = 'ok' ORDER BY id DESC LIMIT 1", $who, $line, $grade, $ed, $unit, $week, $part ) ); // phpcs:ignore
 	if ( ! $same ) {
-		$used = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE who = %s AND line = %s AND status = 'ok'", $who, $line ) ); // phpcs:ignore
+		$used = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE who = %s AND line = %s AND status = 'ok' AND $scope", $who, $line ) ); // phpcs:ignore
 		if ( $used >= MMMD_FB_PICKS_PER_LINE && 0 !== strpos( $who, 'u' ) ) {
-			$last = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE who = %s AND line = %s AND status = 'ok' ORDER BY id DESC LIMIT 1", $who, $line ) ); // phpcs:ignore
+			$last = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE who = %s AND line = %s AND status = 'ok' AND $scope ORDER BY id DESC LIMIT 1", $who, $line ) ); // phpcs:ignore
 			return array( 'limit' => true, 'last' => $last ? array( 'grade' => $last->grade, 'ed' => $last->ed, 'unit' => (int) $last->unit, 'week' => (int) $last->week, 'part' => (int) $last->part, 'link' => mmmd_fb_link( $last->id ) ) : null );
 		}
 		$ip  = 'fbip_' . md5( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' ); // phpcs:ignore
@@ -1601,7 +1621,7 @@ function mmmd_fb_rest_pick( $req ) {
 			'week'    => $week,
 			'part'    => $part,
 			'status'  => $res['status'],
-			'note'    => substr( (string) $res['why'], 0, 255 ),
+			'note'    => 'ok' === $res['status'] ? $tag : substr( (string) $res['why'], 0, 255 ),
 			'pages'   => (int) $res['pages'],
 		) );
 		$id = (int) $wpdb->insert_id;
@@ -1693,7 +1713,7 @@ function mmmd_fb_picker_html( $line ) {
 	sel('grade').addEventListener('change',function(){saved={};grade()});
 	['ed','unit','week'].forEach(function(n){if(sel(n))sel(n).addEventListener('change',function(){lessons();ready()})});
 	if(sel('part'))sel('part').addEventListener('change',ready);
-	go.addEventListener('click',function(){var g=sel('grade').value;var body={line:C.line,k:k,grade:g};['ed','unit','week','part'].forEach(function(n){if(sel(n))body[n]=sel(n).value});
+	go.addEventListener('click',function(){var g=sel('grade').value;var body={line:C.line,k:k,from:q.get('from')||'',grade:g};['ed','unit','week','part'].forEach(function(n){if(sel(n))body[n]=sel(n).value});
 		if(none){out.innerHTML='<a href="'+C.file+'" target="_blank" rel="noopener" style="display:inline-block;background:#397E83;color:#fff;font-weight:700;padding:14px 26px;border-radius:999px;text-decoration:none">Download my freebie</a>';return}
 		try{localStorage.setItem('mmfp',JSON.stringify({grade:g,ed:body.ed,unit:body.unit,week:body.week}))}catch(e){}
 		go.disabled=true;msg.textContent='Getting your pages ready. This can take a minute...';out.innerHTML='';

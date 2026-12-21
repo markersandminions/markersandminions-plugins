@@ -4,7 +4,8 @@
  *
  * 1. [mm_unit_freebie set="hw-u6w1"]: a page where a teacher picks grade and edition and gets that one page.
  *    The edition list only shows editions that have a file. Downloads are logged in WooCommerce > Freebie Picks.
- *    Files live in assets/freebies/<set>/ as g<grade>-<file>.pdf. To update one, replace that file.
+ *    Files live in assets/freebies/<set>/ as g<grade>-<file>.pdf (or .pptx). To update one, replace that file.
+ *    A set with 'drive' is one file with nothing to pick: it only opens from its own email link, between its dates.
  * 2. Free ($0) shop products whose file is on Google Drive download straight from the site instead of opening Drive.
  *    Paid products are not touched.
  */
@@ -17,6 +18,8 @@ function mmmd_ff_sets() {
 	$two   = array( 'ca' => 'ca', 'n21' => 'all', 'n22' => 'all', 'n26' => 'all', 'fl22' => 'all', 'fl26' => 'all' );
 	$three = array( 'ca' => 'ca', 'n21' => 'n21fl', 'n22' => 'n22n26', 'n26' => 'n22n26', 'fl22' => 'n21fl', 'fl26' => 'n21fl' );
 	$tdq   = array( 'ca' => 'ca', 'n21' => 'nat', 'n22' => 'nat', 'n26' => 'nat', 'fl22' => 'fl', 'fl26' => 'fl' );
+	$fly12 = array( 'ca17' => 'ca17', 'nat18' => 'nat18', 'n21' => 'nat', 'n22' => 'nat', 'n26' => 'nat', 'fl22' => 'fl22', 'fl26' => 'fl26' );
+	$fly35 = array( 'n22' => 'n2226', 'n26' => 'n2226' ) + $fly12; // the 2022 and 2026 spelling lists differ from 2021 in these grades
 	return array(
 		'hw-u6w1' => array(
 			'name'  => 'Hands-On Word Work',
@@ -38,12 +41,55 @@ function mmmd_ff_sets() {
 			'more'  => array( '2' => 1329, '3' => 1332, '4' => 1335, '5' => 1338, '6' => 1341 ),
 			'see'   => 'See the bookmarks for the whole year',
 		),
+		'fly-u5w1' => array(
+			'name'  => 'Weekly Focus Flyer',
+			'part'  => 'Unit 5 Week 1',
+			'unit'  => 5,
+			'week'  => 1,
+			'ext'   => 'pptx',
+			'intro' => 'Pick your grade and edition to get a one page parent flyer for Unit 5 Week 1. It is a PowerPoint, so you can change the words to match your class.',
+			'eds'   => array( 'ca17' => '2017 California Edition', 'nat18' => '2018 National Edition', 'n21' => '2021 Edition', 'n22' => '2022 Edition', 'n26' => '2026 Edition', 'fl22' => 'Florida 2022 Edition', 'fl26' => 'Florida 2026 Edition' ),
+			'files' => array( '1' => $fly12, '2' => $fly12, '3' => $fly35, '4' => $fly35, '5' => $fly35 ),
+			'more'  => array( '1' => 38606, '2' => 38607, '3' => 38604, '4' => 38608, '5' => 38609 ),
+			'see'   => 'See the flyers for the whole year',
+		),
+		// A paid product, free for the December 2027 email only (Toluca, Dec 21 2026). The regular product stays paid.
+		'red-dec' => array(
+			'name'  => 'Little Red Riding Hood Read Aloud Companion',
+			'part'  => '',
+			'unit'  => 0,
+			'week'  => 0,
+			'intro' => 'Here is your free read aloud companion for Honestly, Little Red Riding Hood Was Rotten!',
+			'files' => array(),
+			'more'  => array(),
+			'see'   => 'See the companion in the shop',
+			'drive' => '1uzF07fdMjle3KOWJsW2OExQVCIBry9UV',
+			'key'   => 'red-dec27',
+			'open'  => '2027-12-01',
+			'close' => '2028-01-01', // the first day it is closed again
+			'shop'  => 33852,
+		),
 	);
 }
 
 function mmmd_ff_line_name( $key ) {
 	$sets = mmmd_ff_sets();
-	return isset( $sets[ $key ] ) ? $sets[ $key ]['name'] . ' ' . $sets[ $key ]['part'] : (string) $key;
+	return isset( $sets[ $key ] ) ? trim( $sets[ $key ]['part'] . ' ' . $sets[ $key ]['name'] ) : (string) $key;
+}
+
+/** Edition names for a set, in the order to list them. */
+function mmmd_ff_eds( $set ) {
+	return mmmd_ff_sets()[ $set ]['eds'] ?? mmmd_edition_list();
+}
+
+/** Is an email-only set open right now for this link? The owner can always look. */
+function mmmd_ff_open( $set, $from ) {
+	$S = mmmd_ff_sets()[ $set ];
+	if ( empty( $S['drive'] ) || current_user_can( 'manage_woocommerce' ) ) {
+		return true;
+	}
+	$today = wp_date( 'Y-m-d' );
+	return hash_equals( $S['key'], (string) $from ) && $today >= $S['open'] && $today < $S['close'];
 }
 
 /** Path of a pick's file, or '' when there isn't one. */
@@ -53,7 +99,7 @@ function mmmd_ff_path( $set, $grade, $ed ) {
 	if ( '' === $slug ) {
 		return '';
 	}
-	$p = dirname( __DIR__ ) . '/assets/freebies/' . $set . '/g' . $grade . '-' . $slug . '.pdf';
+	$p = dirname( __DIR__ ) . '/assets/freebies/' . $set . '/g' . $grade . '-' . $slug . '.' . ( $sets[ $set ]['ext'] ?? 'pdf' );
 	return is_file( $p ) ? $p : '';
 }
 
@@ -61,7 +107,7 @@ function mmmd_ff_path( $set, $grade, $ed ) {
 function mmmd_ff_choices( $set ) {
 	$out = array();
 	foreach ( mmmd_ff_sets()[ $set ]['files'] as $grade => $eds ) {
-		foreach ( mmmd_edition_list() as $code => $label ) {
+		foreach ( mmmd_ff_eds( $set ) as $code => $label ) {
 			if ( isset( $eds[ $code ] ) && mmmd_ff_path( $set, (string) $grade, $code ) ) {
 				$out[ $grade ][] = array( $code, $label );
 			}
@@ -88,12 +134,20 @@ function mmmd_ff_rest_get( $req ) {
 	$set   = sanitize_key( $req->get_param( 'set' ) );
 	$grade = (string) (int) $req->get_param( 'grade' );
 	$ed    = sanitize_key( $req->get_param( 'ed' ) );
-	if ( ! isset( mmmd_ff_sets()[ $set ] ) || ! mmmd_ff_path( $set, $grade, $ed ) ) {
+	$only  = ! empty( mmmd_ff_sets()[ $set ]['drive'] );
+	if ( $only ) {
+		$grade = '';
+		$ed    = '';
+	}
+	if ( ! isset( mmmd_ff_sets()[ $set ] ) || ( ! $only && ! mmmd_ff_path( $set, $grade, $ed ) ) ) {
 		return new WP_Error( 'bad', 'That grade and edition is not available.', array( 'status' => 400 ) );
 	}
 	$who = mmmd_fb_who( $req->get_param( 'k' ) ); // Kit subscriber number from the email link
 	if ( ! $who && is_user_logged_in() ) {
 		$who = 'u' . get_current_user_id();
+	}
+	if ( $only && ( ! $who || ! mmmd_ff_open( $set, sanitize_key( $req->get_param( 'from' ) ) ) ) ) {
+		return array( 'closed' => true );
 	}
 	$email = sanitize_email( (string) $req->get_param( 'email' ) );
 	if ( ! $who && is_email( $email ) ) {
@@ -148,24 +202,50 @@ add_action( 'template_redirect', function () {
 	}
 	global $wpdb;
 	$row  = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mmmd_fb_table() . ' WHERE id = %d', (int) $parts[1] ) ); // phpcs:ignore
+	if ( $row && ! empty( mmmd_ff_sets()[ $row->line ]['drive'] ) ) {
+		$got  = mmmd_fb_fetch( array( 'type' => 'file', 'id' => mmmd_ff_sets()[ $row->line ]['drive'], 'name' => 'freebie.pdf' ) );
+		$path = is_wp_error( $got ) ? '' : $got;
+		if ( ! $path ) {
+			mmmd_stop( 'Sorry, this file could not be downloaded right now. Please try again in a few minutes.', 'Freebie' );
+		}
+	} else {
 	$path = $row && isset( mmmd_ff_sets()[ $row->line ] ) ? mmmd_ff_path( $row->line, (string) $row->grade, $row->ed ) : '';
+	}
 	if ( ! $path ) {
 		mmmd_stop( 'This freebie link is not valid.', 'Freebie' );
 	}
 	$wpdb->query( $wpdb->prepare( 'UPDATE ' . mmmd_fb_table() . ' SET downloads = downloads + 1 WHERE id = %d', (int) $row->id ) ); // phpcs:ignore
 	$S    = mmmd_ff_sets()[ $row->line ];
-	$name = 'Grade ' . $row->grade . ' ' . $S['part'] . ' ' . $S['name'] . ' Freebie - ' . ( mmmd_edition_list()[ $row->ed ] ?? '' ) . '.pdf';
+	$ext  = $S['ext'] ?? 'pdf';
+	$name = '' === (string) $row->grade ? $S['name'] . '.' . $ext : 'Grade ' . $row->grade . ' ' . $S['part'] . ' ' . $S['name'] . ' Freebie - ' . ( mmmd_ff_eds( $row->line )[ $row->ed ] ?? '' ) . '.' . $ext;
 	while ( ob_get_level() ) {
 		ob_end_clean();
 	}
 	nocache_headers();
-	header( 'Content-Type: application/pdf' );
+	header( 'Content-Type: ' . ( 'pptx' === $ext ? 'application/vnd.openxmlformats-officedocument.presentationml.presentation' : 'application/pdf' ) );
 	header( 'Content-Disposition: attachment; filename="' . str_replace( '"', '', $name ) . '"' );
 	header( 'Content-Length: ' . filesize( $path ) );
 	header( 'X-Robots-Tag: noindex, nofollow' );
 	readfile( $path ); // phpcs:ignore
 	exit;
 }, 1 );
+
+/** The page for an email-only freebie: one button, or a friendly note with the shop link when the link isn't good. */
+function mmmd_ff_only_html( $set ) {
+	$S   = mmmd_ff_sets()[ $set ];
+	$cfg = array( 'set' => $set, 'get' => rest_url( 'mm/v1/ff/get' ), 'nonce' => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '' );
+	ob_start();
+	?>
+	<div class="mmffo" id="mmffo-<?php echo esc_attr( $set ); ?>" style="max-width:560px;margin:24px auto 40px;padding:26px 18px;background:#F4FAFA;border-radius:18px;text-align:center;color:#3a4747">
+		<p class="mmffo-t" style="margin:0 0 16px;font-size:18px"><?php echo esc_html( $S['intro'] ); ?></p>
+		<button type="button" style="background:#397E83;color:#fff;font-weight:700;padding:14px 26px;border:0;border-radius:999px;cursor:pointer">Download my freebie</button>
+		<p class="mmffo-s" style="display:none;margin:0"><a href="<?php echo esc_url( get_permalink( $S['shop'] ) ); ?>"><?php echo esc_html( $S['see'] ); ?></a></p>
+	</div>
+	<script>(function(){var C=<?php echo wp_json_encode( $cfg ); ?>,b=document.getElementById('mmffo-'+C.set),q=new URLSearchParams(location.search),t=b.querySelector('.mmffo-t'),go=b.querySelector('button');
+	go.addEventListener('click',function(){go.disabled=true;var h={'Content-Type':'application/json'};if(C.nonce)h['X-WP-Nonce']=C.nonce;fetch(C.get,{method:'POST',credentials:'same-origin',headers:h,body:JSON.stringify({set:C.set,k:q.get('k')||'',from:q.get('from')||''})}).then(function(r){return r.json()}).then(function(d){go.disabled=false;if(d.link){location.href=d.link;return}go.style.display='none';t.textContent=d.closed?'This one is free only from the link in my email, while that email\'s offer is open.':'Something went wrong. Please refresh the page and try again.';if(d.closed)b.querySelector('.mmffo-s').style.display='block'}).catch(function(){go.disabled=false;t.textContent='Something went wrong. Please try again.'})})})();</script>
+	<?php
+	return ob_get_clean();
+}
 
 /* The page. */
 add_shortcode( 'mm_unit_freebie', function ( $atts ) {
@@ -175,6 +255,9 @@ add_shortcode( 'mm_unit_freebie', function ( $atts ) {
 		return '';
 	}
 	$S   = $sets[ $a['set'] ];
+	if ( ! empty( $S['drive'] ) ) {
+		return mmmd_ff_only_html( $a['set'] );
+	}
 	$cfg = array(
 		'set'   => $a['set'],
 		'eds'   => mmmd_ff_choices( $a['set'] ),
