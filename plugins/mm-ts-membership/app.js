@@ -1090,7 +1090,7 @@ function printRow(){
  if(!L.length)return '';
  var tc=tsColl(),C=tc>-1?COLLS[tc]:null,n=Math.max(1,parseInt(P.n,10)||4);
  var clipAt=function(s){if(!C)return -1;for(var i=0;i<C.items.length;i++){var it=C.items[i];if(s.clip!==''?String(it.id)===String(s.clip):String(it.t).toLowerCase()===String(s.n).toLowerCase())return i}return -1};
- return '<section class="prow"><div class="rowh"><div><h2>'+esc(P.h||'Printables you can use tomorrow')+'</h2>'+(P.d?'<p class="muted">'+esc(P.d)+'</p>':'')+'</div><button class="linkbtn go" data-a="go" data-v="strategies">See all strategies \u2192</button></div>'
+ return '<section class="prnt"><div class="rowh"><div><h2>'+esc(P.h||'Printables you can use tomorrow')+'</h2>'+(P.d?'<p class="muted">'+esc(P.d)+'</p>':'')+'</div><button class="linkbtn go" data-a="go" data-v="strategies">See all strategies \u2192</button></div>'
   +'<div class="prgrid">'+L.slice(0,n).map(function(s){var ci=clipAt(s),u=esc(s.card);
    return '<div class="prt"><a class="prth" href="'+u+'" target="_blank" rel="noopener" aria-label="Print the '+esc(s.n)+' card">'+(s.cpic?'<img src="'+esc(s.cpic)+'" alt="" loading="lazy">':'<span class="prtph">'+ic('print',30)+'</span>')+'</a>'
     +'<span class="prty">'+esc(CATOF[s.n]||'')+'</span><b class="prtn">'+esc(s.n)+'</b>'
