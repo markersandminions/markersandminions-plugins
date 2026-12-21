@@ -197,6 +197,7 @@ function setGrade(g){ g = String(g); if (g !== GRADE) { GCACHE[GRADE] = {T:TITLE
 function chipG(x){ return String(x && x.g && x.g !== 'both' ? x.g : (CB() ? cfg.combo[0] : GRADE)); }
 function gTag(x){ if (!CB() || !x || !x.id) return ''; return x.g === 'both' ? 'Both' : 'G' + chipG(x); }
 function gTagHtml(x){ var t = gTag(x); if (!t) return ''; return '<span class="pv2-gtag ' + (t === 'Both' ? 'gb' : (chipG(x) === cfg.combo[1] ? 'g2' : 'g1')) + '">' + t + '</span>'; }
+function exWrap(x, inner){ var t = gTagHtml(x); return t ? '<span>' + t + inner + '</span>' : inner; }
 function chipTitle(x){ return x.id ? asGrade(chipG(x), function(){ return titleOf(x.id); }) : x.x; }
 function chipUrl(x){ return x.id ? asGrade(chipG(x), function(){ return urlOf(x.id); }) : (x.url || ''); }
 function gLine(g){ return 'Grade ' + g + ' · ' + (gradeIsEss(g) ? 'ELA Essentials' : 'Unit ' + unitFor(g)); }
@@ -718,7 +719,7 @@ function weekOfLabel(){ var d = parseIso(plan.weekOf) || mondayOf(new Date()); r
 function chipHtml(di, bid, x, idx){
   return asGrade(chipG(x), function(){
   var title = x.id ? titleOf(x.id) : x.x, link = x.id ? urlOf(x.id) : (x.url || ''), tt = trialTag(x.id);
-  return '<span class="pv2-res' + (tt ? ' trial' : '') + '">' + gTagHtml(x) + '<span>' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(title) + '</a>' : esc(title)) + (tt ? '<span class="pv2-trialtag">' + esc(tt) + '</span>' : '') + '</span><button type="button" class="pv2-rm" data-act="rmchip" data-di="' + di + '" data-id="' + esc(bid) + '" data-i="' + idx + '" aria-label="Remove ' + esc(title) + '">' + I.x + '</button></span>';
+  return '<span class="pv2-res' + (tt ? ' trial' : '') + '">' + '<span>' + gTagHtml(x) + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(title) + '</a>' : esc(title)) + (tt ? '<span class="pv2-trialtag">' + esc(tt) + '</span>' : '') + '</span><button type="button" class="pv2-rm" data-act="rmchip" data-di="' + di + '" data-id="' + esc(bid) + '" data-i="' + idx + '" aria-label="Remove ' + esc(title) + '">' + I.x + '</button></span>';
   });
 }
 function cellInner(di, b, inEla){
@@ -765,7 +766,7 @@ function weekGrid(){
       + DN.map(function(d, di){ var st = cellState(di, b); return '<div class="pv2-cell' + (st !== 'on' ? ' dim' : '') + '" style="background:' + (st === 'on' ? b.bg : '#F4F7F7') + '">' + cellInner(di, b) + '</div>'; }).join('') + '</div>';
   }).join('');
   var hasExtra = DN.some(function(d, di){ return extrasFor(di).length; });
-  var extra = hasExtra ? '<div class="pv2-grow"><div class="pv2-rowname"><span class="pv2-bar" style="background:#E07A9A"></span><div>Extras<span>From Ideas</span></div></div>' + DN.map(function(d, di){ return '<div class="pv2-cell extra">' + extrasFor(di).map(function(x, i){ return '<span class="pv2-res pink">' + gTagHtml(x) + (x.id ? '<a href="' + esc(chipUrl(x)) + '" target="_blank" rel="noopener">' + esc(chipTitle(x)) + '</a>' : (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.x) + '</a>' : esc(x.x))) + '<button type="button" class="pv2-rm" data-act="rmextra" data-di="' + di + '" data-i="' + i + '" aria-label="Remove">' + I.x + '</button></span>'; }).join('') + '</div>'; }).join('') + '</div>' : '';
+  var extra = hasExtra ? '<div class="pv2-grow"><div class="pv2-rowname"><span class="pv2-bar" style="background:#E07A9A"></span><div>Extras<span>From Ideas</span></div></div>' + DN.map(function(d, di){ return '<div class="pv2-cell extra">' + extrasFor(di).map(function(x, i){ return '<span class="pv2-res pink">' + exWrap(x, x.id ? '<a href="' + esc(chipUrl(x)) + '" target="_blank" rel="noopener">' + esc(chipTitle(x)) + '</a>' : (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.x) + '</a>' : esc(x.x))) + '<button type="button" class="pv2-rm" data-act="rmextra" data-di="' + di + '" data-i="' + i + '" aria-label="Remove">' + I.x + '</button></span>'; }).join('') + '</div>'; }).join('') + '</div>' : '';
   return '<div class="pv2-gridwrap"><div class="pv2-grid">' + head + rows + extra + '</div></div>';
 }
 function dayView(){
@@ -773,7 +774,7 @@ function dayView(){
   var tabs = '<div class="pv2-tabs" role="tablist">' + DN.map(function(d, i){ return '<button type="button" role="tab" aria-selected="' + (i === di) + '" class="' + (i === di ? 'on' : '') + '" data-act="daytab" data-v="' + i + '">' + d + '</button>'; }).join('') + '</div>';
   var off = !!plan.off[di];
   var cards = elaRows().map(function(x){ if (x.ela) return '<div class="pv2-dcard ela"><div class="pv2-between"><strong>ELA block</strong><span class="pv2-small">' + esc(cfg.elaTime || '') + '</span></div>' + elaCell(di, x.parts) + '</div>'; var b = x.b, st = cellState(di, b); return '<div class="pv2-dcard" style="background:' + (st === 'on' ? b.bg : '#F4F7F7') + '"><div class="pv2-between"><strong>' + esc(blockLabel(b)) + '</strong><span class="pv2-small">' + esc(b.time || '') + '</span></div>' + cellInner(di, b) + '</div>'; }).join('');
-  var ex = extrasFor(di).length ? '<div class="pv2-dcard extra"><strong>Extras</strong>' + extrasFor(di).map(function(x, i){ return '<span class="pv2-res pink">' + gTagHtml(x) + esc(x.id ? chipTitle(x) : x.x) + '<button type="button" class="pv2-rm" data-act="rmextra" data-di="' + di + '" data-i="' + i + '" aria-label="Remove">' + I.x + '</button></span>'; }).join('') + '</div>' : '';
+  var ex = extrasFor(di).length ? '<div class="pv2-dcard extra"><strong>Extras</strong>' + extrasFor(di).map(function(x, i){ return '<span class="pv2-res pink">' + exWrap(x, esc(x.id ? chipTitle(x) : x.x)) + '<button type="button" class="pv2-rm" data-act="rmextra" data-di="' + di + '" data-i="' + i + '" aria-label="Remove">' + I.x + '</button></span>'; }).join('') + '</div>' : '';
   return '<div class="pv2-phone">' + tabs + '<div class="pv2-between"><div class="pv2-h3">' + FULL[DN[di]] + (off ? ' · No school' : (cfg.short.indexOf(DN[di]) >= 0 ? ' · Shorter day' : '')) + '</div><button type="button" class="pv2-link xs" data-act="dayoff" data-di="' + di + '">' + (off ? 'Undo day off' : 'Mark day off') + '</button></div>' + cards + ex + '</div>';
 }
 function ideas(){
