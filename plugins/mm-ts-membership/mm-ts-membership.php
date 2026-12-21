@@ -2,12 +2,12 @@
 /**
  * Plugin Name: The Thinking Space Membership
  * Description: The Thinking Space members area at /thinking-space/. Hidden from everyone but admins and test members until "Go live" is ticked under Thinking Space > Settings. Videos come from Bunny Stream and are matched to lessons under Thinking Space > Videos.
- * Version: 0.26.0
+ * Version: 0.27.0
  * Author: Markers and Minions
  */
 if(!defined('ABSPATH'))exit;
 define('MMTSM_DIR',plugin_dir_path(__FILE__));
-define('MMTSM_VER','0.26.0');
+define('MMTSM_VER','0.27.0');
 if(file_exists(MMTSM_DIR.'feedback/feedback.php'))require_once MMTSM_DIR.'feedback/feedback.php'; // Member feedback, added Dec 10 2026
 
 /* ---------- basics ---------- */
@@ -581,7 +581,7 @@ add_shortcode('thinking_space_membership',function(){
   $st=get_user_meta($uid,'mmtsm_state',true);$st=$st?json_decode($st,true):new stdClass();
   $prog=get_user_meta($uid,'mmtsm_prog',true);if(!is_array($prog))$prog=new stdClass();
   $data=array('name'=>$full,'pname'=>$nm,'uid'=>(int)$uid,'admin'=>current_user_can('manage_options'),'rest'=>esc_url_raw(rest_url('mmtsm/v1/')),'nonce'=>wp_create_nonce('wp_rest'),
-    'catalog'=>mmtsm_catalog(),'videos'=>$vid,'comments'=>$com,'people'=>array_keys($people),'notices'=>$notes,'state'=>$st,'prog'=>$prog,'strats'=>mmtsm_strats(),
+    'catalog'=>mmtsm_catalog(),'videos'=>$vid,'comments'=>$com,'people'=>array_keys($people),'notices'=>$notes,'state'=>$st,'prog'=>$prog,'strats'=>mmtsm_strats(),'prow'=>mmtsm_prow(),
     'adminUrl'=>current_user_can('manage_options')?admin_url('admin.php?page=mmtsm_home'):'',
     'logout'=>str_replace('&amp;','&',wp_logout_url(mmtsm_member_url_safe())),'ajax'=>esc_url_raw(admin_url('admin-ajax.php')),'thumb'=>(string)get_option('mmtsm_thumb_host',''));
   $mm_ji=mmtsm_join_info($uid);$data['joined']=(int)get_user_meta($uid,'mmtsm_joined',true);$data['grace']=$mm_ji['grace']?array('until'=>wp_date('F j',$mm_ji['until']),'pay'=>esc_url_raw($mm_ji['pay'])):null;
@@ -612,6 +612,7 @@ add_shortcode('thinking_space_membership',function(){
 require_once MMTSM_DIR.'content.php';
 require_once MMTSM_DIR.'journey.php';
 require_once MMTSM_DIR.'join.php';
+require_once MMTSM_DIR.'includes/strategy-cards.php'; /* 0.27.0: printable strategy cards and the Home Printables row */
 require_once MMTSM_DIR.'includes/kit-members.php'; /* 0.25.0: Kit Member and Canceled Member tags follow site memberships */
 require_once MMTSM_DIR.'waitlist.php';
 require_once MMTSM_DIR.'sales-elementor.php';

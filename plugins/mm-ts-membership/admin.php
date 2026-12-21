@@ -312,10 +312,7 @@ function mmtsm_strat_form($s,$i){
   echo '<h3>Steps</h3>';
   for($k=0;$k<8;$k++){$r=$run[$k]??array('','','');echo '<div style="background:#F4F9F8;border-radius:12px;padding:10px 14px;margin:0 0 8px"><b>Step '.($k+1).'</b>'.$in('Title','s'.($k+1).'t',$r[0]).$ta('What you do','s'.($k+1).'x',$r[1]).$in('Minutes','s'.($k+1).'m',$r[2],'',8).'</div>';}
   echo $ta('What we say','say',$s_['say']??'').$ta('Look for','look',$s_['look']??'').$ta('If it goes sideways','slip',$s_['slip']??'').$ta('Make it more hands-on','hands',$s_['hands']??'');
-  /* Printable strategy card: a PDF members open from the strategy page. Same picker as Handouts. */
-  wp_enqueue_media();
-  echo '<h3>Printable card (PDF)</h3><p>Optional. Members see a "Print the strategy card" button on this strategy and a "Printable card" tag on its tile.</p><p><label>File address<br><input type="url" name="card" id="mmtsm_card" size="80" value="'.esc_attr($s_['card']??'').'" placeholder="https://markersandminions.com/wp-content/uploads/..."></label></p><p class="mact"><button type="button" class="button" id="mmtsm_cardpick">Upload or choose a file</button></p>';
-  echo '<script>document.getElementById("mmtsm_cardpick").onclick=function(){var f=wp.media({title:"Choose the printable card",multiple:false,library:{type:"application/pdf"}});f.on("select",function(){document.getElementById("mmtsm_card").value=f.state().get("selection").first().toJSON().url});f.open()};</script>';
+  mmtsm_card_fields($s_); /* printable card, card picture, matching clip, show on Home: includes/strategy-cards.php */
   echo '<p><button class="button button-primary" name="mmtsm_ssave" value="1">'.($i===null?'Publish strategy':'Save changes').'</button> '.($i!==null?'<a class="button" href="'.mmtsm_aurl('mmtsm_strats').'">Cancel</a>':'').'</p></form>';
 }
 function mmtsm_page_strats(){
@@ -325,14 +322,14 @@ function mmtsm_page_strats(){
     $g=function($k){return sanitize_text_field(wp_unslash($_POST[$k]??''));};$ga=function($k){return sanitize_textarea_field(wp_unslash($_POST[$k]??''));};
     $run=array();for($i=1;$i<=8;$i++){if($g('s'.$i.'t')!=='')$run[]=array($g('s'.$i.'t'),$ga('s'.$i.'x'),max(1,(int)$g('s'.$i.'m')));}
     if($g('name')!==''&&$run){
-      $row=array('src'=>'ours','n'=>$g('name'),'line'=>$g('line'),'best'=>$g('best')?:'Any lesson','group'=>$g('group')?:'Whole class','mins'=>max(1,(int)$g('time')),'mats'=>array_values(array_filter(array_map('trim',explode(',',$g('mats'))))),'prep'=>array('Read the steps once','Gather your materials'),'run'=>$run,'say'=>$ga('say'),'look'=>$ga('look'),'slip'=>$ga('slip'),'hands'=>$ga('hands'),'cat'=>$g('cat')?:'Engagement','card'=>esc_url_raw(trim(wp_unslash($_POST['card']??''))));
-      if($row['card']==='')unset($row['card']);
-      $ix=$g('idx');if($ix!==''&&isset($S[(int)$ix])){$old=$S[(int)$ix];unset($old['card']);$S[(int)$ix]=array_merge($old,$row);}else $S[]=$row; /* keeps anything else saved on the strategy */
+      $row=array('src'=>'ours','n'=>$g('name'),'line'=>$g('line'),'best'=>$g('best')?:'Any lesson','group'=>$g('group')?:'Whole class','mins'=>max(1,(int)$g('time')),'mats'=>array_values(array_filter(array_map('trim',explode(',',$g('mats'))))),'prep'=>array('Read the steps once','Gather your materials'),'run'=>$run,'say'=>$ga('say'),'look'=>$ga('look'),'slip'=>$ga('slip'),'hands'=>$ga('hands'),'cat'=>$g('cat')?:'Engagement');
+      $ix=$g('idx');if($ix!==''&&isset($S[(int)$ix]))$S[(int)$ix]=mmtsm_card_merge($S[(int)$ix],$row);else $S[]=mmtsm_card_merge(array(),$row);
       update_option('mmtsm_strats',$S);echo '<div class="updated"><p>Saved. It is in Strategies for members now.</p></div>';
     }else echo '<div class="notice notice-warning"><p>Add a name and at least one step.</p></div>';
   }
   $edit=isset($_GET['edit'])?(int)$_GET['edit']:null;
   echo '<div class="wrap"><h1>Strategies</h1>';
+  mmtsm_prow_box();
   echo '<div class="mc"><h3>Your strategies ('.count($S).')</h3>';
   if(!$S)echo '<p class="mempty">None yet. Add your first one below, like Three Reads.</p>';
   else{echo '<table class="widefat"><tbody>';foreach($S as $i=>$s){echo '<tr><td><b>'.esc_html($s['n']).'</b><br><span style="color:#7a8a8a">'.esc_html($s['line']).'</span></td><td><span class="mchip">'.esc_html($s['cat']).'</span></td><td>'.(int)$s['mins'].' min</td><td class="mact"><a class="button" href="'.mmtsm_aurl('mmtsm_strats',array('edit'=>$i)).'">Edit</a><form method="post" style="display:inline">';wp_nonce_field('mmtsm_s');echo '<button class="button" name="mmtsm_sdel" value="'.$i.'" onclick="return confirm(\'Remove this strategy?\')">Remove</button></form></td></tr>';}echo '</tbody></table>';}
