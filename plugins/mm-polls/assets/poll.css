@@ -29,3 +29,13 @@ body.mmpoll-page { background: #fff; }
 	.mmpoll-q { font-size: 1.25rem; }
 	.mmpoll-btn { max-width: none; }
 }
+
+/* Theme and Elementor styles win over plain classes, so the brand look is locked in here. */
+body.mmpoll-page .mmpoll-wrap h2.mmpoll-q { color: #145252 !important; font-size: 1.45rem !important; line-height: 1.3 !important; margin: 0 0 20px !important; text-transform: none !important; letter-spacing: normal !important; }
+body.mmpoll-page .mmpoll-wrap .mmpoll-more > span { color: #145252 !important; font-size: 1rem !important; line-height: 1.4 !important; font-weight: 600 !important; }
+body.mmpoll-page .mmpoll-wrap button.mmpoll-btn,
+body.mmpoll-page .mmpoll-wrap button.mmpoll-btn:hover,
+body.mmpoll-page .mmpoll-wrap button.mmpoll-btn:focus,
+body.mmpoll-page .mmpoll-wrap button.mmpoll-btn:active { background: #ED758A !important; background-image: none !important; color: #fff !important; border: 0 !important; border-radius: 999px !important; box-shadow: none !important; text-transform: none !important; letter-spacing: normal !important; font-size: 1.08rem !important; font-weight: 700 !important; padding: 15px 28px !important; line-height: 1.2 !important; width: 100%; max-width: 320px; }
+body.mmpoll-page .mmpoll-wrap button.mmpoll-btn:hover { background: #D65F85 !important; }
+@media (max-width: 520px) { body.mmpoll-page .mmpoll-wrap h2.mmpoll-q { font-size: 1.25rem !important; } body.mmpoll-page .mmpoll-wrap button.mmpoll-btn { max-width: none; } }
