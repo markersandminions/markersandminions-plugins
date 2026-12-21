@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function mmmd_ff_sets() {
 	$two   = array( 'ca' => 'ca', 'n21' => 'all', 'n22' => 'all', 'n26' => 'all', 'fl22' => 'all', 'fl26' => 'all' );
 	$three = array( 'ca' => 'ca', 'n21' => 'n21fl', 'n22' => 'n22n26', 'n26' => 'n22n26', 'fl22' => 'n21fl', 'fl26' => 'n21fl' );
+	$tdq   = array( 'ca' => 'ca', 'n21' => 'nat', 'n22' => 'nat', 'n26' => 'nat', 'fl22' => 'fl', 'fl26' => 'fl' );
 	return array(
 		'hw-u6w1' => array(
 			'name'  => 'Hands-On Word Work',
@@ -25,6 +26,17 @@ function mmmd_ff_sets() {
 			'intro' => 'Pick your grade and edition to get a cut and sort page that matches your Unit 6 Week 1 spelling words. First grade gets an onset and rime page.',
 			'files' => array( '1' => $two, '2' => $two, '3' => $three, '4' => $three, '5' => $three ),
 			'more'  => array( '1' => 24611, '2' => 25534, '3' => 19222, '4' => 33739, '5' => 33752 ), // the Unit 6 product for each grade
+			'see'   => 'See all of Unit 6 for your grade',
+		),
+		'tdq-u1' => array(
+			'name'  => 'Text Dependent Questions Bookmark',
+			'part'  => 'Unit 1',
+			'unit'  => 1,
+			'week'  => 0,
+			'intro' => 'Pick your grade and edition to get a bookmark page with text dependent questions for your first Unit 1 texts. Each page prints two bookmarks.',
+			'files' => array( '2' => $tdq, '3' => $tdq, '4' => $tdq, '5' => array( 'fl22' => 'nat', 'fl26' => 'nat' ) + $tdq, '6' => array( 'ca' => 'ca' ) ), // no Grade 1 bookmarks; Grade 5 Florida uses the same questions
+			'more'  => array( '2' => 1329, '3' => 1332, '4' => 1335, '5' => 1338, '6' => 1341 ),
+			'see'   => 'See the bookmarks for the whole year',
 		),
 	);
 }
@@ -166,6 +178,7 @@ add_shortcode( 'mm_unit_freebie', function ( $atts ) {
 	$cfg = array(
 		'set'   => $a['set'],
 		'eds'   => mmmd_ff_choices( $a['set'] ),
+		'see'   => $S['see'],
 		'get'   => rest_url( 'mm/v1/ff/get' ),
 		'nonce' => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '', // visitors need none, and a cached one goes stale
 	);
@@ -208,7 +221,7 @@ add_shortcode( 'mm_unit_freebie', function ( $atts ) {
 			if(d.limit){msg.textContent='That\'s a lot of downloads for one day. Please try again tomorrow.';return}
 			if(!d.link){msg.textContent=d.message||'Something went wrong. Please try again.';return}
 			var a=document.createElement('a');a.className='mmff-dl';a.href=d.link;a.textContent='Download my freebie';out.appendChild(a);
-			if(d.more){var p=document.createElement('p'),m=document.createElement('a');p.className='mmff-more';m.href=d.more;m.textContent='See all of Unit 6 for your grade';p.appendChild(m);out.appendChild(p)}
+			if(d.more){var p=document.createElement('p'),m=document.createElement('a');p.className='mmff-more';m.href=d.more;m.textContent=C.see;p.appendChild(m);out.appendChild(p)}
 			location.href=d.link;
 		}).catch(function(){go.disabled=false;msg.textContent='Something went wrong. Please try again.'})}
 	go.addEventListener('click',function(){get('')});
