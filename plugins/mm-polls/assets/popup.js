@@ -1,4 +1,8 @@
-( function () {
+( function start() {
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', start );
+		return;
+	}
 	var cfg = window.mmpollPopup;
 	var wrap = document.getElementById( 'mmpp' );
 	if ( ! cfg || ! wrap ) {

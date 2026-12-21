@@ -141,7 +141,7 @@ add_action( 'wp_footer', function () {
 	 </div>
 	</div>
 	<?php
-}, 50 );
+}, 5 );
 
 /** Fresh form token for this visitor. GET only hands out a token; it never saves anything. */
 function mmpoll_ajax_token() {
