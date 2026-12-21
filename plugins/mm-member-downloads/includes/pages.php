@@ -15,13 +15,15 @@ function mmmd_pages_map() {
 		1055 => 'group',
 		2231 => 'benchmark',
 		8942 => 'printing',
-		50811 => 'homeschool',
 	);
 }
 
 function mmmd_pages_which() {
 	if ( is_admin() || isset( $_GET['elementor-preview'] ) || ! is_page() ) { // phpcs:ignore
 		return '';
+	}
+	if ( is_page( 'homeschool' ) ) {
+		return 'homeschool'; // Matched by slug so it also works on the staging copy.
 	}
 	$map = mmmd_pages_map();
 	$id  = get_queried_object_id();
