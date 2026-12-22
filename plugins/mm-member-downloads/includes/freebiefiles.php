@@ -5,9 +5,10 @@
  * 1. [mm_unit_freebie set="hw-u6w1"]: a page where a teacher picks grade and edition and gets that one page.
  *    The edition list only shows editions that have a file. Downloads are logged in WooCommerce > Freebie Picks.
  *    Files live in assets/freebies/<set>/ as g<grade>-<file>.pdf (or .pptx). To update one, replace that file.
- *    A set with 'drive' is one file with nothing to pick: it only opens from its own email link, between its dates.
+ *    A set with 'drive' is one file with nothing to pick: it only opens from its own email link.
  * 2. Free ($0) shop products whose file is on Google Drive download straight from the site instead of opening Drive.
  *    Paid products are not touched.
+ * 3. All of these are published but unlisted: out of site search, the sitemap and Google, so teachers find them from the emails.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -345,3 +346,70 @@ add_action( 'woocommerce_download_file_redirect', function ( $file_path, $filena
 		mmmd_stream_google( $item );
 	}
 }, 5, 2 );
+
+/* ------------------------------------------------------------------------
+ * 3. Unlisted: live, but only found from the email links (Toluca, Dec 22 2026).
+ *    To let one be found again, take its slug off this list.
+ * ---------------------------------------------------------------------- */
+
+function mmmd_ff_unlisted() {
+	return array(
+		'page'    => array( 'freebie-unit-6-hands-on-word-work', 'freebie-unit-1-tdq-bookmarks', 'freebie-unit-5-weekly-focus-flyers', 'freebie-little-red' ),
+		'product' => array(
+			'distributive-doctor-multiplication-freebie',
+			'sel-reading-passage-empathy-freebie',
+			'end-of-year-math-art-project-freebie',
+			'benchmark-advance-unit-binder-covers-freebie',
+			'back-to-school-bingo-icebreaker-freebie',
+			'team-accountability-posters-freebie',
+			'small-group-configuration-chart-freebie',
+			'word-of-the-day-syllable-division-freebie',
+		),
+	);
+}
+
+/** Post ids of the unlisted pages and products. */
+function mmmd_ff_unlisted_ids() {
+	static $ids = null;
+	if ( null === $ids ) {
+		$ids = array();
+		foreach ( mmmd_ff_unlisted() as $type => $slugs ) {
+			foreach ( $slugs as $slug ) {
+				$post = get_page_by_path( $slug, OBJECT, $type );
+				if ( $post ) {
+					$ids[] = (int) $post->ID;
+				}
+			}
+		}
+	}
+	return $ids;
+}
+
+function mmmd_ff_is_unlisted() {
+	$post = is_singular( array( 'page', 'product' ) ) ? get_queried_object() : null;
+	return $post instanceof WP_Post && in_array( $post->post_name, mmmd_ff_unlisted()[ $post->post_type ] ?? array(), true );
+}
+
+add_filter( 'wp_robots', function ( $robots ) {
+	if ( mmmd_ff_is_unlisted() ) {
+		unset( $robots['index'], $robots['follow'] );
+		$robots['noindex']  = true;
+		$robots['nofollow'] = true;
+	}
+	return $robots;
+}, 99 );
+add_filter( 'wpseo_robots_array', function ( $robots ) {
+	if ( mmmd_ff_is_unlisted() ) {
+		$robots['index']  = 'noindex';
+		$robots['follow'] = 'nofollow';
+	}
+	return $robots;
+}, 99 );
+add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', function ( $ids ) {
+	return array_merge( (array) $ids, mmmd_ff_unlisted_ids() );
+} );
+add_action( 'pre_get_posts', function ( $q ) {
+	if ( ! is_admin() && $q->is_search() ) {
+		$q->set( 'post__not_in', array_merge( (array) $q->get( 'post__not_in' ), mmmd_ff_unlisted_ids() ) );
+	}
+} );
