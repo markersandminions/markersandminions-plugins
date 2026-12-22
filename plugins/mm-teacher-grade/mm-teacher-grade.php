@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Markers and Minions Teacher Grade
  * Description: Asks "What grade do you teach?" and "Which Benchmark Advance edition do you use?" when a teacher makes an account or checks out, saves both on their account, and tags them in Kit with the matching grade and edition tags. Daily Quest families get the Parent and Daily Quest Subscriber tags instead.
- * Version: 1.2.1
+ * Version: 1.2.2
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
  */
@@ -17,16 +17,18 @@ const MMTG_ED_META   = 'mm_bm_edition';        // One edition code (same codes a
 /**
  * The choices, in the order shown. Kit tag IDs are the same grade tags used for Facebook group sign ups.
  * 0 = saved on the account but no Kit tag.
+ * The third number is the plain grade tag (e.g. "First Grade Teachers"), sent instead when the teacher picks
+ * "I don't use Benchmark". A Kit rule adds "Benchmark Advance" to anyone who gets a BA grade tag.
  */
 function mmtg_choices() {
 	return array(
-		'k'     => array( 'Kindergarten', 1087237 ), // 005. BA Kinder Teachers
-		'1'     => array( '1st', 1089179 ),          // 01. BA First Grade Teachers
-		'2'     => array( '2nd', 1091053 ),          // 02. BA Second Grade Teachers
-		'3'     => array( '3rd', 1092110 ),          // 03. BA Third Grade Teachers
-		'4'     => array( '4th', 1100911 ),          // 04. BA Fourth Grade Teachers
-		'5'     => array( '5th', 1100915 ),          // 05. BA Fifth Grade Teachers
-		'6'     => array( '6th', 1101344 ),          // 06. BA Sixth Grade Teachers
+		'k'     => array( 'Kindergarten', 1087237, 1139815 ), // 005. BA Kinder Teachers, or Kinder Teachers
+		'1'     => array( '1st', 1089179, 1139816 ),          // 01. BA First Grade Teachers, or First Grade Teachers
+		'2'     => array( '2nd', 1091053, 1139817 ),          // 02. BA Second Grade Teachers, or Second Grade Teachers
+		'3'     => array( '3rd', 1092110, 1139819 ),          // 03. BA Third Grade Teachers, or Third Grade Teachers
+		'4'     => array( '4th', 1100911, 1139820 ),          // 04. BA Fourth Grade Teachers, or Fourth Grade Teachers
+		'5'     => array( '5th', 1100915, 1139822 ),          // 05. BA Fifth Grade Teachers, or Fifth Grade Teachers
+		'6'     => array( '6th', 1101344, 1139824 ),          // 06. BA Sixth Grade Teachers, or Sixth Grade Teachers
 		'coach' => array( 'Coach', 1249236 ),  // Coach/Other Role
 		'admin' => array( 'Admin', 1249236 ),  // Coach/Other Role (her FB group rule puts coaches and admins together)
 		'parent' => array( 'Parent', 0 ), // Saved on the account only. Dec 21 2026: the Parent tag now comes only from the /homeschool sign up and Daily Quest purchases.
@@ -336,7 +338,7 @@ function mmtg_unsent_tags( $uid ) {
 	$want = array();
 	foreach ( mmtg_get( $uid ) as $k ) {
 		if ( isset( $c[ $k ] ) && $c[ $k ][1] ) {
-			$want[] = (int) $c[ $k ][1];
+			$want[] = (int) ( 'none' === mmtg_get_ed( $uid ) && isset( $c[ $k ][2] ) ? $c[ $k ][2] : $c[ $k ][1] );
 		}
 	}
 	$e  = mmtg_editions();
