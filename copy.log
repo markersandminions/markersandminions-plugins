@@ -1,0 +1,50 @@
+Run Tue Dec 22 18:00:06 UTC 2026
+--- folders under www (read only look) ---
+markersandminions.com
+staging2.markersandminions.com
+/home/u295-n3mvbvwc43x5/www/markersandminions.com/public_html
+/home/u295-n3mvbvwc43x5/www/staging2.markersandminions.com/public_html
+--- copying ---
+mm-app
+mm-daily-editing
+mm-daily-quest
+mm-daily-spiral-review
+mm-ela-studio
+mm-grade-switch
+mm-math-daily-spiral-review
+mm-member-downloads
+mm-new-this-month
+mm-pacing-planner
+mm-polls
+mm-recurring-connector
+mm-teacher-grade
+mm-teacher-hub
+mm-thinking-partners
+mm-thinking-space-tools
+mm-tpt-bridge
+mm-tpt-claim
+mm-ts-credits
+mm-ts-membership
+mm-view-as
+72K	plugins/mm-app
+928K	plugins/mm-daily-editing
+896K	plugins/mm-daily-quest
+11M	plugins/mm-daily-spiral-review
+576K	plugins/mm-ela-studio
+16K	plugins/mm-grade-switch
+1.9M	plugins/mm-math-daily-spiral-review
+6.7M	plugins/mm-member-downloads
+20K	plugins/mm-new-this-month
+100K	plugins/mm-pacing-planner
+100K	plugins/mm-polls
+32K	plugins/mm-recurring-connector
+36K	plugins/mm-teacher-grade
+1.1M	plugins/mm-teacher-hub
+816K	plugins/mm-thinking-partners
+2.2M	plugins/mm-thinking-space-tools
+40K	plugins/mm-tpt-bridge
+88K	plugins/mm-tpt-claim
+40K	plugins/mm-ts-credits
+720K	plugins/mm-ts-membership
+20K	plugins/mm-view-as
+Job status: success
