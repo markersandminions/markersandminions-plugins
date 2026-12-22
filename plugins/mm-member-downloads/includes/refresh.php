@@ -96,7 +96,7 @@ add_filter( 'elementor/widget/render_content', 'mmmd_refresh_content', 120 );
 /* ---- The card at the end of every blog post ------------------------------ */
 
 add_filter( 'the_content', function ( $html ) {
-	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || false !== strpos( $html, 'mmrf-card' ) ) {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || false !== strpos( $html, 'mmrf-card' ) || mmmd_is_homeschool_post() ) {
 		return $html;
 	}
 	$sub  = esc_url( home_url( '/subscription/?utm_source=website&utm_medium=blog_post&utm_campaign=subscription' ) );
@@ -113,4 +113,45 @@ add_action( 'wp_head', function () {
 		return;
 	}
 	echo '<style>.mmrf-card{margin:40px 0 10px;padding:26px 24px;border-radius:18px;background:#EEF8F8;border:2px solid #cfe5e3;text-align:center}.mmrf-k{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ED758A;margin:0 0 6px}.mmrf-h{font-size:1.35rem;font-weight:800;color:#1f2a2a;line-height:1.25;margin:0 0 8px}.mmrf-card p{margin:0 auto 16px!important;max-width:560px;color:#4a5b5b}.mmrf-b{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.mmrf-b a{display:inline-block;padding:11px 20px;border-radius:999px;font-weight:700;text-decoration:none!important}.mmrf-go{background:#397E83;color:#fff!important}.mmrf-try{background:#fff;color:#397E83!important;border:2px solid #397E83}</style>';
+} );
+
+/* ---- Homeschool posts: sign up box and Daily Quest card ------------------ */
+// These posts are for parents, so they skip the teacher subscription card (130 above),
+// the small in-post Daily Quest card and the footer's teacher email form.
+
+function mmmd_is_homeschool_post() {
+	return is_singular( 'post' ) && has_category( 'homeschool', get_queried_object_id() );
+}
+
+add_filter( 'the_content', function ( $html ) {
+	if ( ! mmmd_is_homeschool_post() || ! in_the_loop() || ! is_main_query() || false !== strpos( $html, 'mmhs-box' ) ) {
+		return $html;
+	}
+	$join = esc_url( home_url( '/homeschool/?utm_source=website&utm_medium=blog_post&utm_campaign=homeschool_signup#mmhs-join' ) );
+	$dq   = esc_url( home_url( '/daily-quest-for-families/?utm_source=website&utm_medium=blog_post&utm_campaign=daily_quest' ) );
+	$img  = esc_url( content_url( '/uploads/2026/12/dq-kid-home.jpg' ) );
+	return $html . '<div class="mmhs-box"><div class="mmhs-box-h">Homeschooling too?</div>'
+		. '<div class="mmhs-box-t">Get my homeschool emails, starting with a free picture book writing prompt.</div>'
+		. '<a class="mmrf-go" href="' . $join . '">Sign me up</a></div>'
+		. '<div class="mmdq-card"><div class="mmdq-in">'
+		. '<div class="mmdq-logo" aria-label="Daily Quest"><i>D</i><i>A</i><i>I</i><i>L</i><i>Y</i> <i>Q</i><i>U</i><i>E</i><i>S</i><i>T</i></div>'
+		. '<div class="mmdq-h">A little reading and writing quest every day, <span>built around your kid.</span></div>'
+		. '<div class="mmdq-t">Your child gets 6 to 8 short tasks a day that adjust to where they really are, with feedback right away and stars to raise their own dragon.</div>'
+		. '<a class="mmrf-go" href="' . $dq . '">Try the first day for $1</a>'
+		. '<div class="mmdq-s">Grades 1 to 8. After the first day, it&#8217;s $10 a month or $99 a year.</div></div>'
+		. '<div class="mmdq-pic"><img src="' . $img . '" alt="Daily Quest home screen with today&#8217;s quest and a dragon" width="818" height="784" loading="lazy"></div></div>';
+}, 129 );
+
+// The footer form is hidden with CSS, not removed: the footer script needs it on the page.
+add_action( 'wp_head', function () {
+	if ( ! mmmd_is_homeschool_post() ) {
+		return;
+	}
+	echo '<style>.mmf-news,.mm-freebie{display:none!important}'
+		. '.mmhs-box{margin:40px 0 10px;padding:28px 24px;border-radius:18px;background:#FFF3EC;border:2px solid #F28C5B;text-align:center}.mmhs-box-h{font-size:1.35rem;font-weight:800;color:#1f2a2a;line-height:1.25;margin:0 0 8px}.mmhs-box-t{margin:0 auto 16px;max-width:560px;color:#4a5b5b}.mmhs-box a.mmrf-go{display:inline-block;padding:11px 24px;border-radius:999px;font-weight:700;background:#C4501F;color:#fff!important;text-decoration:none!important}'
+		. '.mmdq-card{margin:28px 0 10px;border-radius:22px;overflow:hidden;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;color:#fff;background:radial-gradient(rgba(255,255,255,.13) 1.6px,transparent 1.8px) 0 0/22px 22px,linear-gradient(135deg,#2C666B,#43959A);box-shadow:0 16px 36px rgba(31,64,66,.2)}.mmdq-in{padding:32px 8px 32px 30px}'
+		. '.mmdq-logo{display:inline-block;background:#fff;border-radius:999px;padding:7px 16px;font-size:1rem;font-weight:800;letter-spacing:.06em;line-height:1.2;margin:0 0 14px}.mmdq-logo i{font-style:normal;color:#E0607A}.mmdq-logo i:nth-of-type(4n+2){color:#E08A2B}.mmdq-logo i:nth-of-type(4n+3){color:#C79A00}.mmdq-logo i:nth-of-type(4n){color:#397E83}'
+		. '.mmdq-h{font-size:1.55rem;font-weight:800;line-height:1.22;margin:0 0 10px}.mmdq-h span{color:#FCE77D}.mmdq-t{font-size:1rem;line-height:1.55;margin:0 0 18px}.mmdq-card a.mmrf-go{display:inline-block;padding:13px 26px;border-radius:999px;font-weight:800;background:#FCE77D;color:#3d3500!important;text-decoration:none!important}.mmdq-s{font-size:.85rem;line-height:1.45;margin:12px 0 0}'
+		. '.mmdq-pic{align-self:stretch;position:relative;min-height:300px}.mmdq-pic img{position:absolute;top:50%;left:6px;width:calc(100% - 30px)!important;max-width:none!important;height:auto!important;border-radius:16px;border:6px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.25);transform:translateY(-50%) rotate(3deg)}'
+		. '@media (max-width:640px){.mmdq-card{grid-template-columns:1fr}.mmdq-in{padding:28px 22px 6px;text-align:center}.mmdq-pic{min-height:0;padding:22px 24px 30px}.mmdq-pic img{position:static;width:100%!important;transform:rotate(2deg)}}</style>';
 } );
