@@ -262,7 +262,7 @@ $hs_prods = array( 3265, 3321, 2897, 39950, 38852, 35357 );
 
  <section class="mmb-band mmhs-band" id="mmhs-join">
   <div class="mmb-wrap mmb-band-in">
-   <div><span class="mmb-eye">Free homeschool ELA ideas</span><h2>Ideas for teaching reading and writing at home</h2><p>New posts, simple routines and Daily Quest news now and then, written for homeschool families and kept separate from my teacher emails.</p></div>
+   <div><span class="mmb-eye">Free homeschool ELA ideas</span><h2>Come homeschool along with us</h2><p>Let’s keep in touch! I’ll share how I’m managing homeschool with my girls, the fun units we’re doing, and the lessons I’m trying out, including what works and what flops.</p></div>
    <div class="mmhs-form-wrap">
     <form class="mmhs-form" action="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" method="post">
      <input type="hidden" name="action" value="mmhs_join">
