@@ -262,14 +262,14 @@ $hs_prods = array( 3265, 3321, 2897, 39950, 38852, 35357 );
 
  <section class="mmb-band mmhs-band" id="mmhs-join">
   <div class="mmb-wrap mmb-band-in">
-   <div><span class="mmb-eye">Free homeschool ELA ideas</span><h2>Come homeschool along with us</h2><p>Let’s keep in touch! I’ll share how I’m managing homeschool with my girls, the fun units we’re doing, and the lessons I’m trying out, including what works and what flops.</p></div>
+   <div><span class="mmb-eye">From our homeschool to yours</span><h2>Come homeschool along with us</h2><p>Let’s keep in touch! I’ll share how I’m managing homeschool with my girls, the fun units we’re doing, and the lessons I’m trying out, including what works and what flops.</p></div>
    <div class="mmhs-form-wrap">
     <form class="mmhs-form" action="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" method="post">
      <input type="hidden" name="action" value="mmhs_join">
      <input name="first_name" type="text" placeholder="First name" aria-label="First name" required>
      <input name="email_address" type="email" placeholder="Email" aria-label="Email" required>
      <input type="text" name="mmhs_site" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-     <button type="submit" class="mmb-btn">Sign me up</button>
+     <button type="submit" class="mmb-btn">Keep me posted</button>
     </form>
     <p class="mmhs-ok"<?php echo isset( $_GET['joined'] ) && '1' === $_GET['joined'] ? '' : ' hidden'; // phpcs:ignore ?>>You&#8217;re in! Watch your inbox for homeschool ideas from me.</p>
     <p class="mmhs-err" hidden>Something went wrong there. Please check your email address and try again.</p>
@@ -404,6 +404,9 @@ a.mmp-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(29,111,1
 .mmb .mmb-band.mmhs-band{background:#c9592c}
 .mmb .mmhs-band .mmb-eye{color:#ffe3d4}
 .mmb .mmhs-band .mmb-btn{background:#fff!important;color:#c4501f!important}
+.mmb .mmhs-form button.mmb-btn{flex:0 0 auto;padding:13px 28px!important;border:0!important;border-radius:999px!important;background:#fff3ec!important;color:#8f3a15!important;font:600 16px/1.4 Outfit,sans-serif!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important;cursor:pointer}
+.mmb .mmhs-form button.mmb-btn:hover,.mmb .mmhs-form button.mmb-btn:focus-visible{background:#ffe3d4!important;color:#8f3a15!important}
+.mmb .mmhs-form button.mmb-btn:focus-visible{outline:3px solid #fff!important;outline-offset:2px}
 .mmhs-form{display:flex;gap:10px;flex-wrap:wrap}
 .mmhs-form input{flex:1 1 180px;padding:13px 16px;border:1px solid #fff;border-radius:999px;font:400 16px Outfit,sans-serif;background:#fff}
 .mmhs-ok{font-weight:700;color:#c4501f;margin:0}
