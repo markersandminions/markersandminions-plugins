@@ -1547,6 +1547,22 @@ add_action( 'rest_api_init', function () {
 	) );
 } );
 
+/**
+ * Emails that give a fresh pick, by the link's ?from= key. A pick made from one of these never uses up the
+ * teacher's one Five Days pick, and an earlier pick never blocks it (Toluca, Dec 21 2026). One new pick per email.
+ */
+function mmmd_fb_emails() {
+	return array(
+		'crc-u1' => 'crc', // Aug: Unit 1 Close Reading
+		'pfm-u1' => 'pfm', // Aug: Unit 1 free set
+		'ww-u1'  => 'ww',  // Sep: Unit 1 Word Work
+		'sl-u3'  => 'slides', // Oct: Unit 3 Teaching Slides
+		'crc-u3' => 'crc', // Oct: Unit 3 Close Reading
+		'ww-u4'  => 'ww',  // Nov: Unit 4 Word Work
+		'crc-u5' => 'crc', // Dec: Unit 5 Close Reading
+	);
+}
+
 function mmmd_fb_rest_pick( $req ) {
 	global $wpdb;
 	$t     = mmmd_fb_table();
@@ -1572,12 +1588,16 @@ function mmmd_fb_rest_pick( $req ) {
 		$week = 0;
 	}
 	$fallback = array( 'fallback' => true, 'file' => $lines[ $line ]['file'] );
+	$from     = sanitize_key( $req->get_param( 'from' ) );
+	$emails   = mmmd_fb_emails();
+	$tag      = isset( $emails[ $from ] ) && $emails[ $from ] === $line ? 'email:' . $from : '';
+	$scope    = $tag ? "note = '" . esc_sql( $tag ) . "'" : "note NOT LIKE 'email:%%'"; // each email counts on its own; %% because this goes through prepare()
 	// Same pick again: give the same file.
 	$same = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE who = %s AND line = %s AND grade = %s AND ed = %s AND unit = %d AND week = %d AND part = %d AND status = 'ok' ORDER BY id DESC LIMIT 1", $who, $line, $grade, $ed, $unit, $week, $part ) ); // phpcs:ignore
 	if ( ! $same ) {
-		$used = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE who = %s AND line = %s AND status = 'ok'", $who, $line ) ); // phpcs:ignore
+		$used = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE who = %s AND line = %s AND status = 'ok' AND $scope", $who, $line ) ); // phpcs:ignore
 		if ( $used >= MMMD_FB_PICKS_PER_LINE && 0 !== strpos( $who, 'u' ) ) {
-			$last = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE who = %s AND line = %s AND status = 'ok' ORDER BY id DESC LIMIT 1", $who, $line ) ); // phpcs:ignore
+			$last = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE who = %s AND line = %s AND status = 'ok' AND $scope ORDER BY id DESC LIMIT 1", $who, $line ) ); // phpcs:ignore
 			return array( 'limit' => true, 'last' => $last ? array( 'grade' => $last->grade, 'ed' => $last->ed, 'unit' => (int) $last->unit, 'week' => (int) $last->week, 'part' => (int) $last->part, 'link' => mmmd_fb_link( $last->id ) ) : null );
 		}
 		$ip  = 'fbip_' . md5( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' ); // phpcs:ignore
@@ -1601,7 +1621,7 @@ function mmmd_fb_rest_pick( $req ) {
 			'week'    => $week,
 			'part'    => $part,
 			'status'  => $res['status'],
-			'note'    => substr( (string) $res['why'], 0, 255 ),
+			'note'    => 'ok' === $res['status'] ? $tag : substr( (string) $res['why'], 0, 255 ),
 			'pages'   => (int) $res['pages'],
 		) );
 		$id = (int) $wpdb->insert_id;
@@ -1651,6 +1671,9 @@ function mmmd_fb_picker_html( $line ) {
 	<div class="mmfp" style="max-width:560px;margin:0 auto;padding:22px 18px;background:#F4FAFA;border-radius:18px;text-align:center">
 		<p style="font-size:20px;font-weight:800;margin:0 0 4px;color:#22302f">Pick the week you're teaching</p>
 		<p style="margin:0 0 16px;color:#3a4747">You'll get <?php echo esc_html( $what[ $line ] ); ?> of the <?php echo esc_html( $L['name'] ); ?>, for the unit you're on right now.</p>
+		<?php if ( 'slides' === $line ) : ?>
+		<p style="margin:-8px 0 16px;color:#3a4747;font-size:14px">These slides go with the 2021, 2022 and 2026 editions. They do not work with the Florida editions.</p>
+		<?php endif; ?>
 		<div class="mmfp-f" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left">
 			<label>Grade<select data-k="grade"><option value="">Choose</option><option value="K">Kindergarten</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option value="6">6</option></select></label>
 			<label>Edition<select data-k="ed" disabled><option value="">Choose</option></select></label>
@@ -1685,12 +1708,12 @@ function mmmd_fb_picker_html( $line ) {
 	function ready(){var need=['grade','ed','unit'];if(C.mode!=='unit')need.push('week');if(C.mode==='lesson'||C.mode==='day')need.push('part');var g=sel('grade').value;go.disabled=!(none&&g||need.every(function(n){return sel(n)&&sel(n).value}))}
 	function get(u){return fetch(u,{credentials:'same-origin',headers:{'X-WP-Nonce':C.nonce}}).then(function(r){return r.json()})}
 	function grade(){var g=sel('grade').value;out.innerHTML='';msg.textContent='';none=false;['ed','unit','week','part'].forEach(function(n){if(sel(n)){sel(n).disabled=true}});if(!g){ready();return}
-		msg.textContent='Loading...';get(C.opts+'?line='+C.line+'&grade='+g).then(function(d){msg.textContent='';var e=[];for(var c in (d.eds||{}))e.push([c,d.eds[c]]);if(!e.length||!(d.units||[]).length){none=true;msg.textContent='For this grade we have one sample ready for you. Tap the button to get it.';ready();return}opts(sel('ed'),e,saved.ed);if(e.length===1)sel('ed').value=e[0][0];opts(sel('unit'),(d.units||[]).map(function(u){return[u,'Unit '+u]}),saved.unit);if(sel('week')){sel('week').disabled=false;if(saved.week)sel('week').value=saved.week}if(C.mode==='day'){sel('part').disabled=false}lessons();ready()}).catch(function(){msg.textContent='Something went wrong. Please refresh and try again.'})}
+		msg.textContent='Loading...';get(C.opts+'?line='+C.line+'&grade='+g).then(function(d){msg.textContent='';var e=[];for(var c in (d.eds||{}))e.push([c,d.eds[c]]);if(!e.length||!(d.units||[]).length){none=true;msg.textContent='For this grade we have one sample ready for you. Tap the button to get it.';ready();return}opts(sel('ed'),e,saved.ed);if(e.length===1)sel('ed').value=e[0][0];opts(sel('unit'),(d.units||[]).map(function(u){return[u,'Unit '+u]}),saved.unit||q.get('unit'));if(sel('week')){sel('week').disabled=false;var wk=saved.week||q.get('week');if(/^[1-3]$/.test(wk||''))sel('week').value=wk}if(C.mode==='day'){sel('part').disabled=false}lessons();ready()}).catch(function(){msg.textContent='Something went wrong. Please refresh and try again.'})}
 	function lessons(){if(C.mode!=='lesson')return;var p=sel('part');var pl=box.querySelector('[data-pl]');if(pl)pl.textContent=['1','2'].indexOf(sel('grade').value)>-1?'Day':'Lesson';p.disabled=true;if(!(sel('ed').value&&sel('unit').value&&sel('week').value)){ready();return}msg.textContent='Finding the lessons...';get(C.opts+'?line=crc&grade='+sel('grade').value+'&ed='+sel('ed').value+'&unit='+sel('unit').value+'&week='+sel('week').value).then(function(d){msg.textContent='';opts(p,(d.lessons||[]).map(function(l){return[l,(['1','2'].indexOf(sel('grade').value)>-1?'Day ':'Lesson ')+l]}));if(!(d.lessons||[]).length){msg.textContent='We couldn\'t list the lessons for that week. Tap the button and we\'ll send the sample instead.';p.innerHTML='<option value="0">Sample</option>';p.value='0';p.disabled=true}ready()})}
 	sel('grade').addEventListener('change',function(){saved={};grade()});
 	['ed','unit','week'].forEach(function(n){if(sel(n))sel(n).addEventListener('change',function(){lessons();ready()})});
 	if(sel('part'))sel('part').addEventListener('change',ready);
-	go.addEventListener('click',function(){var g=sel('grade').value;var body={line:C.line,k:k,grade:g};['ed','unit','week','part'].forEach(function(n){if(sel(n))body[n]=sel(n).value});
+	go.addEventListener('click',function(){var g=sel('grade').value;var body={line:C.line,k:k,from:q.get('from')||'',grade:g};['ed','unit','week','part'].forEach(function(n){if(sel(n))body[n]=sel(n).value});
 		if(none){out.innerHTML='<a href="'+C.file+'" target="_blank" rel="noopener" style="display:inline-block;background:#397E83;color:#fff;font-weight:700;padding:14px 26px;border-radius:999px;text-decoration:none">Download my freebie</a>';return}
 		try{localStorage.setItem('mmfp',JSON.stringify({grade:g,ed:body.ed,unit:body.unit,week:body.week}))}catch(e){}
 		go.disabled=true;msg.textContent='Getting your pages ready. This can take a minute...';out.innerHTML='';
@@ -1944,7 +1967,7 @@ function mmmd_fb_admin() {
 	submit_button( 'Clear their picks', 'secondary', 'submit', false );
 	echo '</form><p>';
 	foreach ( (array) $sum as $s ) {
-		echo esc_html( $lines[ $s->line ]['name'] . ' ' . $s->status . ': ' . $s->n . ' picks, ' . (int) $s->d . ' downloads' ) . '<br>';
+		echo esc_html( ( $lines[ $s->line ]['name'] ?? mmmd_ff_line_name( $s->line ) ) . ' ' . $s->status . ': ' . $s->n . ' picks, ' . (int) $s->d . ' downloads' ) . '<br>';
 	}
 	echo '</p><table class="widefat striped"><thead><tr><th>When (UTC)</th><th>Line</th><th>Who</th><th>Pick</th><th>Result</th><th>Pages</th><th>Downloads</th></tr></thead><tbody>';
 	foreach ( (array) $rows as $r ) {
