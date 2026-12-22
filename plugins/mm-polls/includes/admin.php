@@ -29,6 +29,7 @@ function mmpoll_blank() {
 		'open'          => 0,
 		'popup'         => 0,
 		'popup_words'   => '',
+		'popup_cats'    => array(),
 		'popup_extra'   => '',
 		'popup_delay'   => 15,
 		'created'       => '',
@@ -129,6 +130,18 @@ function mmpoll_admin_edit( $p ) {
 				<label><input type="checkbox" name="popup" value="1" <?php checked( ! empty( $p['popup'] ) ); ?>> Also show this poll as a pop-up</label>
 				<p style="margin:10px 0 4px">Show it on posts and pages whose title or address includes any of these words (separate with commas):</p>
 				<input name="popup_words" class="large-text" value="<?php echo esc_attr( $p['popup_words'] ); ?>" placeholder="small group">
+				<p style="margin:10px 0 4px">Also show it on every blog post in these categories:</p>
+				<div style="columns:3;max-width:760px">
+				<?php
+				foreach ( get_categories( array( 'hide_empty' => false ) ) as $cat ) {
+					if ( 'uncategorized' === $cat->slug ) {
+						continue;
+					}
+					echo '<label style="display:block"><input type="checkbox" name="popup_cats[]" value="' . (int) $cat->term_id . '" ' . checked( in_array( (int) $cat->term_id, array_map( 'intval', (array) $p['popup_cats'] ), true ), true, false ) . '> ' . esc_html( $cat->name ) . ' (' . (int) $cat->count . ')</label>';
+				}
+				?>
+				</div>
+				<p class="description">If a post fits more than one poll, the most specific one shows: a poll set to that exact address first, then one whose words are in the post title, then the poll for the smallest matching category.</p>
 				<p style="margin:10px 0 4px">Also show it on these addresses (one per line, optional):</p>
 				<textarea name="popup_extra" class="large-text" rows="2" placeholder="https://markersandminions.com/some-page/"><?php echo esc_textarea( $p['popup_extra'] ); ?></textarea>
 				<p style="margin:10px 0 4px">Open it after <input type="number" name="popup_delay" min="0" max="120" style="width:70px" value="<?php echo esc_attr( (int) $p['popup_delay'] ); ?>"> seconds, or once they scroll 40% of the way down, whichever comes first.</p>
@@ -185,6 +198,7 @@ add_action( 'admin_post_mmpoll_save', function () {
 		'open'          => empty( $_POST['open'] ) ? 0 : 1,
 		'popup'         => empty( $_POST['popup'] ) ? 0 : 1,
 		'popup_words'   => sanitize_text_field( wp_unslash( $_POST['popup_words'] ?? '' ) ),
+		'popup_cats'    => array_values( array_filter( array_map( 'intval', (array) ( $_POST['popup_cats'] ?? array() ) ) ) ),
 		'popup_extra'   => sanitize_textarea_field( wp_unslash( $_POST['popup_extra'] ?? '' ) ),
 		'popup_delay'   => min( 120, max( 0, (int) ( $_POST['popup_delay'] ?? 15 ) ) ),
 		'created'       => $old['created'] ?? current_time( 'mysql' ),
@@ -233,7 +247,7 @@ function mmpoll_admin_results( $p ) {
 	echo '<div class="mmpoll-box"><h2>Website pop-up ' . ( ! empty( $p['popup'] ) && $r['open'] ? '<span class="mmpoll-open">On</span>' : '<span class="mmpoll-shut">Off</span>' ) . '</h2>';
 	$pages = mmpoll_popup_pages( $p );
 	if ( ! $pages ) {
-		echo '<p>No pages or posts match yet. Add words or addresses under Edit poll.</p>';
+		echo '<p>No pages or posts match yet. Add words, categories or addresses under Edit poll.</p>';
 	} else {
 		echo '<p>' . ( ! empty( $p['popup'] ) ? 'Showing' : 'Would show' ) . ' on these ' . count( $pages ) . ' pages and posts. The Preview link opens the pop-up right away for you only.</p><table class="widefat striped"><tbody>';
 		$by = array();
@@ -242,7 +256,7 @@ function mmpoll_admin_results( $p ) {
 		}
 		foreach ( $pages as $pg ) {
 			$path = '/' . trim( (string) wp_parse_url( $pg['url'], PHP_URL_PATH ), '/' ) . '/';
-			echo '<tr><td><a href="' . esc_url( $pg['url'] ) . '" target="_blank">' . esc_html( $pg['title'] ) . '</a></td><td style="width:120px">' . (int) ( $by[ $path ] ?? 0 ) . ' answers</td><td style="width:90px"><a href="' . esc_url( add_query_arg( 'mmpoll_preview', 1, $pg['url'] ) ) . '" target="_blank">Preview</a></td></tr>';
+			echo '<tr><td><a href="' . esc_url( $pg['url'] ) . '" target="_blank">' . esc_html( $pg['title'] ) . '</a></td><td style="width:120px">' . (int) ( $by[ $path ] ?? 0 ) . ' answers</td><td style="width:90px"><a href="' . esc_url( add_query_arg( 'mmpoll_preview', $p['id'], $pg['url'] ) ) . '" target="_blank">Preview</a></td></tr>';
 		}
 		echo '</tbody></table>';
 	}

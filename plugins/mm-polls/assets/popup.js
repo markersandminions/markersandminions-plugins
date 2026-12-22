@@ -12,6 +12,8 @@
 	var preview = parseInt( cfg.preview, 10 ) === 1;
 	var delay = parseInt( cfg.delay, 10 ) || 0;
 	var KEY_X = 'mmpoll_x_' + cfg.poll; // closed without answering
+	var KEY_ANY = 'mmpoll_any'; // when any poll pop-up last opened, so visitors get at most one every few days
+	var SPACING_DAYS = 3;
 	var REST_DAYS = 14;
 
 	function store( k, v ) {
@@ -30,7 +32,11 @@
 		var t = parseInt( store( KEY_X ) || '0', 10 );
 		return t && ( Date.now() - t ) < REST_DAYS * 864e5;
 	}
-	if ( ! preview && ( answered() || restingAfterClose() ) ) {
+	function sawAnotherPollLately() {
+		var t = parseInt( store( KEY_ANY ) || '0', 10 );
+		return t && ( Date.now() - t ) < SPACING_DAYS * 864e5;
+	}
+	if ( ! preview && ( answered() || restingAfterClose() || sawAnotherPollLately() ) ) {
 		return;
 	}
 
@@ -77,6 +83,9 @@
 				return; // poll closed since the page was cached
 			}
 			wrap.hidden = false;
+			if ( ! preview ) {
+				store( KEY_ANY, String( Date.now() ) );
+			}
 			document.documentElement.classList.add( 'mmpp-open' );
 			setTimeout( function () { wrap.classList.add( 'is-in' ); }, 20 );
 		} ).catch( function () {} );

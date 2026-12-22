@@ -46,6 +46,36 @@ function mmpoll_popup_post_matches( $poll, $post ) {
 	return false;
 }
 
+function mmpoll_popup_cats( $poll ) {
+	return array_values( array_filter( array_map( 'intval', (array) ( $poll['popup_cats'] ?? array() ) ) ) );
+}
+
+/**
+ * How closely a poll fits this page, so the most specific poll wins when several match.
+ * Its own address 300, a title or address word 200, a blog category 100 to 199 (a smaller category scores higher). 0 = no match.
+ */
+function mmpoll_popup_score( $poll, $post, $path ) {
+	if ( in_array( $path, mmpoll_popup_extra_paths( $poll ), true ) ) {
+		return 300;
+	}
+	if ( $post && mmpoll_popup_post_matches( $poll, $post ) ) {
+		return 200;
+	}
+	$cats = mmpoll_popup_cats( $poll );
+	if ( $post && $cats && 'post' === $post->post_type ) {
+		$best = 0;
+		foreach ( wp_get_post_categories( $post->ID ) as $cid ) {
+			if ( in_array( (int) $cid, $cats, true ) ) {
+				$term = get_term( (int) $cid, 'category' );
+				$n    = ( $term && ! is_wp_error( $term ) ) ? (int) $term->count : 99;
+				$best = max( $best, 100 + ( 99 - min( 99, $n ) ) );
+			}
+		}
+		return $best;
+	}
+	return 0;
+}
+
 /** Published posts and pages the pop-up shows on (for the admin list). */
 function mmpoll_popup_pages( $poll ) {
 	$out = array();
@@ -59,6 +89,22 @@ function mmpoll_popup_pages( $poll ) {
 		foreach ( $q as $p ) {
 			if ( mmpoll_popup_post_matches( $poll, $p ) ) {
 				$out[] = array( 'title' => get_the_title( $p ), 'url' => get_permalink( $p ) );
+			}
+		}
+	}
+	$seen = wp_list_pluck( $out, 'url' );
+	if ( mmpoll_popup_cats( $poll ) ) {
+		foreach ( get_posts( array(
+			'post_type'      => 'post',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1000,
+			'no_found_rows'  => true,
+			'category__in'   => mmpoll_popup_cats( $poll ),
+		) ) as $p ) {
+			$u = get_permalink( $p );
+			if ( ! in_array( $u, $seen, true ) ) {
+				$out[]  = array( 'title' => get_the_title( $p ), 'url' => $u );
+				$seen[] = $u;
 			}
 		}
 	}
@@ -84,13 +130,32 @@ function mmpoll_popup_for_request() {
 	$preview = ! empty( $_GET['mmpoll_preview'] ) && current_user_can( 'manage_options' ); // phpcs:ignore
 	$path    = '/' . trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' ) . '/'; // phpcs:ignore
 	$post    = is_singular( array( 'post', 'page' ) ) ? get_queried_object() : null;
+	$want = $preview ? sanitize_key( $_GET['mmpoll_preview'] ) : ''; // phpcs:ignore
+	$best = 0;
 	foreach ( mmpoll_all() as $poll ) {
-		if ( empty( $poll['open'] ) || ( empty( $poll['popup'] ) && ! $preview ) ) {
+		if ( empty( $poll['open'] ) ) {
 			continue;
 		}
-		if ( $preview || in_array( $path, mmpoll_popup_extra_paths( $poll ), true ) || ( $post && mmpoll_popup_post_matches( $poll, $post ) ) ) {
+		// Admin preview: ?mmpoll_preview=1 shows the best match (pop-up on or off), ?mmpoll_preview=<poll id> forces that poll.
+		if ( $preview && $want === $poll['id'] ) {
 			$found = $poll;
-			break;
+			return $found;
+		}
+		if ( empty( $poll['popup'] ) && ! $preview ) {
+			continue;
+		}
+		$score = mmpoll_popup_score( $poll, $post, $path );
+		if ( $score > $best ) {
+			$best  = $score;
+			$found = $poll;
+		}
+	}
+	if ( ! $found && $preview && '1' === $want ) {
+		foreach ( mmpoll_all() as $poll ) {
+			if ( ! empty( $poll['open'] ) ) {
+				$found = $poll;
+				break;
+			}
 		}
 	}
 	return $found;
