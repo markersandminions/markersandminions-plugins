@@ -131,8 +131,8 @@ add_filter( 'the_content', function ( $html ) {
 	$dq   = esc_url( home_url( '/daily-quest-for-families/?utm_source=website&utm_medium=blog_post&utm_campaign=daily_quest' ) );
 	$img  = esc_url( content_url( '/uploads/2026/12/dq-kid-home.jpg' ) );
 	return $html . '<div class="mmhs-box"><div class="mmhs-box-h">Homeschooling too?</div>'
-		. '<div class="mmhs-box-t">Get my homeschool emails, starting with a free picture book writing prompt.</div>'
-		. '<a class="mmrf-go" href="' . $join . '">Sign me up</a></div>'
+		. '<div class="mmhs-box-t">Let&#8217;s keep in touch! I&#8217;ll share what we&#8217;re working on at our house, the fun units we&#8217;re doing, and the lessons I&#8217;m trying out with my girls.</div>'
+		. '<a class="mmrf-go" href="' . $join . '">Keep me posted</a></div>'
 		. '<div class="mmdq-card"><div class="mmdq-in">'
 		. '<div class="mmdq-logo" aria-label="Daily Quest"><i>D</i><i>A</i><i>I</i><i>L</i><i>Y</i> <i>Q</i><i>U</i><i>E</i><i>S</i><i>T</i></div>'
 		. '<div class="mmdq-h">A little reading and writing quest every day, <span>built around your kid.</span></div>'
