@@ -108,6 +108,11 @@ function mmmd_fb_build_map( $texts, $mode, $all_key = false, $ref = null ) {
 		$label_weeks = array_unique( array_map( function ( $l ) {
 			return $l[0] . '/' . $l[1];
 		}, $labels ) );
+		// Close Reading files end with sample answer pages (Dec 2026). Second pages there have no ANSWER KEY label,
+		// so once that section starts, nothing after it counts as a student page.
+		if ( 'lesson' === $mode && $seen && preg_match( '/sample\s*answer\s*pages|answer\s*key/i', $flat ) ) {
+			$key = true;
+		}
 		$is_chart    = count( $weeks_named ) >= 3 || ( count( $weeks_named ) >= 2 && count( $label_weeks ) !== 1 );
 		if ( $is_chart ) {
 			// Scope and sequence or overview chart: not part of any one week. A chart after the student pages starts the key section.
@@ -823,7 +828,8 @@ function mmmd_fb_fetch_one( $it, $want = 'pdf' ) {
 
 /** Page texts and labels of a file, cached next to the file. */
 function mmmd_fb_map_file( $path, $mode, $all_key = false, $ref = null ) {
-	$mp = $path . '.' . $mode . ( $all_key ? '.key' : '' ) . '.json';
+	// "lesson2": page labels saved before the sample answer page fix are not reused.
+	$mp = $path . '.' . ( 'lesson' === $mode ? 'lesson2' : $mode ) . ( $all_key ? '.key' : '' ) . '.json';
 	if ( file_exists( $mp ) && filemtime( $mp ) >= filemtime( $path ) ) {
 		$j = json_decode( (string) file_get_contents( $mp ), true ); // phpcs:ignore
 		if ( is_array( $j ) && isset( $j['map'] ) && ( ! $all_key || ! empty( $j['matched'] ) || ! $ref ) ) {
