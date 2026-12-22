@@ -252,7 +252,8 @@ function mmmd_chrome_menu() {
 		array( 'All resources', 'Search and filter everything', $l['shop'] ),
 		array( 'Benchmark Advance', 'Slides, companions, word work and more', $l['shop'] . '?_subject_dd=benchmark-advance-resources' ),
 		array( 'Literacy', 'Phonics, morphology, reading response', $l['shop'] . '?_subject_dd=literacy-teaching-resources' ),
-		array( 'Math', 'Interactive practice and diagnostics', $l['shop'] . '?_subject_dd=math-teaching-resources' ),
+		array( 'Math games', 'Math groups for every standard, Grades 1 to 5', home_url( '/math-groups-made-easy/' ) ),
+		array( 'All math', 'Games, digital practice and diagnostics', $l['shop'] . '?_subject_dd=math-teaching-resources' ),
 		array( 'Bundles', 'Save with unit and grade bundles', $l['shop'] . '?_benchmark_advance=benchmark-bundles' ),
 		'grades',
 	);
@@ -264,6 +265,7 @@ function mmmd_chrome_menu() {
 		array( 'Small Groups', '', home_url( '/tag/benchmark-small-groups/' ) ),
 		array( 'Science of Reading', '', home_url( '/category/literacy/the-science-of-reading/' ) ),
 		array( 'Writing', '', home_url( '/category/literacy/writing/' ) ),
+		array( 'Math', '', home_url( '/category/math/' ) ),
 		array( 'Organization + Tips', '', home_url( '/category/tips-and-organization/' ) ),
 		array( 'Homeschool', '', home_url( '/category/homeschool/' ) ),
 	);
