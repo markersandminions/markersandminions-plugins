@@ -14,6 +14,9 @@ class MMWL_Settings {
 		return array(
 			'api_key'         => '',
 			'pexels_key'      => '',
+			'tts_key'         => '',
+			'tts_voice'       => 'en-US-Neural2-F',
+			'tts_daily_chars' => 20000,
 			'model_main'      => 'claude-sonnet-5-5',
 			'model_quick'     => 'claude-haiku-5-5',
 			'price_main_in'   => 3,

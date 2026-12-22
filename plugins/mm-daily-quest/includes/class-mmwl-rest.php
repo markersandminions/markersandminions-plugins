@@ -157,7 +157,7 @@ class MMWL_Rest {
 		if ( is_wp_error( $v ) ) {
 			return $v;
 		}
-		return array( 'version' => $v );
+		return array( 'version' => $v, 'announce' => MMWL_Admin::announce_id() );
 	}
 
 	/** One family friendly stock photo for a short search phrase, cached for 30 days. */

@@ -12,6 +12,17 @@ class MMWL_App {
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'add_rewrite' ) );
+		// A fresh security pass for an app page that was left open past a day (logged-in families only).
+		add_action( 'wp_ajax_mmwl_nonce', function () {
+			nocache_headers();
+			echo esc_html( wp_create_nonce( 'wp_rest' ) );
+			wp_die();
+		} );
+		add_action( 'wp_ajax_nopriv_mmwl_nonce', function () {
+			nocache_headers();
+			echo '0';
+			wp_die();
+		} );
 		add_filter( 'query_vars', function ( $v ) {
 			$v[] = 'mmwl_app';
 			return $v;
@@ -102,6 +113,9 @@ class MMWL_App {
 			'version'   => MMWL_VERSION,
 			'connected' => '' !== trim( (string) MMWL_Settings::get( 'api_key' ) ),
 			'photos'    => true,
+			'ajax'      => admin_url( 'admin-ajax.php?action=mmwl_nonce' ),
+			'announce'  => MMWL_Admin::announce_public(),
+			'tts'       => MMWL_Voice::on(),
 			'assets'    => esc_url_raw( MMWL_URL . 'assets/' ),
 			'portfolio' => $boot ? MMWL_Access::has_portfolio( $uid ) : false,
 			'portfolioUrl' => esc_url_raw( (string) MMWL_Settings::get( 'portfolio_sales_url' ) ),
@@ -119,7 +133,7 @@ class MMWL_App {
 <title>Daily Quest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Andika:wght@400;700&display=swap">
 <link rel="stylesheet" href="<?php echo esc_url( MMWL_URL . 'assets/app.css?ver=' . $v ); ?>">
 </head>
 <body>
