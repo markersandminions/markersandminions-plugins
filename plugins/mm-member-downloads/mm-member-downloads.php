@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Markers and Minions Member Downloads
  * Description: Member Download buttons on product pages for active WooCommerce Subscriptions members. Protected links, a daily download limit, a download log, grade and plan access rules, a membership box for non members, and retargeting events for Meta and Google ads.
- * Version: 2.9.58
+ * Version: 2.9.59
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
  * Text Domain: mm-member-downloads
@@ -53,7 +53,7 @@ require_once __DIR__ . '/includes/kitstatus.php'; // Kit trial/active/canceled t
 require_once __DIR__ . '/includes/freebiefiles.php'; // Email freebies with a grade and edition picker, and free downloads served from the site, Dec 21 2026
 require_once __DIR__ . '/includes/homeschool-join.php'; // /homeschool email sign up: Parent tag + HOMESCHOOL welcome sequence, Dec 21 2026
 
-define( 'MMMD_VERSION', '2.9.58' );
+define( 'MMMD_VERSION', '2.9.59' );
 define( 'MMMD_DB_VERSION', '3' );
 
 /* -------------------------------------------------------------------------
