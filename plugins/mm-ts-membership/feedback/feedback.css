@@ -64,3 +64,6 @@
 
 #app #fb-slot .fb-card{margin:0 auto;max-width:760px}
 #app #fb-slot .fb-swipe-wrap{max-width:520px}
+#app #fb-slot .fb-mini{max-width:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+#app #fb-slot .fb-mini .fb-row{margin:0}
+#app #fb-slot .fb-mini .fb-sub{margin:0}

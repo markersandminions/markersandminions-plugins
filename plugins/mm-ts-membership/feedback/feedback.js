@@ -33,6 +33,10 @@
     if(!view)return '';
     if(view.kind==='welcome'){
       var c=S.welcome;
+      /* Closed at first: one line and a button, so it stays small on Home. */
+      if(!view.open)return '<section class="fb-card fb-welcome fb-mini" aria-label="Help me make this yours"><div><h3>Help me make this yours</h3>'+
+        '<p class="fb-sub">Three quick taps, and I\'ll make more of what you actually need.</p></div>'+
+        '<div class="fb-row"><button type="button" class="fb-send fb-openit">Answer three questions</button><button type="button" class="fb-link fb-later">Not now</button></div></section>';
       return '<section class="fb-card fb-welcome" aria-label="Help me make this yours">'+
         '<button type="button" class="fb-x fb-later" aria-label="Not now">&times;</button>'+
         '<h3>Help me make this yours</h3>'+
@@ -121,6 +125,7 @@
     var wc=node.querySelector('.fb-winclose');
     if(wc)wc.onclick=function(){call('winner',{id:S.winner.id}).catch(function(){});view=null;drawCard(true);};
 
+    var op=node.querySelector('.fb-openit');if(op){op.onclick=function(){view.open=1;drawCard(true);};return;}
     if(view.kind==='welcome'){
       node.querySelectorAll('.fb-chips').forEach(function(g){
         g.addEventListener('click',function(e){

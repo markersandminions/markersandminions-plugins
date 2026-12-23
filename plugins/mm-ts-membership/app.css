@@ -726,7 +726,7 @@ main.v-lobby{gap:0;padding-top:20px}
 .dtx span{display:block;font-size:17px;line-height:1.4;margin-top:5px;font-weight:400}
 .dar{position:absolute;right:18px;bottom:24px;width:38px;height:38px;border-radius:50%;background:#FFFFFF;display:grid;place-items:center;font-size:19px;font-weight:700}
 .hbar{background:#FFFFFF;border-radius:18px;padding:12px 18px 12px 12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.hbt{flex:none;width:112px;height:64px;border-radius:10px;overflow:hidden;background:var(--tealsoft)}
+.hbt{position:relative;flex:none;width:112px;height:64px;border-radius:10px;overflow:hidden;background:var(--tealsoft)}
 .hbt img{width:100%;height:100%;object-fit:cover;display:block}
 .hbx{flex:1;min-width:190px}
 .hbx span{display:block;font-size:15px;color:var(--muted)}
@@ -796,6 +796,7 @@ main.v-lobby{gap:0;padding-top:20px}
 .scpc{background:#FFFFFF;font-size:14px}
 .scm .go{color:#2A5D61}
 .chip,.fchips button,.fseg button{font-size:16px;min-height:40px}
+.fseg{align-items:center}
 #fb-slot:empty{display:none}
 #fb-slot{margin-top:44px}
 @media (max-width:1000px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
