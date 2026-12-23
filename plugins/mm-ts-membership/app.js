@@ -327,7 +327,7 @@ function shell(body){
   var nav=GROUPS.filter(function(x){return !x.owner||S.owner}).map(function(x){return '<button class="'+x.k+'" data-a="go" data-v="'+x.v[0]+'"'+(g===x?' aria-current="page"':'')+'>'+ic(x.ic)+esc(WD('nav.'+x.n,x.n))+'</button>'}).join('');
   var t=g.seg?esc(WD('nav.'+g.n,g.n)):HEAD?HEAD.t:'',d=HEAD&&HEAD.d?HEAD.d:g.seg?esc(WD('nav.'+g.n+'.d',g.d||'')):'';
   /* Pages with sections: the tabs are the page title, so there is one line instead of a title, a description, tabs and filters. */
-  var head=HEAD&&HEAD.x?'<div class="head hx">'+HEAD.x+'</div>':g.seg?'<div class="head hseg"><h1 class="vh">'+t+': '+navLabel(segNow())+'</h1><div class="tabs" role="group" aria-label="'+g.n+' sections">'+g.v.map(function(v){return '<button aria-pressed="'+(segNow()===v)+'" data-a="go" data-v="'+v+'">'+navLabel(v)+'</button>'}).join('')+'</div>'+(HEAD&&HEAD.f||'')+'</div>':t?'<div class="head"><h1>'+t+'</h1>'+(d?'<p>'+d+'</p>':'')+'</div>':'';
+  var head=HEAD&&HEAD.v?'':HEAD&&HEAD.x?'<div class="head hx">'+HEAD.x+'</div>':g.seg?'<div class="head hseg"><h1 class="vh">'+t+': '+navLabel(segNow())+'</h1><div class="tabs" role="group" aria-label="'+g.n+' sections">'+g.v.map(function(v){return '<button aria-pressed="'+(segNow()===v)+'" data-a="go" data-v="'+v+'">'+navLabel(v)+'</button>'}).join('')+'</div>'+(HEAD&&HEAD.f||'')+'</div>':t?'<div class="head"><h1>'+t+'</h1>'+(d?'<p>'+d+'</p>':'')+'</div>':'';
   var graceBar=MM.grace?'<section class="panel hi k0 grace"><div><h3>Your last payment did not go through</h3><p class="muted">Please update your card by '+esc(MM.grace.until)+' to keep your access.</p></div>'+(MM.grace.pay?'<a class="btn" href="'+esc(MM.grace.pay)+'">Update my card</a>':'')+'</section>':'';
   return '<div class="menu '+g.k+'"><div class="top"><nav class="nav" aria-label="Thinking Space">'+nav+'</nav><div class="tools">'+ownerBtn()+'<button class="bell" data-a="srch" aria-label="Search">'+ic('search',20)+'</button><button class="bell" data-a="go" data-v="notices" aria-label="Notifications'+(nn?', '+nn+' new':'')+'">'+ic('bell',20)+(nn?'<b>'+nn+'</b>':'')+'</button><button class="me" data-a="go" data-v="account" aria-label="My Account">'+av(S.user)+'</button></div></div></div>'
    +graceBar+((S.so||S.q)?'<div class="search"><input type="text" id="gs" value="'+esc(S.q)+'" placeholder="Search The Thinking Space" aria-label="Search"></div><div id="gs-res">'+srchHtml(S.q)+'</div>':'')
@@ -422,6 +422,24 @@ function commentForm(kind,i,ph,j){
  return '<form class="list" data-form="comment" data-kind="'+kind+'" data-i="'+i+'"'+(j!==undefined?' data-j="'+j+'"':'')+'><label class="f"><span class="muted" style="position:absolute;left:-9999px">Your comment</span><textarea class="mt" placeholder="'+esc(ph)+'" required></textarea></label><div class="mn-hint">Type @ to tag someone. They will see it in their notifications.</div><div><button class="btn" type="submit">Post comment</button></div></form>';
 }
 
+/* 0.28.2: one layout for every page that opens a video. Vertical videos get a tall player, so there are no black bars beside them.
+   o: back [action, label, extra attrs], meta, title, sub, btn, player, under, side (color cards beside the video), talk (comments), below, more */
+var TALL={};
+function tallCls(){var k=slotKey();return k&&TALL[k]?' tall':''}
+function markTall(){var k=slotKey(),u=k&&MM.thumbs&&MM.thumbs[k];if(!u||TALL[k]!==undefined)return;var im=new Image();im.onload=function(){TALL[k]=im.naturalHeight>im.naturalWidth;if(TALL[k]&&slotKey()===k)document.querySelectorAll('#app .vmain,#app .pgrid').forEach(function(e){e.classList.add('tall')})};im.src=u}
+function vidPage(o){
+ HEAD={v:1};
+ return '<div><button class="back" data-a="'+o.back[0]+'"'+(o.back[2]||'')+'>'+o.back[1]+'</button></div>'
+  +'<div class="vhd"><div><h1>'+esc(o.title)+'</h1>'+(o.meta?'<p class="vmeta">'+o.meta+'</p>':'')+(o.sub?'<p class="vsub">'+esc(o.sub)+'</p>':'')+'</div>'+(o.btn||'')+'</div>'+(o.above||'')
+  +'<div class="vmain'+(o.side?'':' noside')+tallCls()+'"><div class="vplay">'+o.player+(o.under||'')+'</div>'+(o.side?'<div class="vside">'+o.side+'</div>':'')+'<section class="vtalk"><h2>Talk about it</h2>'+o.talk+'</section></div>'
+  +(o.below||'')+(o.more||'');
+}
+function moreRow(name,cards){return cards.length?'<section class="hsec"><div class="hhd"><h2>'+esc(name)+'</h2></div><div class="vgrid g4">'+cards.slice(0,4).join('')+'</div></section>':''}
+/* The next few in a list, starting after the one that is open and going around to the start */
+function after(n,i){var o=[];for(var j=1;j<n;j++)o.push((i+j)%n);return o}
+function keyCard(pts){return pts.length?'<section class="kcard"><h2>Key points</h2><ul>'+pts.map(function(p){return '<li>'+tick+'<span>'+esc(p)+'</span></li>'}).join('')+'</ul></section>':''}
+function planCard(strs){return strs.length?'<section class="pcard2"><h2>Plan it with your class</h2><p>Open one and add your own content.</p>'+strs.map(function(n){return '<button class="plink" data-a="srch" data-k="s" data-i="'+stIdx(n)+'"><span>'+esc(n)+'</span><i aria-hidden="true">\u2192</i></button>'}).join('')+'</section>':''}
+
 function vWorkshops(){
  if(S.rf!==null)return vReflect();
  if(S.workshop!==null){
@@ -438,14 +456,12 @@ function vWorkshops(){
   var pd='<div class="card k5"><span class="cico">'+ic('badge')+'</span><h3>PD certificate</h3><p>'+w.h+' PD hours. Finish the video and complete the Planning Reflection to earn it.</p>'
    +'<div class="list"><div class="pic">'+(w_?tick:'<span class="muted">○</span>')+'<span>Watched the workshop</span></div><div class="pic">'+(r_?tick:'<span class="muted">○</span>')+'<span>Planning Reflection done</span></div></div>'
    +(w_&&r_?'<div><button class="btn" data-a="view-cert" data-i="'+i+'">View my certificate</button></div>':(!r_?(w_?'<div><button class="btn ghost" data-a="reflect" data-i="'+i+'">Fill in the Planning Reflection</button></div>':'<p class="muted" style="font-size:15px">Finish the video to unlock the reflection.</p>'):''))+'</div>';
-  return '<div><button class="back" data-a="back-workshops">All workshops</button></div>'
-   +'<div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:220px"><div class="eyebrow">'+w.m+' min · '+w.h+' PD hours</div><h1 style="margin-top:6px">'+esc(w.t)+'</h1></div>'
-   +'<button class="btn'+(w_?' ghost':'')+'" data-a="watch" data-i="'+i+'">'+(w_?tick+' Watched':'Mark as watched')+'</button></div>'
-   +'<div class="wgrid"><div class="stack" style="gap:20px">'+goalsCard+player
-   +(realUrl()?'':'<section class="panel k1"><div class="row" style="justify-content:space-between"><h2>Transcript</h2><button class="chip" aria-pressed="'+S.showOrig+'" data-a="orig">Show filler words</button></div><p class="muted" style="font-size:15px">Captions are written automatically from the audio and cleaned up, so filler words like um, uh and you know are removed. The timing stays the same.</p><div class="list" style="gap:2px">'+cues+'</div></section>')
-   +wsTry(w,i)
-   +'</div>'
-   +'<aside class="panel k1"><h2>Comments</h2>'+commentsHtml(w.c)+commentForm('workshop',i,'Ask a question or share what you tried')+'</aside></div>';
+  var sib=after(S.shops.length,i).filter(function(j){var x=S.shops[j];return !x.hid&&!x.nov});
+  return vidPage({back:['back-workshops','Back to Workshops'],title:w.t,meta:w.m+' min \u00b7 '+w.h+' PD hours',
+   btn:'<button class="btn ghost" data-a="watch" data-i="'+i+'">'+(w_?tick+' Watched':'Mark as watched')+'</button>',
+   player:player,side:GOALS[i]&&!realUrl()?goalsCard:'',talk:commentsHtml(w.c)+commentForm('workshop',i,'Ask a question or share what you tried'),
+   below:(realUrl()?'':'<section class="panel k1"><div class="row" style="justify-content:space-between"><h2>Transcript</h2><button class="chip" aria-pressed="'+S.showOrig+'" data-a="orig">Show filler words</button></div><div class="list" style="gap:2px">'+cues+'</div></section>')+wsTry(w,i),
+   more:moreRow('More workshops',sib.map(function(j){var x=S.shops[j];return vcard({a:'open-workshop',attrs:' data-i="'+j+'"',thumb:x.key,dur:x.m,t:x.t,cls:x.k})}))});
  }
  var F=[['all','All'],['todo','Not started'],['watched','Watched']];
  var vis=S.shops.map(function(w,i){return i}).sort(function(a,b){var OW=(MM.order&&MM.order.ws)||[],pp=function(i){var p=OW.indexOf(S.shops[i].key);return p<0?1e6:p};var f=function(i){return /^(ws|xw):/.test(S.shops[i].key||'')?0:1};return pp(a)-pp(b)||f(a)-f(b)||a-b}).filter(function(i){var w=S.shops[i];if(w.hid||w.nov)return false;return S.wf==='all'||(S.wf==='todo'&&!S.watched[i])||(S.wf==='watched'&&S.watched[i])});
@@ -726,12 +742,11 @@ function vLesson(){
  var l=LES[S.lesson],d=!!S.cdone[l.k],nx=LES.filter(function(x){return x.id>l.id&&req(x)})[0],m=COURSE.mods[l.mi];
  var hand=l.hand.length?l.hand.map(function(h){return '<div class="hand"><span class="n">'+esc(h[0])+'</span>'+(h[1]&&h[1]!=='File'?'<span class="badge">'+esc(h[1])+'</span>':'')+'<button class="btn ghost sm" data-a="dl-hand" data-u="'+esc(h[2]||'')+'">Download</button></div>'}).join(''):'<p class="muted">No handouts for this lesson.</p>';
  var banner=d?'<section class="panel k0" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><h3>Lesson complete</h3><p class="muted">'+(nx?'Next up: '+esc(nx.t):'That was the last lesson.')+'</p></div>'+(nx?'<button class="btn" data-a="c-open" data-i="'+nx.id+'">Next lesson</button>':'<button class="btn" data-a="c-back">Back to the course</button>')+'</section>':'';
- return '<div><button class="back" data-a="c-back">Back to the course</button></div>'
-  +'<div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:220px"><div class="eyebrow">Module '+(l.mi+1)+' · '+esc(m.t)+' · '+l.m+' min</div><h1 style="margin-top:6px">'+esc(l.t)+'</h1></div>'
-  +'<button class="btn'+(d?' ghost':'')+'" data-a="c-done">'+(d?tick+' Complete':'Mark as complete')+'</button></div>'
-  +'<div class="wgrid"><div class="stack" style="gap:20px">'+playerHtml()+'<div class="lnav">'+(l.id>0?'<button class="btn ghost sm" data-a="c-open" data-i="'+(l.id-1)+'">← Previous</button>':'<span></span>')+(nx?'<button class="btn ghost sm" data-a="c-open" data-i="'+nx.id+'">Next lesson →</button>':'')+'</div>'+banner+transcriptHtml()
-  +'<div class="card k2"><span class="cico">'+ic('dl')+'</span><h3>Handouts for this lesson</h3><div class="list">'+hand+'</div></div></div>'
-  +'<aside class="panel k1"><h2>Comments</h2>'+commentsHtml(S.ccm[l.k]||[])+commentForm('lesson',l.k,'Ask a question or share what you tried')+'</aside></div>';
+ return vidPage({back:['c-back','Back to the course'],title:l.t,meta:'Module '+(l.mi+1)+' \u00b7 '+esc(m.t)+' \u00b7 '+l.m+' min',
+  btn:'<button class="btn'+(d?' ghost':'')+'" data-a="c-done">'+(d?tick+' Complete':'Mark as complete')+'</button>',
+  player:playerHtml(),under:'<div class="lnav">'+(l.id>0?'<button class="btn ghost sm" data-a="c-open" data-i="'+(l.id-1)+'">\u2190 Previous</button>':'<span></span>')+(nx?'<button class="btn ghost sm" data-a="c-open" data-i="'+nx.id+'">Next lesson \u2192</button>':'')+'</div>',
+  side:l.hand.length?'<section class="kcard"><h2>Handouts for this lesson</h2><div class="list">'+hand+'</div></section>':'',
+  talk:commentsHtml(S.ccm[l.k]||[])+commentForm('lesson',l.k,'Ask a question or share what you tried'),below:banner+transcriptHtml()});
 }
 var LIB={
  ex:{t:'Exemplar lessons',d:'',items:[['Reading the text twice, Grade 3',26,'Grade 3'],['Annotating the end of week assessment, Grade 5',22,'Grade 5'],['Building a comparison grid, Grade 2',24,'Grade 2'],['Cut-up story sequencing, Grade 1',18,'Grade 1']]},
@@ -753,11 +768,12 @@ function bootBanner(){var n=bootN(),t=LIB.boot.items.length,all=n===t;
 function vLibVideo(){
  var it=libList()[S.li],key=LKEY(S.lib,S.li),d=!!S.ldone[key];
  var bk=S.lib==='aq'?['ask-back','Back to Ask Toluca']:S.lib==='qa'?['qa-back','Back to '+navLabel(S.from||'workshops')]:['l-back','Back to '+esc(WD('page.library.t','Teaching in Action'))];
- return '<div><button class="back" data-a="'+bk[0]+'">'+bk[1]+'</button></div>'
-  +'<div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1;min-width:220px"><div class="eyebrow">'+esc(LIB[S.lib].t)+(it[1]?' · '+it[1]+' min':'')+' · '+esc(it[2])+'</div><h1 style="margin-top:6px">'+esc(it[0])+'</h1></div>'
-  +'<button class="btn'+(d?' ghost':'')+'" data-a="l-done">'+(d?tick+' Watched':'Mark as watched')+'</button></div>'
-  +'<div class="wgrid"><div class="stack" style="gap:20px">'+playerHtml()+transcriptHtml()+''+(S.lib==='boot'?'':'<p class="muted" style="font-size:14px">This video is for learning from. It does not earn PD hours or a certificate.</p>')+(S.lib==='boot'?bootBanner():'')+'</div>'
-  +'<aside class="panel k1"><h2>Comments</h2>'+commentsHtml(S.lcm[key]||[])+commentForm('lib',key,'Ask a question or share what you tried')+'</aside></div>';
+ var L=libList(),more=S.lib==='ex'?after(L.length,S.li).map(function(j){var x=L[j];return vcard({a:'l-open',attrs:' data-i="'+j+'"',thumb:x[3]||S.lib+':'+j,dur:x[1],meta:x[2],t:x[0],cls:RK[j%5]})}):[];
+ return vidPage({back:bk,title:it[0],meta:(it[1]?it[1]+' min \u00b7 ':'')+esc(it[2]),
+  btn:'<button class="btn ghost" data-a="l-done">'+(d?tick+' Watched':'Mark as watched')+'</button>',
+  player:playerHtml(),under:S.lib==='boot'?'':'<p class="vnote">This video is for learning from. It does not earn PD hours or a certificate.</p>',
+  talk:commentsHtml(S.lcm[key]||[])+commentForm('lib',key,'Ask a question or share what you tried'),
+  below:transcriptHtml()+(S.lib==='boot'?bootBanner():''),more:moreRow('More lessons to watch',more)});
 }
 function vLibrary(){
  if(S.li!==null)return vLibVideo();
@@ -825,16 +841,13 @@ function vColl(){
  if(S.ep!==null&&c.items[S.ep]){var e=c.items[S.ep],ru=realUrl(),key=c.id+':'+e.id;
   var strs=(e.tr||[]).filter(function(n){return ST.some(function(s){return s.n===n})});
   var tryOn=!!c.front&&!c.inlib;
-  return '<div class="vp"><div>'+((S.fromTS||c.inlib)&&tsColl()>-1?'<button class="back" data-a="ts-back">Back to '+esc(COLLS[tsColl()].name)+'</button>':'<button class="back" data-a="e-back">Back to '+esc(c.name)+'</button>')+'</div><div><div class="eyebrow">'+esc(c.eyebrow||c.name)+'</div><h1>'+esc(e.t)+'</h1>'+(e.sub?'<p class="muted">'+esc(e.sub)+'</p>':'')+'</div>'
-   +(tryOn?tryStrip({id:'x:'+key,wn:vDone('cl:'+key)?1:0,wt:1,hasPlan:strs.length>0}):'')
-   +(ru?iframeHtml(ru):'')
-   +(e.url?'<div><a class="btn" href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.link||'Open')+'</a></div>':'')
-   +(tryOn?'<section class="panel k4"><h3>Key points</h3><div class="list">'+e.pts.map(function(p){return '<div class="pic">'+tick+'<span>'+esc(p)+'</span></div>'}).join('')+'</div></section>'
-     +tryBox({id:'x:'+key,name:e.t,wn:vDone('cl:'+key)?1:0,wt:1,vk:'cl:'+key,text:e.note,plans:strs,title:'Try it with your own unit'})
-    :((e.pts.length||e.note)?'<div class="grid">'+(e.pts.length?'<section class="panel k4"><h3>Key points</h3><div class="list">'+e.pts.map(function(p){return '<div class="pic">'+tick+'<span>'+esc(p)+'</span></div>'}).join('')+'</div></section>':'')+(e.note?'<section class="panel k0"><h3>Your connection</h3><p>'+esc(e.note)+'</p></section>':'')+'</div>':'')
-   +(strs.length?'<section class="panel hi k3"><h2>Strategies to try</h2><p class="muted" style="font-size:15px">Open one to plan it with your own content.</p><div class="row">'+strs.map(function(n){return '<button class="btn" data-a="srch" data-k="s" data-i="'+stIdx(n)+'">'+esc(n)+'</button>'}).join('')+'</div></section>':''))
-   +'<section class="panel k1"><h2>Talk about it</h2>'+commentsHtml(S.ecm[key]||[])+commentForm('coll',key,'What stood out, and what will you try?')+'</section>'
-   +(c.note?'<p class="muted" style="font-size:14px">'+esc(c.note)+'</p>':'')+'</div>';
+  var ts_=(S.fromTS||c.inlib)&&tsColl()>-1,sibs=after(c.items.length,+S.ep).map(function(j){var x=c.items[j];return vcard({a:'e-open',attrs:' data-i="'+j+'"',thumb:'cl:'+c.id+':'+x.id,t:x.t,cls:RK[j%5]})});
+  return vidPage({back:ts_?['ts-back','Back to '+esc(COLLS[tsColl()].name)]:['e-back','Back to '+esc(c.name)],title:e.t,meta:esc(c.eyebrow||c.name),sub:e.sub,
+   player:(ru?iframeHtml(ru):'')+(e.url?'<div style="margin-top:14px"><a class="btn" href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.link||'Open')+'</a></div>':''),
+   side:keyCard(e.pts)+(!tryOn&&e.note?'<section class="kcard"><h2>Your connection</h2><p>'+esc(e.note)+'</p></section>':'')+(tryOn?'':planCard(strs)),
+   talk:commentsHtml(S.ecm[key]||[])+commentForm('coll',key,'What stood out, and what will you try?'),
+   below:(tryOn?tryBox({id:'x:'+key,name:e.t,wn:vDone('cl:'+key)?1:0,wt:1,vk:'cl:'+key,text:e.note,plans:strs,title:'Try it with your own unit'}):'')+(c.note?'<p class="vnote">'+esc(c.note)+'</p>':''),
+   more:moreRow('More to watch',sibs)});
  }
  if(+S.view.slice(4)===tsColl())return vTS(c);
  return (c.intro?'<p class="muted pintro">'+esc(c.intro)+'</p>':'')
@@ -956,13 +969,13 @@ function vPathPage(){
  var p=PATHS[S.pv];if(!p){S.pv=null;S.view='workshops';return vWorkshops()}
  var si=S.pstep||0;if(si>=p.s.length)si=0;var x=p.s[si],n=pStepsDone(p),t=p.s.length,id='p:'+p.id,tc=tsColl();
  var back=(p.where==='strategies'&&tc>-1)?['coll'+tc,'Back to '+COLLS[tc].name]:['workshops','Back to Workshops'];
- var ru=realUrl(),wd=vDone(x.key);
+ HEAD={v:1};var ru=realUrl(),wd=vDone(x.key);
  var list='<nav class="pnav" aria-label="Videos in this path"><b>In this path · '+n+' of '+t+' watched</b>'+p.s.map(function(y,j){var d=vDone(y.key);return '<button class="pni'+(j===si?' on':'')+(d?' done':'')+'" data-a="path-step" data-i="'+j+'"'+(j===si?' aria-current="true"':'')+'><span class="tn">'+(d?tick:(j+1))+'</span><span>'+esc(stT(y))+'</span></button>'}).join('')+'<p class="muted" style="font-size:14px;margin:6px 4px 0">Each video also stays where it lives, so you can find it on its own too.</p></nav>';
  var cur='<div class="stack" style="gap:14px;flex:999 1 520px;min-width:0">'+(ru?iframeHtml(ru):'<section class="panel k3"><p>This video is not added yet.</p></section>')
   +'<div class="row" style="justify-content:space-between;align-items:center"><div><div class="eyebrow">Video '+(si+1)+' of '+t+(p.nopd?'':' · '+x.m+' min')+'</div><h2 style="margin:4px 0 0">'+esc(stT(x))+'</h2></div><button class="btn'+(wd?' ghost':'')+'" data-a="path-watched">'+(wd?tick+' Watched':'Mark as watched')+'</button></div></div>';
  return '<div><button class="back" data-a="go" data-v="'+back[0]+'">'+esc(back[1])+'</button></div>'
   +'<div class="ws-head '+fwK(p.eb)+'"><div class="eyebrow fwpill">'+esc(pMeta(p))+'</div><h1>'+esc(p.n)+'</h1>'+(p.d?'<p class="muted">'+esc(p.d)+'</p>':'')+'</div>'
-  +'<div class="pgrid">'+cur+list+'</div>'
+  +'<div class="pgrid'+tallCls()+'">'+cur+list+'</div>'
   +tryBox({id:id,name:p.n,wn:n,wt:t,text:p.tr,plans:p.plan?[p.plan]:[],doLab:p.where==='strategies'?'Do it with your class':'',title:p.where==='strategies'?'Try it with your own class':'Try it with your own unit'})
   +(n===t&&!p.nopd?'<section class="panel k5" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><h3>Path finished</h3><p class="muted">Your '+pHours(p)+' PD hours are ready.</p></div><button class="btn" data-a="pc-open" data-i="'+S.pv+'">View path certificate</button></section>':'')
   +'<section class="panel k1"><h2>Talk about it</h2>'+commentsHtml(S.pcm[p.id]||[])+commentForm('path',p.id,'What did you try, and how did it go?')+'</section>';
@@ -1149,7 +1162,7 @@ function vTS(c){
 }
 function aqList(){return LIB.aq.items.map(function(it,i){return {it:it,i:i,v:!!(MM.videos&&MM.videos[it[3]])}}).filter(function(x){return x.v||S.adm})}
 
-function render(){var pk=S._lk;render0();var mn=document.querySelector('#app main');if(mn){var mk=mn.getAttribute('data-k');if(mk===pk)mn.classList.add('still');S._lk=mk}initVideo();scheduleSave()}
+function render(){var pk=S._lk;render0();var mn=document.querySelector('#app main');if(mn){var mk=mn.getAttribute('data-k');if(mk===pk)mn.classList.add('still');S._lk=mk}initVideo();markTall();scheduleSave()}
 /* 0.23.0: the Lounge is drawn by the server (#lg-src) and moved into the page when its tab is open */
 function vLounge(){return hero('lounge','Lounge','Share what worked, ask for ideas and see what other teachers are trying.')+'<div id="lg-slot"></div>'}
 function lgMount(){var sl=$('#lg-slot');if(!sl)return;if(!window.__lg)window.__lg=document.querySelector('#lg-src .lg');if(!window.__lg)return;sl.appendChild(window.__lg);if(!window.__lgr){window.__lgr=1;var m=location.search.match(/[?&]lgr=(\d+)/);if(m){setTimeout(function(){var r=document.getElementById('reply-'+m[1]);if(r&&r.scrollIntoView)r.scrollIntoView({block:'center'})},60)}}}
