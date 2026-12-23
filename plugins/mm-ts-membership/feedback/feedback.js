@@ -55,27 +55,6 @@
       return '<section class="fb-card fb-done"><button type="button" class="fb-x fb-close" aria-label="Close">&times;</button>'+
         '<p class="fb-big">Thank you! This is exactly what I\'ll use to plan what comes next.</p></section>';
     }
-    if(view.kind==='swipe'){
-      return '<section class="fb-card fb-swipe-wrap" aria-label="Quick question">'+
-        '<div class="fb-swipe" tabindex="0">'+
-          '<button type="button" class="fb-x fb-skip" aria-label="Skip this one">&times;</button>'+
-          '<span class="fb-stamp fb-stamp-y">YES</span><span class="fb-stamp fb-stamp-n">NO</span>'+
-          '<p class="fb-kicker">Quick question</p>'+
-          '<p class="fb-statement">'+esc(view.t)+'</p>'+
-          '<div class="fb-row fb-yn"><button type="button" class="fb-no">&larr; No</button><button type="button" class="fb-yes">Yes &rarr;</button></div>'+
-          '<p class="fb-hint">Swipe right for yes, left for no</p>'+
-        '</div>'+(view.err?'<p class="fb-err">'+esc(view.err)+'</p>':'')+
-      '</section>';
-    }
-    if(view.kind==='swipe-done'){
-      var said=view.a==='y'?'yes':'no',line;
-      if(view.n>=5){
-        var same=view.a==='y'?view.pct:100-view.pct;
-        line='You said '+said+'. So did '+same+'% of Thinking Space members.';
-      }else line='You said '+said+'. You\'re one of the first to answer this one.';
-      return '<section class="fb-card fb-done"><button type="button" class="fb-x fb-close" aria-label="Close">&times;</button>'+
-        '<p class="fb-big">'+esc(line)+'</p><p class="fb-sub">Thank you. Every answer helps me decide what to make next.</p></section>';
-    }
     if(view.kind==='vote'){
       var v=S.vote;
       return '<section class="fb-card fb-vote" aria-label="Vote">'+
@@ -147,45 +126,6 @@
       };
     }
 
-    if(view.kind==='swipe'){
-      var card=node.querySelector('.fb-swipe');
-      var answer=function(a){
-        if(view.busy)return;view.busy=true;
-        var dir=a==='y'?1:a==='n'?-1:0;
-        if(dir){card.style.transition='transform .35s ease, opacity .35s ease';card.style.transform='translateX('+(dir*420)+'px) rotate('+(dir*18)+'deg)';card.style.opacity='0';}
-        var sid=view.id;
-        call('swipe',{sid:sid,a:a}).then(function(j){
-          if(!j||!j.ok)throw j;
-          if(a==='x'){view=null;}
-          else view={kind:'swipe-done',a:a,pct:j.pct,n:j.n};
-          setTimeout(function(){drawCard(true);},dir?300:0);
-        }).catch(function(e){
-          view={kind:'swipe',id:sid,t:S.swipe.t,err:(e&&e.message)||'That didn\'t save. Please try again.'};drawCard(true);
-        });
-      };
-      node.querySelector('.fb-yes').onclick=function(){answer('y');};
-      node.querySelector('.fb-no').onclick=function(){answer('n');};
-      node.querySelector('.fb-skip').onclick=function(){answer('x');};
-      card.addEventListener('keydown',function(e){if(e.key==='ArrowRight')answer('y');else if(e.key==='ArrowLeft')answer('n');});
-      var sx=null,dx=0,pid=null;
-      card.addEventListener('pointerdown',function(e){
-        if(e.target.closest('button'))return;
-        sx=e.clientX;dx=0;pid=e.pointerId;card.setPointerCapture&&card.setPointerCapture(pid);card.style.transition='none';
-      });
-      card.addEventListener('pointermove',function(e){
-        if(sx===null)return;dx=e.clientX-sx;
-        card.style.transform='translateX('+dx+'px) rotate('+(dx/20)+'deg)';
-        card.classList.toggle('lean-y',dx>40);card.classList.toggle('lean-n',dx<-40);
-      });
-      var end=function(){
-        if(sx===null)return;sx=null;
-        card.classList.remove('lean-y','lean-n');
-        if(dx>90)answer('y');else if(dx<-90)answer('n');
-        else{card.style.transition='transform .2s ease';card.style.transform='';}
-      };
-      card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end);
-    }
-
     if(view.kind==='vote'){
       node.querySelector('.fb-opts').addEventListener('click',function(e){
         var b=e.target.closest('.fb-opt-btn');if(!b)return;
@@ -203,6 +143,72 @@
         }).catch(function(e){view.err=(e&&e.message)||'That didn\'t save. Please try again.';drawCard(true);});
       };
     }
+  }
+
+  /* ---------- the swipe pop-up: photo cards, right for yes, left for no ---------- */
+  var PICS=['2026/10/toluca-rivers.webp','2026/12/build-a-sentence-reasons.jpg','2026/12/toluca-shared-writing-brainstorm.jpg','2026/12/base-ten-blocks-place-value.jpg'];
+  function openDeck(){
+    if(document.getElementById('fbdeck')||!document.querySelector('#app main.v-lobby')||document.querySelector('#app .qm'))return;
+    var L=S.deck.slice(),at=0,busy=false,bad=false,last=null,waits=[],back=document.activeElement;
+    var off=Math.floor(Date.now()/864e5)%PICS.length;
+    var box=el('<div id="fbdeck" tabindex="-1" role="dialog" aria-modal="true" aria-label="Quick questions"><div class="fd-in"><div class="fd-top"><span class="fd-n"></span><button type="button" class="fd-x" aria-label="Close">&times;</button></div><div class="fd-stack"></div><div class="fd-btns"><button type="button" class="fd-no" aria-label="No"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="fd-yes" aria-label="Yes"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z"/></svg></button></div><p class="fd-hint"><span class="fd-touch">Swipe right for yes, left for no</span><span class="fd-mouse">Tap the heart for yes or the X for no</span></p><button type="button" class="fd-skip">Skip this one</button></div></div>');
+    var stack=box.querySelector('.fd-stack'),cards=L.map(function(q,i){
+      var c=el('<div class="fd-card c'+((off+i)%3)+'"><div class="fd-pic"><img src="/wp-content/uploads/'+PICS[(off+i)%PICS.length]+'" alt="" draggable="false"></div><span class="fd-st y">YES</span><span class="fd-st n">NO</span><p>'+esc(q.t)+'</p></div>');
+      stack.insertBefore(c,stack.firstChild);drag(c);return c;});
+    var oldOv=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+    document.body.appendChild(box);place();
+    box.focus({preventScroll:true}); /* the pop-up itself, so neither answer looks picked already */
+    function place(){
+      cards.forEach(function(c,i){var d=i-at;if(d<0)return;c.style.transform='translateY('+Math.min(d,2)*22+'px) scale('+(1-Math.min(d,2)*.06)+')';c.setAttribute('aria-hidden',d?'true':'false');});
+      box.querySelector('.fd-n').textContent=(at+1)+' of '+L.length;
+    }
+    function shut(){
+      document.documentElement.style.overflow=oldOv;document.removeEventListener('keydown',keys);box.remove();
+      if(back&&back.focus)try{back.focus({preventScroll:true});}catch(e){}
+    }
+    function save(id,a){
+      var go=function(){return call('swipe',{sid:id,a:a},true).then(function(j){if(!j||!j.ok)throw j;return j;});};
+      waits.push(go().catch(go).then(function(j){last=j;},function(){bad=true;}));
+    }
+    function answer(a){
+      if(busy||at>=L.length)return;busy=true;
+      var c=cards[at],s=a==='y'?1:-1;save(L[at].id,a);
+      if(a!=='x')c.classList.add(a==='y'?'ly':'ln');c.style.transition='transform .38s ease-in, opacity .38s ease-in';
+      c.style.transform=a==='x'?'translateY(-40%) scale(.9)':'translate('+(s*130)+'%,-6%) rotate('+(s*22)+'deg)';c.style.opacity='0';
+      at++;
+      setTimeout(function(){c.style.visibility='hidden';busy=false;if(at<L.length)place();else done();},260);
+      if(at<L.length)place();
+    }
+    function done(){
+      box.classList.add('is-done');
+      Promise.all(waits).then(function(){
+        var big='Thank you!',sub='Your answers help me decide what to make next.';
+        if(bad)sub='One of those didn\'t save, so I\'ll ask it again another day.';
+        else if(last&&last.a!=='x'&&last.n>=5){var p=last.a==='y'?last.pct:100-last.pct;sub=p+'% of members said the same as you on that last one.';}
+        stack.innerHTML='<div class="fd-card fd-end" role="status"><p>'+big+'</p><span>'+sub+'</span></div>';
+        setTimeout(function(){if(box.parentNode)shut();},bad?4500:2800);
+      });
+    }
+    function drag(c){
+      var x0=null,y0=0,dx=0,t0=0;
+      c.addEventListener('pointerdown',function(e){if(busy||c!==cards[at])return;x0=e.clientX;y0=e.clientY;dx=0;t0=Date.now();try{c.setPointerCapture(e.pointerId);}catch(x){}c.style.transition='none';});
+      c.addEventListener('pointermove',function(e){if(x0===null)return;dx=e.clientX-x0;c.style.transform='translate('+dx+'px,'+(e.clientY-y0)*.25+'px) rotate('+dx/16+'deg)';c.classList.toggle('ly',dx>35);c.classList.toggle('ln',dx<-35);});
+      var up=function(e){if(x0===null)return;x0=null;var fast=Math.abs(dx)/Math.max(1,Date.now()-t0)>.5&&Math.abs(dx)>35;
+        if(e.type!=='pointercancel'&&(Math.abs(dx)>85||fast)){answer(dx>0?'y':'n');return;}
+        c.classList.remove('ly','ln');c.style.transition='transform .25s ease';c.style.transform='';};
+      c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+    }
+    function close(){if(at<L.length)call('later',{k:'deck'}).catch(function(){});shut();}
+    function keys(e){
+      if(e.key==='Escape')close();else if(e.key==='ArrowRight')answer('y');else if(e.key==='ArrowLeft')answer('n');
+      else if(e.key==='Tab'){var f=[].filter.call(box.querySelectorAll('button'),function(b){return b.offsetParent;});if(!f.length)return;var i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();}
+    }
+    document.addEventListener('keydown',keys);
+    box.querySelector('.fd-yes').onclick=function(){answer('y');};
+    box.querySelector('.fd-no').onclick=function(){answer('n');};
+    box.querySelector('.fd-skip').onclick=function(){answer('x');};
+    box.querySelector('.fd-x').onclick=close;
+    box.addEventListener('click',function(e){if(e.target===box)close();});
   }
 
   /* ---------- "More like this" heart under each video ---------- */
@@ -265,10 +271,10 @@
     S=j||{};
     (S.hearts||[]).forEach(function(k){hearts[k]=1;});
     if(S.show==='welcome')view={kind:'welcome'};
-    else if(S.show==='swipe'&&S.swipe)view={kind:'swipe',id:S.swipe.id,t:S.swipe.t};
     else if(S.show==='vote'&&S.vote)view={kind:'vote',p:null,o:''};
     else if(S.show==='winner'&&S.winner)view={kind:'winner'};
     mo.observe(document.getElementById('app'),{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
     tick();
+    if(S.deck&&S.deck.length)setTimeout(openDeck,1200);
   }).catch(function(){});
 })();

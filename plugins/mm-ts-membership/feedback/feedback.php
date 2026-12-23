@@ -2,7 +2,7 @@
 /**
  * The Thinking Space: member feedback (added Dec 10, 2026).
  *
- * Welcome card (once), a yes-or-no swipe card (at most once a day), a
+ * Welcome card (once), a swipe pop-up of up to three yes-or-no cards (once a day), a
  * "More like this" heart under videos, a monthly vote, quiet finish rates,
  * the Member pulse admin page and a Monday summary email.
  *
@@ -10,7 +10,7 @@
  * folder, so removing that line turns all of it off.
  */
 if(!defined('ABSPATH'))exit;
-define('MMTSFB_VER','1.0.7');
+define('MMTSFB_VER','1.1.0');
 
 /* ---------- settings and stored data ---------- */
 
@@ -163,33 +163,25 @@ function mmtsfb_all_meta($key){
 
 /* ---------- what a member gets on Home ---------- */
 
-function mmtsfb_next_statement($uid){
-  $sw=mmtsfb_meta($uid,'mmtsfb_swipes');
-  $skipped=null;
+/* The next few statements for the swipe pop-up: new ones first, then ones the member skipped. */
+function mmtsfb_deck($uid,$n=3){
+  $sw=mmtsfb_meta($uid,'mmtsfb_swipes');if(!is_array($sw))$sw=array();
+  $new=array();$again=array();
   foreach(mmtsfb_statements() as $id=>$txt){
-    if(!isset($sw[$id]))return array('id'=>$id,'t'=>$txt);
-    if($skipped===null&&is_array($sw[$id])&&$sw[$id]['a']==='x')$skipped=array('id'=>$id,'t'=>$txt);
+    if(!isset($sw[$id]))$new[]=array('id'=>$id,'t'=>$txt);
+    elseif(is_array($sw[$id])&&$sw[$id]['a']==='x')$again[]=array('id'=>$id,'t'=>$txt);
   }
-  return $skipped; /* a skipped one comes back only once all others are answered */
+  return array_slice($new?$new:$again,0,$n);
 }
 
+/* What Home gets: "deck" is the swipe pop-up (up to three cards, once a day), "show" is the one card that sits on the page. */
 function mmtsfb_state($uid){
-  $out=array('can'=>mmtsfb_can_see(),'show'=>'none','hearts'=>array());
+  $out=array('can'=>mmtsfb_can_see(),'show'=>'none','hearts'=>array(),'deck'=>array());
   if(!$out['can'])return $out;
   $out['hearts']=array_keys((array)mmtsfb_meta($uid,'mmtsfb_hearts'));
-  $today=mmtsfb_today();
-  $usedToday=(mmtsfb_meta($uid,'mmtsfb_day','')===$today);
-  $w=mmtsfb_meta($uid,'mmtsfb_welcome',null);
-  if(empty($w)){
-    /* "Not now" puts the welcome card away for two weeks. The one-tap questions carry on in the meantime. */
-    $wl=(int)mmtsfb_meta($uid,'mmtsfb_wlater',0);
-    if(!$wl||time()-$wl>14*DAY_IN_SECONDS){
-      $out['show']='welcome';$out['welcome']=mmtsfb_welcome_choices();
-      return $out;
-    }
-  }
+  if(mmtsfb_meta($uid,'mmtsfb_day','')!==mmtsfb_today())$out['deck']=mmtsfb_deck($uid);
   $v=mmtsfb_vote();
-  if(!empty($v['id'])&&!empty($v['open'])&&!$usedToday){
+  if(!empty($v['id'])&&!empty($v['open'])&&mmtsfb_meta($uid,'mmtsfb_vlater','')!==mmtsfb_today()){
     $mine=mmtsfb_meta($uid,'mmtsfb_vote_'.$v['id'],null);
     if(empty($mine)){
       $out['show']='vote';$out['vote']=array('id'=>$v['id'],'q'=>$v['q'],'opts'=>$v['opts']);
@@ -204,9 +196,11 @@ function mmtsfb_state($uid){
       return $out;
     }
   }
-  if(!$usedToday){
-    $n=mmtsfb_next_statement($uid);
-    if($n){$out['show']='swipe';$out['swipe']=$n;}
+  $w=mmtsfb_meta($uid,'mmtsfb_welcome',null);
+  if(empty($w)){
+    /* "Not now" puts the welcome card away for two weeks. */
+    $wl=(int)mmtsfb_meta($uid,'mmtsfb_wlater',0);
+    if(!$wl||time()-$wl>14*DAY_IN_SECONDS){$out['show']='welcome';$out['welcome']=mmtsfb_welcome_choices();}
   }
   return $out;
 }
@@ -258,7 +252,6 @@ function mmtsfb_r_welcome(WP_REST_Request $r){
   );
   if($w['grade']===''&&$w['hard']===''&&$w['like']==='')return new WP_Error('mmtsfb_empty','Pick at least one answer.',array('status'=>400));
   update_user_meta($uid,'mmtsfb_welcome',$w);
-  update_user_meta($uid,'mmtsfb_day',mmtsfb_today()); /* the swipe card starts on their next visit */
   return rest_ensure_response(array('ok'=>true,'saved'=>mmtsfb_meta($uid,'mmtsfb_welcome')));
 }
 
@@ -284,7 +277,6 @@ function mmtsfb_r_vote(WP_REST_Request $r){
   if($p===-1){if($o==='')return new WP_Error('mmtsfb_empty','Tell me what you would like.',array('status'=>400));}
   elseif(!isset($v['opts'][$p]))return new WP_Error('mmtsfb_bad','Pick one of the choices.',array('status'=>400));
   update_user_meta($uid,'mmtsfb_vote_'.$v['id'],array('p'=>$p,'o'=>$p===-1?$o:'','t'=>time()));
-  update_user_meta($uid,'mmtsfb_day',mmtsfb_today());
   return rest_ensure_response(array('ok'=>!empty(mmtsfb_meta($uid,'mmtsfb_vote_'.$v['id'],null))));
 }
 
@@ -294,10 +286,12 @@ function mmtsfb_r_winner(WP_REST_Request $r){
   return rest_ensure_response(array('ok'=>true));
 }
 
-/* "Not now" on the welcome card or the X on the vote: nothing more today. */
+/* Something was put away: the welcome card for two weeks, the vote or the swipe pop-up until tomorrow. */
 function mmtsfb_r_later(WP_REST_Request $r){
-  if((string)$r->get_param('k')==='welcome')update_user_meta(get_current_user_id(),'mmtsfb_wlater',time());
-  update_user_meta(get_current_user_id(),'mmtsfb_day',mmtsfb_today());
+  $uid=get_current_user_id();$k=(string)$r->get_param('k');
+  if($k==='welcome')update_user_meta($uid,'mmtsfb_wlater',time());
+  elseif($k==='vote')update_user_meta($uid,'mmtsfb_vlater',mmtsfb_today());
+  else update_user_meta($uid,'mmtsfb_day',mmtsfb_today()); /* the swipe pop-up was closed: nothing more today */
   return rest_ensure_response(array('ok'=>true));
 }
 
@@ -448,7 +442,7 @@ add_action('admin_init',function(){
   elseif($do==='clearvote'){delete_option('mmtsfb_vote');}
   elseif($do==='resetme'){
     $uid=get_current_user_id();
-    foreach(array('mmtsfb_welcome','mmtsfb_swipes','mmtsfb_day','mmtsfb_hearts','mmtsfb_winner_seen','mmtsfb_wlater','mmtsfb_prog') as $k)delete_user_meta($uid,$k);
+    foreach(array('mmtsfb_welcome','mmtsfb_swipes','mmtsfb_day','mmtsfb_hearts','mmtsfb_winner_seen','mmtsfb_wlater','mmtsfb_vlater','mmtsfb_prog') as $k)delete_user_meta($uid,$k);
     $v=mmtsfb_vote();if(!empty($v['id']))delete_user_meta($uid,'mmtsfb_vote_'.$v['id']);
     $msg='reset';
   }
