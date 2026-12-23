@@ -10,7 +10,7 @@
  * folder, so removing that line turns all of it off.
  */
 if(!defined('ABSPATH'))exit;
-define('MMTSFB_VER','0.28.0');
+define('MMTSFB_VER','1.0.6');
 
 /* ---------- settings and stored data ---------- */
 
