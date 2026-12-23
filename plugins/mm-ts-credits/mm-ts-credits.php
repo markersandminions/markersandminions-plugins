@@ -389,6 +389,8 @@ class MM_TS_Credits {
 			echo '<button type="button" class="button" style="border-radius:999px;" onclick="var b=this;navigator.clipboard.writeText(\'' . esc_js( $c['code'] ) . '\').then(function(){b.textContent=\'Copied\'})">Copy code</button></div>';
 		}
 		echo '</section>';
+		// Her My Account page is laid out in Elementor, so the card moves up under the account tiles, like the other cards do.
+		echo '<script>(function(){var c=document.querySelector(".mmtsc-mine"),t=document.querySelector(".mm-acct-cards");if(c&&t&&t.parentElement){t.parentElement.insertBefore(c,t.nextSibling)}})();</script>';
 	}
 
 	/** Only active subscriptions with a renewal coming up can take a credit. */

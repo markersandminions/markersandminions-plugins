@@ -437,6 +437,7 @@ function vidPage(o){
 function moreRow(name,cards){return cards.length?'<section class="hsec"><div class="hhd"><h2>'+esc(name)+'</h2></div><div class="vgrid g4">'+cards.slice(0,4).join('')+'</div></section>':''}
 /* The next few in a list, starting after the one that is open and going around to the start */
 function after(n,i){var o=[];for(var j=1;j<n;j++)o.push((i+j)%n);return o}
+function tsMore(cur){var L=tsItems(),at=-1;L.forEach(function(x,i){if(x.thumb===cur)at=i});return (at<0?L.map(function(x,i){return i}):after(L.length,at)).map(function(j){var x=L[j];return vcard({a:x.a,attrs:x.attrs,thumb:x.thumb,dur:x.dur,meta:x.meta,t:x.t,cls:RK[j%5]})})}
 function keyCard(pts){return pts.length?'<section class="kcard"><h2>Key points</h2><ul>'+pts.map(function(p){return '<li>'+tick+'<span>'+esc(p)+'</span></li>'}).join('')+'</ul></section>':''}
 function planCard(strs){return strs.length?'<section class="pcard2"><h2>Plan it with your class</h2><p>Open one and add your own content.</p>'+strs.map(function(n){return '<button class="plink" data-a="srch" data-k="s" data-i="'+stIdx(n)+'"><span>'+esc(n)+'</span><i aria-hidden="true">\u2192</i></button>'}).join('')+'</section>':''}
 
@@ -843,11 +844,11 @@ function vColl(){
   var tryOn=!!c.front&&!c.inlib;
   var ts_=(S.fromTS||c.inlib)&&tsColl()>-1,sibs=after(c.items.length,+S.ep).map(function(j){var x=c.items[j];return vcard({a:'e-open',attrs:' data-i="'+j+'"',thumb:'cl:'+c.id+':'+x.id,t:x.t,cls:RK[j%5]})});
   return vidPage({back:ts_?['ts-back','Back to '+esc(COLLS[tsColl()].name)]:['e-back','Back to '+esc(c.name)],title:e.t,meta:esc(c.eyebrow||c.name),sub:e.sub,
-   player:(ru?iframeHtml(ru):'')+(e.url?'<div style="margin-top:14px"><a class="btn" href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.link||'Open')+'</a></div>':''),
-   side:keyCard(e.pts)+(!tryOn&&e.note?'<section class="kcard"><h2>Your connection</h2><p>'+esc(e.note)+'</p></section>':'')+(tryOn?'':planCard(strs)),
+   player:ru?iframeHtml(ru):'',
+   side:keyCard(e.pts)+(!tryOn&&e.note?'<section class="kcard"><h2>Your connection</h2><p>'+esc(e.note)+'</p></section>':'')+(e.url?'<section class="pcard2 mint"><h2>Take it with you</h2><a class="plink" href="'+esc(e.url)+'" target="_blank" rel="noopener"><span>'+esc(e.link||'Open')+'</span><i aria-hidden="true">\u2192</i></a></section>':'')+(tryOn?'':planCard(strs)),
    talk:commentsHtml(S.ecm[key]||[])+commentForm('coll',key,'What stood out, and what will you try?'),
    below:(tryOn?tryBox({id:'x:'+key,name:e.t,wn:vDone('cl:'+key)?1:0,wt:1,vk:'cl:'+key,text:e.note,plans:strs,title:'Try it with your own unit'}):'')+(c.note?'<p class="vnote">'+esc(c.note)+'</p>':''),
-   more:moreRow('More to watch',sibs)});
+   more:moreRow('More to watch',ts_||+S.view.slice(4)===tsColl()?tsMore('cl:'+key):sibs)});
  }
  if(+S.view.slice(4)===tsColl())return vTS(c);
  return (c.intro?'<p class="muted pintro">'+esc(c.intro)+'</p>':'')

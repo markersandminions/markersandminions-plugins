@@ -801,7 +801,7 @@ main .vhd h1,main .ws-head h1{font-size:clamp(28px,3.2vw,38px);line-height:1.15;
 .tall .player.vid .pstage{aspect-ratio:9/16}
 .pgrid.tall>.stack{flex:0 1 400px!important}
 .kcard,.pcard2,.vtalk{border-radius:22px;padding:24px;min-width:0}
-.kcard{background:#FBEEB4}.pcard2{background:#FBD9E1}
+.kcard{background:#FBEEB4}.pcard2.mint{background:#CFE8E5}.pcard2.mint h2{margin-bottom:14px}a.plink{text-decoration:none}.pcard2{background:#FBD9E1}
 .vtalk{background:#FFFFFF;display:flex;flex-direction:column;gap:12px}
 .kcard h2,.pcard2 h2,.vtalk h2{font-size:22px;font-weight:700;margin:0}
 .kcard ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
