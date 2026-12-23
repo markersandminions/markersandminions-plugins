@@ -119,7 +119,7 @@
   function bindCard(node){
     node.querySelectorAll('.fb-close').forEach(function(b){b.onclick=function(){view=null;drawCard(true);};});
     node.querySelectorAll('.fb-later').forEach(function(b){b.onclick=function(){
-      call('later',{}).catch(function(){});
+      call('later',{k:view?view.kind:''}).catch(function(){});
       view=null;drawCard(true);
     };});
     var wc=node.querySelector('.fb-winclose');

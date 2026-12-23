@@ -860,11 +860,19 @@ function bdg(name){
  for(var i=0;i<BADGES.length;i++)if(ids.indexOf(BADGES[i].id)>-1)return '<span class="bd '+BADGES[i].k+'" title="'+esc(BADGES[i].how)+'">'+esc(BADGES[i].n)+'</span>';
  return '';
 }
+/* This month's store credit, with the member's own code. Without a code it explains when one arrives. */
+function creditCard(){
+ var c=MM.credit,shop='<a class="btn ghost" href="https://markersandminions.com/shop/" target="_blank" rel="noopener">Shop resources</a>';
+ if(!c)return '<section class="card cred"><h2>'+esc(WD('account.credit.t','Store credit'))+'</h2><p>'+esc(WD('account.credit.d','Your code arrives by email on your join day each month, works on one order and stays good until your next one arrives. If it has not come, ask Toluca and we will send it.'))+'</p><div>'+shop+'</div></section>';
+ var p=c.expires.split('-'),d=new Date(+p[0],p[1]-1,+p[2]).toLocaleDateString('en-US',{month:'long',day:'numeric'});
+ if(c.used)return '<section class="card cred"><h2>Your $'+esc(c.amount)+' store credit</h2><p>'+(c.applied?'This month\u2019s credit is set to come off your next subscription renewal.':'You\u2019ve used this month\u2019s credit.')+' Your next code will be here on '+d+'.</p><div>'+shop+'</div></section>';
+ return '<section class="card cred"><h2>Your $'+esc(c.amount)+' store credit</h2><p>Enter this code at checkout before '+d+'. It works on one order.</p><div class="row"><code class="ccode">'+esc(c.code)+'</code><button class="btn" data-a="copy-credit">Copy code</button>'+shop+'</div></section>';
+}
 function vAccount(){
  var an=S.plan==='annual';
  return hero('account','My account','Your membership, your monthly credit and your billing.')
   +'<div class="grid"><section class="card k5"><div class="eyebrow">Membership</div><h2>'+(an?'Annual member':'Monthly member')+'</h2><p>'+(an?'Your annual plan runs through the end of your year.':'Your monthly plan renews each month and you can cancel any time.')+((MM.links||{}).billing?' You can update your card, switch plans or cancel any time.':' Questions about billing? Ask Toluca.')+'</p><div class="row">'+((MM.links||{}).billing?'<a class="btn" href="'+esc(MM.links.billing)+'">Manage my membership</a>':'')+'<button class="btn ghost" data-a="go" data-v="ask">Ask about billing</button></div></section>'
-  +'<section class="card k2"><div class="eyebrow">'+esc(WD('account.credit.e','Your $10 credit this month'))+'</div><h2>'+esc(WD('account.credit.t','Store credit'))+'</h2><p>'+esc(WD('account.credit.d','Your code arrives by email on your join day each month, works on one order and stays good until your next one arrives. If it has not come, ask Toluca and we will send it.'))+'</p><div><a class="btn" href="https://markersandminions.com/shop/" target="_blank" rel="noopener">Shop resources</a></div></section></div>'
+  +creditCard()+'</div>'
   +'<section class="panel k2"><h3>Team search</h3><p class="muted" style="font-size:15px">Teachers can add you to a team only if you appear here. Your name is shown to other members when this is on.</p><div class="chips"><button class="chip" aria-pressed="'+!!S.vis+'" data-a="vis">'+(S.vis?'Visible in team search':'Hidden from team search')+'</button></div></section>'
   +'<section class="panel k2"><h3>Your badges</h3><p class="muted" style="font-size:15px">Badges show next to your name in comments and team spaces. Only your highest badge shows.</p><div class="chips"><button class="chip" aria-pressed="'+S.showB+'" data-a="showb">Show my badge next to my name</button><button class="chip" aria-pressed="'+S.shareP+'" data-a="sharep">Share my progress with my team leader</button></div><div class="grid">'+BADGES.map(function(b){var on=myBadges().indexOf(b.id)>-1;return '<div class="card '+b.k+'" style="opacity:'+(on?1:.55)+'"><span class="cico">'+ic(on?'badge':'lock')+'</span><b>'+esc(b.n)+'</b><span style="font-size:15px">'+(on?'Earned':esc(b.how))+'</span></div>'}).join('')+'</div></section>'
   +'<div><button class="btn ghost" data-a="signout">Sign out</button></div>';
@@ -1105,7 +1113,7 @@ function vLobby(){
  if(ld===od)ld='Everything here is self-paced, so take ten minutes or take the whole afternoon.';
  HEAD={x:'<section class="hhero"><div class="hl"><h1>Hi '+esc(helloName())+', what do you need today?</h1><p class="lede">'+esc(ld)+'</p>'+(S.quiz.step<QZ.length?'<button class="linkbtn" data-a="qz-start">Not sure? Take the 30-second quiz</button>':'')+'</div><div class="hph" aria-hidden="true">'+HPIC.hero.map(function(f){return '<img src="'+HPIC.up+f+'" alt="" onerror="this.remove()">'}).join('')+'</div></section>'
   +'<div class="doors">'+door('d1','strategies',HPIC.door[0],'Something for tomorrow','Print a strategy tonight and teach it in the morning.')+door('d2','workshops',HPIC.door[1],'Help planning a unit','Watch a unit get planned while you plan yours.')+door('d3',tc>-1?'coll'+tc:'library',HPIC.door[2],'A quick idea','Short videos you can finish on your lunch break.')+'</div>'};
- return homeBar()+printRow()+'<div id="fb-slot"></div>'+teachRow()+stepsBand()+creed();
+ return homeBar()+'<div id="fb-slot"></div>'+printRow()+teachRow()+stepsBand()+creed();
 }
 /* Home: Printables you can use tomorrow. One tile per strategy with a printable card and Show on Home ticked, newest first. */
 function printRow(){
@@ -1239,6 +1247,7 @@ document.addEventListener('click',function(e){
   render();window.scrollTo(0,0)}
  else if(a==='scr'){var sc=document.getElementById(i);if(sc)sc.scrollBy({left:(+v)*Math.max(280,sc.clientWidth*.8),behavior:'smooth'})}
  else if(a==='creed'){S.creed=v;render()}
+ else if(a==='copy-credit'){try{navigator.clipboard.writeText(MM.credit.code).then(function(){toast('Copied. Paste it at checkout.')},function(){toast('Press and hold the code to copy it.')})}catch(x){toast('Press and hold the code to copy it.')}}
  else if(a==='gs-open'){S.gso=!S.gso;if(!S.gso&&S.view==='first-two-weeks')S.view='lobby';render()}
  else if(a==='tsf'){S.tsf=i||'';render()}
  else if(a==='ts-open'){S.view='coll'+el.dataset.c;S.ep=+i;S.fromTS=1;P.t=0;render();window.scrollTo(0,0)}

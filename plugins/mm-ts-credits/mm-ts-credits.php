@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Thinking Space Monthly Credits
  * Description: Gives each active Thinking Space member (from Circle, or joined on the website) their own $10 store code every month on their join day. One code per paid month, stops when they cancel. Members with an auto renewing resource subscription can apply their monthly code to its next renewal instead ("Apply my monthly Thinking Space credit"), one credit per renewal, no stacking. The credit never works on The Thinking Space membership itself.
- * Version: 1.2.1
+ * Version: 1.3.0
  * Author: Markers and Minions
  */
 
@@ -27,6 +27,8 @@ class MM_TS_Credits {
 		add_action( 'woocommerce_subscription_details_after_subscription_table', array( __CLASS__, 'echo_box' ), 20 );
 		add_shortcode( 'mmtsc_apply_credit', array( __CLASS__, 'shortcode' ) );
 		add_filter( 'wcs_renewal_order_created', array( __CLASS__, 'add_to_renewal' ), 20, 2 );
+		// The member's own code on their My Account page.
+		add_action( 'woocommerce_account_dashboard', array( __CLASS__, 'echo_my_code' ), 1 );
 		// Refuse a credit code at checkout when the cart or order holds The Thinking Space membership.
 		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'block_membership_checkout' ), 20, 3 );
 		// Backup in case WP cron is not firing: run on any request if the last run is over 26 hours old.
@@ -329,6 +331,64 @@ class MM_TS_Credits {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * This month's code for one signed-in member, or null when there is none.
+	 * Codes are filed by email, so it looks under the login email, then under the billing email on the member's own
+	 * Thinking Space subscription (never one that belongs to another account).
+	 * Returns code, amount, expires (Y-m-d), used (bool) and applied (bool: waiting for a subscription renewal).
+	 */
+	public static function for_user( $user_id ) {
+		$u = $user_id ? get_userdata( $user_id ) : null;
+		if ( ! $u || ! class_exists( 'WC_Coupon' ) ) { return null; }
+		$emails = array( strtolower( trim( $u->user_email ) ) );
+		if ( function_exists( 'wcs_get_users_subscriptions' ) ) {
+			foreach ( (array) wcs_get_users_subscriptions( $user_id ) as $sub ) {
+				if ( ! self::is_membership( $sub ) ) { continue; }
+				$e     = strtolower( trim( (string) $sub->get_billing_email() ) );
+				$owner = $e ? get_user_by( 'email', $e ) : false;
+				if ( $e && ( ! $owner || (int) $owner->ID === (int) $user_id ) ) { $emails[] = $e; }
+			}
+		}
+		$log  = (array) get_option( self::OPT_LOG, array() );
+		$rows = array();
+		foreach ( array_unique( $emails ) as $e ) { foreach ( (array) ( $log[ $e ] ?? array() ) as $c ) { $rows[] = $c; } }
+		$today = ( new DateTime( 'today', new DateTimeZone( self::TZ ) ) )->format( 'Y-m-d' );
+		$best  = null;
+		foreach ( $rows as $c ) {
+			if ( empty( $c['code'] ) || empty( $c['expires'] ) || $c['expires'] <= $today ) { continue; }
+			$cp = new WC_Coupon( (int) ( $c['coupon_id'] ?? 0 ) );
+			if ( ! $cp->get_id() || strtolower( $cp->get_code() ) !== strtolower( $c['code'] ) ) { continue; }
+			$r = array(
+				'code'    => strtoupper( $c['code'] ),
+				'amount'  => self::money( $cp->get_amount() ),
+				'expires' => $c['expires'],
+				'used'    => $cp->get_usage_count() >= 1,
+				'applied' => ! empty( $c['applied'] ),
+				'issued'  => (string) ( $c['issued'] ?? '' ),
+			);
+			// A code that still works wins over a used one, then the newest.
+			if ( ! $best || ( $best['used'] && ! $r['used'] ) || ( $best['used'] === $r['used'] && $r['issued'] > $best['issued'] ) ) { $best = $r; }
+		}
+		return $best;
+	}
+
+	/** The credit card at the top of My Account. Nothing for someone without a code this month. */
+	public static function echo_my_code() {
+		$c = self::for_user( get_current_user_id() );
+		if ( ! $c ) { return; }
+		$until = date_i18n( 'F j', strtotime( $c['expires'] ) );
+		echo '<section class="mmtsc-mine" style="box-sizing:border-box;width:100%;flex:0 0 100%;background:#FBEEB4;border-radius:22px;padding:22px 24px;margin:0 0 24px;color:#1F2A2A;">';
+		echo '<h3 style="margin:0 0 6px;font-size:22px;color:#1F2A2A;">Your $' . esc_html( $c['amount'] ) . ' Thinking Space credit</h3>';
+		if ( $c['used'] ) {
+			echo '<p style="margin:0;">' . ( $c['applied'] ? 'This month\'s credit is set to come off your next subscription renewal.' : 'You\'ve used this month\'s credit.' ) . ' Your next code will be here on ' . esc_html( $until ) . '.</p>';
+		} else {
+			echo '<p style="margin:0 0 12px;">Enter this code at checkout before ' . esc_html( $until ) . '. It works on one order.</p>';
+			echo '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;"><code style="background:#fff;color:#1F2A2A;border-radius:12px;padding:10px 18px;font-size:22px;font-weight:700;letter-spacing:2px;">' . esc_html( $c['code'] ) . '</code>';
+			echo '<button type="button" class="button" style="border-radius:999px;" onclick="var b=this;navigator.clipboard.writeText(\'' . esc_js( $c['code'] ) . '\').then(function(){b.textContent=\'Copied\'})">Copy code</button></div>';
+		}
+		echo '</section>';
 	}
 
 	/** Only active subscriptions with a renewal coming up can take a credit. */

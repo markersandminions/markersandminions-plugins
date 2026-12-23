@@ -10,7 +10,7 @@
  * folder, so removing that line turns all of it off.
  */
 if(!defined('ABSPATH'))exit;
-define('MMTSFB_VER','1.0.6');
+define('MMTSFB_VER','1.0.7');
 
 /* ---------- settings and stored data ---------- */
 
@@ -181,8 +181,12 @@ function mmtsfb_state($uid){
   $usedToday=(mmtsfb_meta($uid,'mmtsfb_day','')===$today);
   $w=mmtsfb_meta($uid,'mmtsfb_welcome',null);
   if(empty($w)){
-    $out['show']='welcome';$out['welcome']=mmtsfb_welcome_choices();
-    return $out;
+    /* "Not now" puts the welcome card away for two weeks. The one-tap questions carry on in the meantime. */
+    $wl=(int)mmtsfb_meta($uid,'mmtsfb_wlater',0);
+    if(!$wl||time()-$wl>14*DAY_IN_SECONDS){
+      $out['show']='welcome';$out['welcome']=mmtsfb_welcome_choices();
+      return $out;
+    }
   }
   $v=mmtsfb_vote();
   if(!empty($v['id'])&&!empty($v['open'])&&!$usedToday){
@@ -291,7 +295,8 @@ function mmtsfb_r_winner(WP_REST_Request $r){
 }
 
 /* "Not now" on the welcome card or the X on the vote: nothing more today. */
-function mmtsfb_r_later(){
+function mmtsfb_r_later(WP_REST_Request $r){
+  if((string)$r->get_param('k')==='welcome')update_user_meta(get_current_user_id(),'mmtsfb_wlater',time());
   update_user_meta(get_current_user_id(),'mmtsfb_day',mmtsfb_today());
   return rest_ensure_response(array('ok'=>true));
 }
@@ -443,7 +448,7 @@ add_action('admin_init',function(){
   elseif($do==='clearvote'){delete_option('mmtsfb_vote');}
   elseif($do==='resetme'){
     $uid=get_current_user_id();
-    foreach(array('mmtsfb_welcome','mmtsfb_swipes','mmtsfb_day','mmtsfb_hearts','mmtsfb_winner_seen','mmtsfb_prog') as $k)delete_user_meta($uid,$k);
+    foreach(array('mmtsfb_welcome','mmtsfb_swipes','mmtsfb_day','mmtsfb_hearts','mmtsfb_winner_seen','mmtsfb_wlater','mmtsfb_prog') as $k)delete_user_meta($uid,$k);
     $v=mmtsfb_vote();if(!empty($v['id']))delete_user_meta($uid,'mmtsfb_vote_'.$v['id']);
     $msg='reset';
   }
