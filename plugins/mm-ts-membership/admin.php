@@ -227,18 +227,18 @@ document.getElementById("onlymiss").addEventListener("change",function(){var on=
 function mmtsm_ws_items(){
   $c=mmtsm_catalog();$out=array();$ov=mmtsm_ov();
   foreach($c['groups'] as $g){foreach($g['items'] as $it){if(strpos($it['k'],'ws:')===0||strpos($it['k'],'sw:')===0)$out[$it['k']]=array('t'=>$it['t'],'m'=>$it['m'],'base'=>1);}}
-  foreach(mmtsm_xws() as $i=>$x){if(empty($x['gone']))$out['xw:'.$i]=array('t'=>$x['t'],'m'=>$x['m'],'base'=>0,'d'=>$x['d']??'');}
+  foreach(mmtsm_xws() as $i=>$x){if(empty($x['gone']))$out['xw:'.$i]=array('t'=>$x['t'],'m'=>$x['m'],'base'=>0,'d'=>$x['d']??'','kind'=>$x['kind']??'');}
   return $out;
 }
 function mmtsm_page_ws(){
   $X=mmtsm_xws();$ov=mmtsm_ov();
   if(isset($_POST['mmtsm_xadd'])&&check_admin_referer('mmtsm_x')){
     $t=sanitize_text_field(wp_unslash($_POST['t']??''));
-    if($t!==''){$X[]=array('t'=>$t,'m'=>max(1,(int)($_POST['m']??30)),'d'=>sanitize_textarea_field(wp_unslash($_POST['d']??'')));update_option('mmtsm_xws',$X);echo '<div class="updated"><p>Added. Now choose its video under Videos and its handouts under Handouts.</p></div>';}
+    if($t!==''){$X[]=array('t'=>$t,'m'=>max(1,(int)($_POST['m']??30)),'d'=>sanitize_textarea_field(wp_unslash($_POST['d']??'')),'kind'=>($_POST['kind']??'')==='plan'?'plan':'full');update_option('mmtsm_xws',$X);echo '<div class="updated"><p>Added. Now choose its video under Videos and its handouts under Handouts.</p></div>';}
   }
   if(isset($_POST['mmtsm_xdel'])&&check_admin_referer('mmtsm_x')){$i=(int)$_POST['mmtsm_xdel'];if(isset($X[$i])){$X[$i]['gone']=1;update_option('mmtsm_xws',$X);}echo '<div class="updated"><p>Removed from members.</p></div>';}
   if(isset($_POST['mmtsm_osave'])&&check_admin_referer('mmtsm_x')){
-    $new=array();foreach(($_POST['o']??array()) as $k=>$f){$k=sanitize_text_field($k);$new[$k]=array('t'=>sanitize_text_field(wp_unslash($f['t']??'')),'m'=>max(0,(int)($f['m']??0)),'h'=>(float)($f['h']??0),'d'=>sanitize_textarea_field(wp_unslash($f['d']??'')),'g'=>sanitize_textarea_field(wp_unslash($f['g']??'')),'ord'=>(int)($f['ord']??0),'hide'=>!empty($f['hide']),'wb'=>esc_url_raw(trim(wp_unslash($f['wb']??''))));}
+    $new=array();foreach(($_POST['o']??array()) as $k=>$f){$k=sanitize_text_field($k);$new[$k]=array('t'=>sanitize_text_field(wp_unslash($f['t']??'')),'m'=>max(0,(int)($f['m']??0)),'h'=>(float)($f['h']??0),'d'=>sanitize_textarea_field(wp_unslash($f['d']??'')),'g'=>sanitize_textarea_field(wp_unslash($f['g']??'')),'ord'=>(int)($f['ord']??0),'hide'=>!empty($f['hide']),'wb'=>esc_url_raw(trim(wp_unslash($f['wb']??''))),'kind'=>in_array($f['kind']??'',array('full','plan'),true)?$f['kind']:'');}
     update_option('mmtsm_wsov',$new);$ov=$new;
     foreach($X as $i=>$x){if(isset($new['xw:'.$i])&&$new['xw:'.$i]['t']!==''){$X[$i]['t']=$new['xw:'.$i]['t'];if($new['xw:'.$i]['m'])$X[$i]['m']=$new['xw:'.$i]['m'];$X[$i]['d']=$new['xw:'.$i]['d'];}}
     update_option('mmtsm_xws',$X);echo '<div class="updated"><p>Saved. Members see the changes right away.</p></div>';
@@ -252,6 +252,8 @@ function mmtsm_page_ws(){
     echo '<label>Minutes<br><input type="number" style="width:100%" name="o['.esc_attr($k).'][m]" value="'.esc_attr(!empty($o['m'])?$o['m']:'').'" placeholder="'.(int)$it['m'].'"></label>';
     echo '<label>PD hours<br><input type="number" step="0.25" style="width:100%" name="o['.esc_attr($k).'][h]" value="'.esc_attr(!empty($o['h'])?$o['h']:'').'" placeholder="automatic"></label>';
     echo '<label>Order<br><input type="number" style="width:100%" name="o['.esc_attr($k).'][ord]" value="'.esc_attr(!empty($o['ord'])?$o['ord']:'').'" ></label></div>';
+    $kd=($o['kind']??'')?:(($it['kind']??'')?:(strpos($k,'sw:')===0?'plan':'full'));
+    echo '<p style="margin:12px 0 4px"><label>Kind<br><select name="o['.esc_attr($k).'][kind]"><option value="full"'.selected($kd,'full',false).'>Unit planning workshop (shows the workbook and the five steps)</option><option value="plan"'.selected($kd,'plan',false).'>Planning video (no workbook or steps)</option></select></label></p>';
     echo '<p style="margin:12px 0 4px"><label>Short description<br><textarea style="width:100%" rows="2" name="o['.esc_attr($k).'][d]">'.esc_textarea($o['d']??($it['d']??'')).'</textarea></label></p>';
     echo '<p style="margin:4px 0"><label>Learning goals (one per line, shown as "By the end you will be able to")<br><textarea style="width:100%" rows="3" name="o['.esc_attr($k).'][g]">'.esc_textarea($o['g']??'').'</textarea></label></p>';
     echo '<p style="margin:4px 0"><label>Thinking Workbook file address for this workshop (leave empty to use the one in Settings)<br><input type="text" style="width:100%" name="o['.esc_attr($k).'][wb]" value="'.esc_attr($o['wb']??'').'" placeholder="'.esc_attr(get_option('mmtsm_workbook','')).'"></label></p>';
@@ -259,7 +261,7 @@ function mmtsm_page_ws(){
   }
   echo '<p><button class="button button-primary button-hero" name="mmtsm_osave" value="1">Save workshops</button></p></form>';
   echo '<div class="mc"><h3>Add a new workshop</h3><form method="post">';wp_nonce_field('mmtsm_x');
-  echo '<p><label>Title<br><input type="text" name="t" size="70" placeholder="Breaking Down Unit 5"></label></p><p><label>Length in minutes<br><input type="number" name="m" value="40"></label></p><p><label>Short description<br><textarea name="d" rows="2" cols="70"></textarea></label></p><p><button class="button button-primary" name="mmtsm_xadd" value="1">Add workshop</button></p></form>';
+  echo '<p><label>Title<br><input type="text" name="t" size="70" placeholder="Breaking Down Unit 5"></label></p><p><label>Kind<br><select name="kind"><option value="full">Unit planning workshop (shows the workbook and the five steps)</option><option value="plan">Planning video (no workbook or steps)</option></select></label></p><p><label>Length in minutes<br><input type="number" name="m" value="40"></label></p><p><label>Short description<br><textarea name="d" rows="2" cols="70"></textarea></label></p><p><button class="button button-primary" name="mmtsm_xadd" value="1">Add workshop</button></p></form>';
   $any=false;foreach($X as $i=>$x){if(!empty($x['gone']))continue;$any=true;}
   if($any){echo '<h3>Remove an added workshop</h3>';foreach($X as $i=>$x){if(!empty($x['gone']))continue;echo '<form method="post" style="margin:6px 0">';wp_nonce_field('mmtsm_x');echo esc_html($x['t']).' <button class="button" name="mmtsm_xdel" value="'.$i.'" onclick="return confirm(\'Hide this workshop from members?\')">Remove</button></form>';}}
   echo '</div></div>';
