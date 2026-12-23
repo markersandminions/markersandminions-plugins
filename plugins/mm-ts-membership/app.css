@@ -696,7 +696,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:60
 @keyframes rdLine{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 
 /* ---------- 0.28.0: photo Home and warmer cards ---------- */
-.nav button{font-size:16px}
+@media (min-width:821px){.nav button{font-size:16px}}
 .head h1{font-size:clamp(32px,3.6vw,42px);font-weight:700;letter-spacing:-.02em}
 .head p{font-size:18px}
 .tabs button{font-size:17px}
@@ -801,6 +801,7 @@ main.v-lobby{gap:0;padding-top:20px}
 #fb-slot{margin-top:44px}
 @media (max-width:1000px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:820px){
+ .nav{gap:2px}.nav button{font-size:14px}
  .hhero{grid-template-columns:minmax(0,1fr)}.hhero .hl{padding-bottom:20px}.hph{display:none}
  .doors{grid-template-columns:minmax(0,1fr);gap:12px}
  .door{flex-direction:row;align-items:stretch}.dph{flex:none;width:108px;height:auto;min-height:112px;position:relative}.dph img{position:absolute;inset:0}
