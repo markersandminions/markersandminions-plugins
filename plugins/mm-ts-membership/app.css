@@ -891,5 +891,5 @@ main.still *,main.still{animation:none!important}
 /* 0.28.4: Workshops in two groups, and the small box under a planning video */
 .wsec{margin-top:8px}.wsec+.wsec{margin-top:52px}
 .wsh{margin:0 0 18px}.wsh h2{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em}.wsh p{margin:4px 0 0;font-size:18px;color:#4F5D5D}
-.tbox.pvbox{padding:14px}
+.tbox.pvbox{padding:0;border:0;background:none;box-shadow:none}.pvbox .wrow{background:#fff;padding:20px 24px;border-radius:20px}
 @media(max-width:700px){.wsec+.wsec{margin-top:40px}.wsh h2{font-size:24px}}
