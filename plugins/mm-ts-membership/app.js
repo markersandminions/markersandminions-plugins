@@ -1099,7 +1099,7 @@ function newCard(){var R=[],tc=tsColl();
    Photos of Toluca's own videos are picked by their Bunny video id, so each one opens the video it shows. A video that is hidden or removed is skipped. */
 var HPIC={up:'/wp-content/uploads/2026/12/',hero:['toluca-shared-writing-brainstorm.jpg','build-a-sentence-reasons.jpg'],
  door:['fbda2ec5-08c6-446e-8dd7-d5082615b293','09936f4c-906d-4e78-934c-4bbe56c5f227','2f9508f8-81cd-4412-8f92-9f297242f732'],unit:'94ce1e49-8d82-4310-8627-b78f438723bb',
- teach:['6f28716e-3107-4ac2-8817-706004c7166a','0ed0ec12-13e0-4762-aab4-790eb97e15e0','5057e751-b6a6-4092-a1c2-9e348bf49608','161637fa-434b-439f-81fe-2aa7904f1fb9']};
+ teach:['c5757e14-f55c-4a32-835d-7ddf85e556d1','0ed0ec12-13e0-4762-aab4-790eb97e15e0','5057e751-b6a6-4092-a1c2-9e348bf49608','161637fa-434b-439f-81fe-2aa7904f1fb9']};
 function guidKey(g){var T=MM.thumbs||{};for(var k in T)if(String(T[k]).indexOf(g)>-1&&keyOpen(k))return k;return ''}
 function guidPic(g){var T=MM.thumbs||{};for(var k in T)if(String(T[k]).indexOf(g)>-1)return '<img src="'+esc(T[k])+'" alt="" onerror="this.remove()">';return ''}
 function helloName(){var n=first(S.user);return n.length>2&&n===n.toUpperCase()?n.charAt(0)+n.slice(1).toLowerCase():n}
