@@ -457,21 +457,25 @@ function vWorkshops(){
   var pd='<div class="card k5"><span class="cico">'+ic('badge')+'</span><h3>PD certificate</h3><p>'+w.h+' PD hours. Finish the video and complete the Planning Reflection to earn it.</p>'
    +'<div class="list"><div class="pic">'+(w_?tick:'<span class="muted">○</span>')+'<span>Watched the workshop</span></div><div class="pic">'+(r_?tick:'<span class="muted">○</span>')+'<span>Planning Reflection done</span></div></div>'
    +(w_&&r_?'<div><button class="btn" data-a="view-cert" data-i="'+i+'">View my certificate</button></div>':(!r_?(w_?'<div><button class="btn ghost" data-a="reflect" data-i="'+i+'">Fill in the Planning Reflection</button></div>':'<p class="muted" style="font-size:15px">Finish the video to unlock the reflection.</p>'):''))+'</div>';
-  var sib=after(S.shops.length,i).filter(function(j){var x=S.shops[j];return !x.hid&&!x.nov});
-  return vidPage({back:['back-workshops','Back to Workshops'],title:w.t,meta:w.m+' min \u00b7 '+w.h+' PD hours',
+  var pv=isPlanVid(w),sib=after(S.shops.length,i).filter(function(j){var x=S.shops[j];return !x.hid&&!x.nov&&isPlanVid(x)===pv});
+  return vidPage({back:['back-workshops','Back to Workshops'],title:w.t,meta:(pv?'Planning video':'Unit planning workshop')+' \u00b7 '+w.m+' min \u00b7 '+w.h+' PD hours',
    btn:'<button class="btn ghost" data-a="watch" data-i="'+i+'">'+(w_?tick+' Watched':'Mark as watched')+'</button>',
    player:player,side:GOALS[i]&&!realUrl()?goalsCard:'',talk:commentsHtml(w.c)+commentForm('workshop',i,'Ask a question or share what you tried'),
    below:(realUrl()?'':'<section class="panel k1"><div class="row" style="justify-content:space-between"><h2>Transcript</h2><button class="chip" aria-pressed="'+S.showOrig+'" data-a="orig">Show filler words</button></div><div class="list" style="gap:2px">'+cues+'</div></section>')+wsTry(w,i),
-   more:moreRow('More workshops',sib.map(function(j){var x=S.shops[j];return vcard({a:'open-workshop',attrs:' data-i="'+j+'"',thumb:x.key,dur:x.m,t:x.t,cls:x.k})}))});
+   more:moreRow(pv?'More planning videos':'More unit planning workshops',sib.map(function(j){var x=S.shops[j];return vcard({a:'open-workshop',attrs:' data-i="'+j+'"',thumb:x.key,dur:x.m,t:x.t,cls:x.k})}))});
  }
  var F=[['all','All'],['todo','Not started'],['watched','Watched']];
  var vis=S.shops.map(function(w,i){return i}).sort(function(a,b){var OW=(MM.order&&MM.order.ws)||[],pp=function(i){var p=OW.indexOf(S.shops[i].key);return p<0?1e6:p};var f=function(i){return /^(ws|xw):/.test(S.shops[i].key||'')?0:1};return pp(a)-pp(b)||f(a)-f(b)||a-b}).filter(function(i){var w=S.shops[i];if(w.hid||w.nov)return false;return S.wf==='all'||(S.wf==='todo'&&!S.watched[i])||(S.wf==='watched'&&S.watched[i])});
  var qcards=LIB.qa.items.map(function(it,qi){return {it:it,qi:qi}}).filter(function(x){if(x.it[5])return false;var d=!!S.ldone[LKEY('qa',x.qi)];return S.wf==='all'||(S.wf==='todo'&&!d)||(S.wf==='watched'&&d)});
+ var card=function(i){var w=S.shops[i],st=S.watched[i]&&S.reflected[i]?'Done':S.watched[i]?'Watched':'Not started';
+   return vcard({a:'open-workshop',attrs:' data-i="'+i+'"',thumb:w.key,dur:w.m,meta:w.h+' PD hours'+(w.hand.length?' · '+w.hand.length+' handout'+(w.hand.length===1?'':'s'):''),t:w.t,cls:w.k,st:(st==='Not started'?'':tick+' ')+st})};
+ var full=vis.filter(function(i){return !isPlanVid(S.shops[i])}),pv=vis.filter(function(i){return isPlanVid(S.shops[i])});
+ var sec=function(t,d,h){return h?'<section class="wsec"><div class="wsh"><h2>'+t+'</h2><p>'+d+'</p></div><div class="vgrid">'+h+'</div></section>':''};
  return setFilter('wf',F,S.wf,'Show')
-  +'<div class="vgrid">'+vis.map(function(i){var w=S.shops[i],full=/^(ws|xw):/.test(w.key||''),st=S.watched[i]&&S.reflected[i]?'Done':S.watched[i]?'Watched':'Not started';
-   return vcard({a:'open-workshop',attrs:' data-i="'+i+'"',thumb:w.key,dur:w.m,tag:full?'Full workshop':'',meta:w.h+' PD hours'+(w.hand.length?' · '+w.hand.length+' handout'+(w.hand.length===1?'':'s'):''),t:w.t,cls:w.k,st:(st==='Not started'?'':tick+' ')+st})}).join('')
-   +qcards.map(function(x){var d=!!S.ldone[LKEY('qa',x.qi)];return vcard({a:'qa-open',attrs:' data-i="'+x.qi+'"',thumb:x.it[3],dur:x.it[1],meta:'Quick coaching',t:x.it[0],cls:'k3',st:d?tick+' Watched':'Not watched'})}).join('')
-   +((vis.length||qcards.length)?'':'<p class="muted">Nothing here yet.</p>')+'</div>'+pathRow('wp','Short on time?','Start with a path','workshops');
+  +sec('Unit planning workshops','Plan a whole unit with me, one step at a time.',full.map(card).join(''))
+  +sec('Planning videos','Shorter videos on one part of planning.',pv.map(card).join('')
+   +qcards.map(function(x){var d=!!S.ldone[LKEY('qa',x.qi)];return vcard({a:'qa-open',attrs:' data-i="'+x.qi+'"',thumb:x.it[3],dur:x.it[1],meta:'Quick coaching',t:x.it[0],cls:'k3',st:d?tick+' Watched':'Not watched'})}).join(''))
+  +((vis.length||qcards.length)?'':'<p class="muted">Nothing here yet.</p>')+pathRow('wp','Short on time?','Start with a path','workshops');
 }
 
 function vStrategies(){
@@ -986,7 +990,12 @@ function resumeT(){
  for(var j=0;j<PATHS.length;j++){var p=PATHS[j],n=pStepsDone(p);if(n&&!pTried('p:'+p.id))return {lab:p.n+' · '+n+' of '+p.s.length+' watched',a:'path-open',i:j}}
  return null;
 }
+/* 0.28.4: a workshop is either a full unit planning workshop (workbook and the five framework steps under the video)
+   or a planning video (one part of planning, so neither shows). The short "sw" ones are planning videos unless the
+   Kind menu under Workshops in the dashboard says otherwise. */
+function isPlanVid(w){return w.kind?w.kind==='plan':!/^(ws|xw):/.test(w.key||'')}
 function wsTry(w,i){
+ if(isPlanVid(w))return planVidBox(w,i);
  var fw=['Understand','Diagnose','Curate','Design','Refine'],dn=fw.filter(function(f,j){return S.ps['w:'+w.key+':'+j]}).length,wb=!!S.ps['wb:'+w.key],w_=S.watched[i],r_=S.reflected[i],n=0;
  var num=function(d){n++;return '<span class="tn">'+(d?tick:n)+'</span>'};
  var r1='<div class="wrow'+(wb?' done':'')+'">'+num(wb)+'<div class="wrb"><b>Download The Thinking Workbook</b><span class="muted">One page per step, so you always know which page goes with the part of the video you are on.</span></div><button class="btn ghost sm" data-a="dl-workbook" data-k="'+esc(w.key)+'">'+ic('dl',16)+' '+(wb?'Download again':'Download')+'</button></div>';
@@ -996,6 +1005,14 @@ function wsTry(w,i){
  var r4='<div class="wrow'+(r_?' done':'')+'">'+num(r_)+'<div class="wrb"><b>Fill in your Planning Reflection</b><span class="muted">'+(r_?'Done. Your '+w.h+' PD hours are ready.':w_?'It takes about three minutes and finishes your '+w.h+' PD hours.':'Opens when you finish watching the video, and it finishes your '+w.h+' PD hours.')+'</span></div>'
   +(r_?'<button class="btn" data-a="view-cert" data-i="'+i+'">View my certificate</button>':w_?'<button class="btn" data-a="reflect" data-i="'+i+'">Open the reflection</button>':'<button class="btn" disabled>'+ic('lock',18)+' Locked</button>')+'</div>';
  return '<section class="tbox"><div><h2>Plan your unit alongside this one</h2><p class="lede">Pause the video at each step and fill in that page of The Thinking Workbook with your own unit, then finish with the Planning Reflection to get your certificate.</p></div><div class="stack" style="gap:12px">'+r1+r2+r3+r4+'</div></section>';
+}
+/* Under a planning video: its handouts, if it has any, and the reflection for the PD hours */
+function planVidBox(w,i){
+ var w_=S.watched[i],r_=S.reflected[i];
+ var h=w.hand.length?'<div class="wrow"><div class="wrb"><b>Handouts for this video</b></div><div class="hrow">'+w.hand.map(function(h){return '<button class="btn ghost sm" data-a="dl-hand" data-u="'+esc(h[2]||'')+'">'+ic('dl',16)+' '+esc(h[0])+'</button>'}).join('')+'</div></div>':'';
+ var r='<div class="wrow'+(r_?' done':'')+'"><div class="wrb"><b>Want the PD hours?</b><span class="muted">'+(r_?'Done. Your '+w.h+' PD hours are ready.':w_?'Fill in a short Planning Reflection. It takes about three minutes.':'A short Planning Reflection opens when you finish watching.')+'</span></div>'
+  +(r_?'<button class="btn" data-a="view-cert" data-i="'+i+'">View my certificate</button>':w_?'<button class="btn" data-a="reflect" data-i="'+i+'">Open the reflection</button>':'<button class="btn" disabled>'+ic('lock',18)+' Locked</button>')+'</div>';
+ return '<section class="tbox pvbox"><div class="stack" style="gap:12px">'+h+r+'</div></section>';
 }
 function vTried(){
  var d=S.tf,mine=S.tried.filter(function(t){return t.me});
@@ -1408,10 +1425,10 @@ window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(
  var list=ws.map(function(it,i){return mk(it,i,'A full planning workshop. Pause to try each step with your own lesson.')});
  var sws=sw.map(function(it,i){var w=mk(it,3+i,'A short lesson from the workshop series.');if(!vd[it.k])w.nov=true;return w});
  list=list.concat([sws[0]||{t:'',key:'none:0',m:10,h:.25,k:'k3',d:'',hand:[],c:[],nov:true},sws[1]||{t:'',key:'none:1',m:10,h:.25,k:'k3',d:'',hand:[],c:[],nov:true},boot,sws[2]||{t:'',key:'none:2',m:10,h:.25,k:'k3',d:'',hand:[],c:[],nov:true}]);
- (MM.xws||[]).forEach(function(x,i){if(x.gone)return;var w=mk({t:x.t,k:'xw:'+i,m:x.m},i,x.d||'A full planning workshop. Pause to try each step with your own lesson.');if(!vd['xw:'+i])w.nov=true;list.push(w)});
+ (MM.xws||[]).forEach(function(x,i){if(x.gone)return;var w=mk({t:x.t,k:'xw:'+i,m:x.m},i,x.d||'A full planning workshop. Pause to try each step with your own lesson.');if(x.kind)w.kind=x.kind;if(!vd['xw:'+i])w.nov=true;list.push(w)});
  list.forEach(function(w){w.hand=(hd[w.key]||[]).map(function(h){return [h.n,h.ty,h.u]})});
  var OV=MM.wsov||{};
- list.forEach(function(w){var o=OV[w.key];if(!o)return;if(o.t)w.t=o.t;if(o.m){w.m=+o.m;w.h=Math.max(.25,Math.round(w.m/15)/4)}if(o.h)w.h=+o.h;if(o.d)w.d=o.d;if(o.hide)w.nov=true});
+ list.forEach(function(w){var o=OV[w.key];if(!o)return;if(o.t)w.t=o.t;if(o.m){w.m=+o.m;w.h=Math.max(.25,Math.round(w.m/15)/4)}if(o.h)w.h=+o.h;if(o.d)w.d=o.d;if(o.kind)w.kind=o.kind;if(o.hide)w.nov=true});
  S.shops=list;
  Object.keys(GOALS).forEach(function(k){delete GOALS[k]});
  list.forEach(function(w,i){var o=OV[w.key];if(o&&o.g){var g=o.g.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);if(g.length)GOALS[i]=g}});
