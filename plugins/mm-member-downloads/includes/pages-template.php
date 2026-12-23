@@ -226,93 +226,89 @@ $blog     = mmmd_pages_utm( get_permalink( get_option( 'page_for_posts' ) ), 'bl
 
 <?php elseif ( 'homeschool' === $which ) : ?>
 <?php
+/* Photo layout, Dec 23 2026 (Toluca OKed the draft). Order: photos, Daily Quest, sign up, posts, resources. */
 $hs_dq    = mmmd_pages_utm( '/daily-quest-for-families/', 'daily_quest' );
 $hs_cat   = mmmd_pages_utm( '/category/homeschool/', 'homeschool_blog' );
 $hs_posts = get_posts( array( 'category' => 2895, 'numberposts' => 6, 'post_status' => 'publish', 'fields' => 'ids' ) );
 // Resources that work at home without a classroom or a particular curriculum.
 $hs_prods = array( 3265, 3321, 2897, 39950, 38852, 35357 );
+$hs_up    = content_url( '/uploads/2026/12/' );
+$hs_tabs  = array(
+	array( 'dq-kid-home.jpg', 'A new quest every day', 'Six to eight short tasks picked for your kid, plus a dragon to raise with the stars they earn.' ),
+	array( 'dq-passage.jpg', 'Real science and social studies', 'Passages with real photos, so they learn something new while they practice reading.' ),
+	array( 'dq-writing-feedback-1.jpg', 'Writing feedback right away', 'Kids see what’s working and one next step while the writing is still fresh.' ),
+	array( 'dq-spot-the-trick-1.jpg', 'Spot the Trick', 'Mini lessons on checking the claims they see online.' ),
+);
 ?>
- <section class="mmp-hero">
-  <div class="mmb-wrap mmp-hero-in mmp-center">
-   <div class="mmp-hero-txt">
-    <span class="mmb-eye">For homeschool families</span>
-    <h1>Reading and writing that fits your homeschool day</h1>
-    <p class="mmp-lead">I&#8217;m Toluca, a former classroom teacher and a homeschool mom to two girls. This is where you&#8217;ll find Daily Quest, my daily reading and writing program for kids, plus simple ideas and resources for teaching English language arts at home.</p>
-    <div class="mmp-btns"><a class="mmb-btn" href="<?php echo esc_url( $hs_dq ); ?>">Try Daily Quest for $1</a><a class="mmb-btn line" href="#mmhs-join">Get homeschool ideas by email</a></div>
-   </div>
+<div class="hsx">
+ <section class="hero">
+  <div>
+   <span class="eye">For homeschool families</span>
+   <h1>Reading and writing that fits your homeschool day</h1>
+   <p>I’m Toluca, a former classroom teacher who homeschools her two girls. Come see what we’re working on at our house, and try Daily Quest, my daily reading and writing program for kids.</p>
+   <div class="btns"><a class="b" href="<?php echo esc_url( $hs_dq ); ?>">Try Daily Quest for $1</a><a class="b l" href="#hsx-blog">See what we’re doing</a></div>
+  </div>
+  <div class="pics">
+   <img src="<?php echo esc_url( mmhs_photo_url( 'toluca-shared-writing-brainstorm.jpg' ) ); ?>" alt="Toluca teaching a shared writing lesson at home">
+   <img src="<?php echo esc_url( mmhs_photo_url( 'winn-dixie-character-chart.jpg' ) ); ?>" alt="A child writing on a novel study chart">
+   <img src="<?php echo esc_url( mmhs_photo_url( 'base-ten-blocks-place-value.jpg' ) ); ?>" alt="A child building numbers with base ten blocks">
   </div>
  </section>
 
- <section class="mmb-sec">
-  <div class="mmb-wrap">
-   <h2 class="mmb-h2">Daily Quest: a little reading and writing quest every day</h2>
-   <p class="mmhs-sub">Your kid gets a fresh set of 6 to 8 short tasks each day (spelling, grammar, reading, writing and more) that adjusts to where they really are. It&#8217;s for grades 1 to 8.</p>
-   <div class="mmp-cards">
-    <div class="mmp-card"><span class="mmp-ico">&#127919;</span><strong>Built around your kid</strong><span>When a skill gets easy it moves up, and tricky skills come back more often. Passages can be themed around what they love.</span></div>
-    <div class="mmp-card"><span class="mmp-ico">&#9997;&#65039;</span><strong>Writing feedback right away</strong><span>Kids see what&#8217;s working, one next step to try and a sentence they could add, while the writing is still fresh.</span></div>
-    <div class="mmp-card"><span class="mmp-ico">&#128202;</span><strong>A grown-up dashboard</strong><span>See what your kid did each day, plus fall, winter and spring checkpoints in the same format each time.</span></div>
-    <div class="mmp-card"><span class="mmp-ico">&#128009;</span><strong>A reason to come back</strong><span>Kids earn stars to raise their own dragon, and siblings can cheer each other on.</span></div>
-   </div>
-   <div class="mmhs-price">
-    <p><strong>$10 a month or $99 a year.</strong> Both plans start with a $1 first day, so your kid can try a real quest first.</p>
-    <a class="mmb-btn" href="<?php echo esc_url( $hs_dq ); ?>">See how Daily Quest works</a>
+ <section class="dq">
+  <div>
+   <span class="eye">Daily Quest, grades 1 to 8</span>
+   <h2>A little reading and writing quest every day</h2>
+   <div class="tabs">
+   <?php foreach ( $hs_tabs as $i => $t ) : ?>
+    <button type="button"<?php echo $i ? '' : ' class="on"'; ?>><b><?php echo esc_html( $t[1] ); ?></b><span><?php echo esc_html( $t[2] ); ?></span></button>
+   <?php endforeach; ?>
    </div>
   </div>
+  <div class="scr">
+   <?php foreach ( $hs_tabs as $i => $t ) : ?>
+   <img src="<?php echo esc_url( $hs_up . $t[0] ); ?>"<?php echo $i ? ' loading="lazy"' : ' class="on"'; ?> alt="<?php echo esc_attr( $t[1] ); ?> screen in Daily Quest" width="818" height="784">
+   <?php endforeach; ?>
+  </div>
  </section>
+ <div class="bar"><p><b>$10 a month or $99 a year.</b> Both plans start with a $1 first day, and you get a grown-up dashboard to see how it’s going.</p><a class="b" href="<?php echo esc_url( $hs_dq ); ?>">See how Daily Quest works</a></div>
 
- <section class="mmb-band mmhs-band" id="mmhs-join">
-  <div class="mmb-wrap mmb-band-in">
-   <div><span class="mmb-eye">From our homeschool to yours</span><h2>Come homeschool along with us</h2><p>Let’s keep in touch! I’ll share how I’m managing homeschool with my girls, the fun units we’re doing, and the lessons I’m trying out, including what works and what flops.</p></div>
-   <div class="mmhs-form-wrap">
-    <form class="mmhs-form" action="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" method="post">
-     <input type="hidden" name="action" value="mmhs_join">
-     <input name="first_name" type="text" placeholder="First name" aria-label="First name" required>
-     <input name="email_address" type="email" placeholder="Email" aria-label="Email" required>
-     <input type="text" name="mmhs_site" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-     <button type="submit" class="mmb-btn">Keep me posted</button>
-    </form>
-    <p class="mmhs-ok"<?php echo isset( $_GET['joined'] ) && '1' === $_GET['joined'] ? '' : ' hidden'; // phpcs:ignore ?>>You&#8217;re in! Watch your inbox for homeschool ideas from me.</p>
-    <p class="mmhs-err" hidden>Something went wrong there. Please check your email address and try again.</p>
-   </div>
-  </div>
+ <section class="join" id="mmhs-join">
+  <img src="<?php echo esc_url( mmhs_photo_url( 'support-your-reasons-pages.jpg' ) ); ?>" alt="Two kids writing at a table with a picture book" loading="lazy">
+  <div class="t"><span class="eye">From our homeschool to yours</span><h2>Come homeschool along with us</h2><p>Let’s keep in touch! I’ll share how I’m managing homeschool with my girls, the fun units we’re doing, and the lessons I’m trying out, including what works and what flops.</p></div>
+  <?php echo mmhs_form_html(); // phpcs:ignore ?>
  </section>
- <script>(function(){var f=document.querySelector('.mmhs-form');if(!f||!window.fetch||!window.FormData){return;}var ok=document.querySelector('.mmhs-ok'),er=document.querySelector('.mmhs-err');if(!ok.hidden){f.hidden=true;}f.addEventListener('submit',function(e){e.preventDefault();var b=f.querySelector('button');b.disabled=true;er.hidden=true;var d=new FormData(f);d.append('mmhs_ajax','1');fetch(f.getAttribute('action'),{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok){f.hidden=true;ok.hidden=false;}else{er.hidden=false;b.disabled=false;}}).catch(function(){er.hidden=false;b.disabled=false;});});})();</script>
 
  <?php if ( $hs_posts ) : ?>
- <section class="mmb-sec">
-  <div class="mmb-wrap">
-   <h2 class="mmb-h2">From the homeschool blog</h2>
-   <div class="mmb-grid"><?php foreach ( $hs_posts as $id ) { echo mmmd_blog_card( $id ); } // phpcs:ignore ?></div>
-   <p class="mmp-more"><a href="<?php echo esc_url( $hs_cat ); ?>">See every homeschool post &rarr;</a></p>
+ <section id="hsx-blog">
+  <div class="hd"><h2>What we’ve been working on</h2><a href="<?php echo esc_url( $hs_cat ); ?>">See every homeschool post &rarr;</a></div>
+  <div class="posts">
+  <?php foreach ( $hs_posts as $id ) : ?>
+   <a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><span class="ph"><img src="<?php echo esc_url( mmhs_post_photo( $id ) ); ?>" alt="" loading="lazy"></span><h3><?php echo esc_html( html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ) ); ?></h3></a>
+  <?php endforeach; ?>
   </div>
  </section>
  <?php endif; ?>
 
- <section class="mmb-sec">
-  <div class="mmb-wrap">
-   <h2 class="mmb-h2">Resources that work at home</h2>
-   <p class="mmhs-sub">These don&#8217;t need a classroom or a particular curriculum, so they slide right into a homeschool week.</p>
-   <div class="mmb-grid">
-   <?php
-   foreach ( $hs_prods as $pid ) {
-       $prod = function_exists( 'wc_get_product' ) ? wc_get_product( $pid ) : null;
-       if ( ! $prod || 'publish' !== $prod->get_status() ) {
-           continue;
-       }
-       $img   = wp_get_attachment_image_url( $prod->get_image_id(), 'medium_large' );
-       $name  = trim( preg_replace( '/\s*\|.*$/', '', $prod->get_name() ) );
-       $price = (float) $prod->get_price() > 0 ? wp_strip_all_tags( wc_price( $prod->get_price() ) ) : 'Free';
-       $ex    = wp_trim_words( wp_strip_all_tags( $prod->get_short_description() ), 18, '&hellip;' );
-       echo '<a class="mmb-card" href="' . esc_url( mmmd_pages_utm( get_permalink( $pid ), 'homeschool_resources' ) ) . '">'; // phpcs:ignore
-       echo $img ? '<span class="mmb-img"><img src="' . esc_url( $img ) . '" alt="" loading="lazy"></span>' : ''; // phpcs:ignore
-       echo '<span class="mmb-body"><span class="mmb-cat">' . esc_html( $price ) . '</span><span class="mmb-t">' . esc_html( html_entity_decode( $name, ENT_QUOTES, 'UTF-8' ) ) . '</span>'; // phpcs:ignore
-       echo $ex ? '<span class="mmb-ex">' . esc_html( html_entity_decode( $ex, ENT_QUOTES, 'UTF-8' ) ) . '</span>' : ''; // phpcs:ignore
-       echo '<span class="mmb-more">Take a look &rarr;</span></span></a>';
-   }
-   ?>
-   </div>
+ <section>
+  <div class="hd"><div><h2>Resources that work at home</h2><p>These don’t need a classroom or a particular curriculum.</p></div></div>
+  <div class="prod">
+  <?php
+  foreach ( $hs_prods as $pid ) {
+      $prod = function_exists( 'wc_get_product' ) ? wc_get_product( $pid ) : null;
+      if ( ! $prod || 'publish' !== $prod->get_status() ) {
+          continue;
+      }
+      $img   = wp_get_attachment_image_url( $prod->get_image_id(), 'medium_large' );
+      $name  = trim( preg_replace( '/\s*\|.*$/', '', html_entity_decode( $prod->get_name(), ENT_QUOTES, 'UTF-8' ) ) );
+      $price = (float) $prod->get_price() > 0 ? html_entity_decode( wp_strip_all_tags( wc_price( $prod->get_price() ) ), ENT_QUOTES, 'UTF-8' ) : 'Free';
+      echo '<a href="' . esc_url( mmmd_pages_utm( get_permalink( $pid ), 'homeschool_resources' ) ) . '">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="" loading="lazy">' : '' ) . '<h3>' . esc_html( $name ) . '</h3><span>' . esc_html( $price ) . '</span></a>';
+  }
+  ?>
   </div>
  </section>
+</div>
+<script>(function(){var r=document.querySelector('.hsx');if(!r){return;}var b=r.querySelectorAll('.tabs button'),g=r.querySelectorAll('.scr img'),c=0,a=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;function s(i){c=i;[].forEach.call(b,function(x,j){x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i);g[j].classList.toggle('on',j===i);});}[].forEach.call(b,function(x,i){x.onclick=function(){a=false;s(i);};});s(0);setInterval(function(){if(a){s((c+1)%b.length);}},4500);})();</script>
 
 <?php endif; ?>
 
@@ -394,27 +390,65 @@ a.mmp-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(29,111,1
 .mmb .mmp-more{margin:18px 0 0;font-weight:700}
 .mmb .mmp-fine{font-size:13px;color:#7a8888;text-align:center;margin:-30px 0 40px}
 .mmp .mmf{margin:0}
-.mmp-homeschool .mmp-hero{background:linear-gradient(180deg,#fff3ec 0%,#fffaf7 100%)}
-.mmp-homeschool .mmb-eye{color:#c4501f}
-.mmp-homeschool .mmb-btn:not(.line){background:#e07a4f}
-.mmp-homeschool .mmb-btn.line{color:#c4501f;border-color:#e07a4f}
-.mmhs-sub{max-width:760px;font-size:17px;line-height:1.6;color:#3d4b4b;margin:-6px 0 22px}
-.mmhs-price{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:24px;padding:20px 24px;border-radius:18px;background:#fff3ec;border:1px solid #f6d9c8}
-.mmhs-price p{margin:0;font-size:17px;color:#3d4b4b}
-.mmb .mmb-band.mmhs-band{background:#c9592c}
-.mmb .mmhs-band .mmb-eye{color:#ffe3d4}
-.mmb .mmhs-band .mmb-btn{background:#fff!important;color:#c4501f!important}
-.mmb .mmhs-form button.mmb-btn{flex:0 0 auto;padding:13px 28px!important;border:0!important;border-radius:999px!important;background:#fff3ec!important;color:#8f3a15!important;font:600 16px/1.4 Outfit,sans-serif!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important;cursor:pointer}
-.mmb .mmhs-form button.mmb-btn:hover,.mmb .mmhs-form button.mmb-btn:focus-visible{background:#ffe3d4!important;color:#8f3a15!important}
-.mmb .mmhs-form button.mmb-btn:focus-visible{outline:3px solid #fff!important;outline-offset:2px}
-.mmhs-form{display:flex;gap:10px;flex-wrap:wrap}
-.mmhs-form[hidden]{display:none}
-.mmhs-form input{flex:1 1 180px;padding:13px 16px;border:1px solid #fff;border-radius:999px;font:400 16px Outfit,sans-serif;background:#fff}
-.mmhs-ok{font-weight:700;color:#c4501f;margin:0}
-.mmhs-err{font-weight:600;color:#fff;margin:8px 0 0}
-body:has(.mmp-homeschool) .mmh-bar,body:has(.mmp-homeschool) .mmf-news{display:none}
 @media (max-width:1000px){.mmp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.mmb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mmp-photo{flex-basis:280px}}
 @media (max-width:760px){.mmp-hero{padding:36px 0 30px}.mmp-hero-in{flex-direction:column-reverse;gap:24px;text-align:center}.mmp-btns{justify-content:center}.mmp-photo{flex-basis:auto;width:220px}.mmp-cards,.mmp-cards.three,.mmp-cards.two,.mmb-grid{grid-template-columns:1fr}.mmb-band-in,.mmb-sub{flex-direction:column;align-items:stretch;text-align:center}.mmb-btn{text-align:center}.mmb-sub{padding:22px 18px}}
+/* Homeschool photo layout, Dec 23 2026 */
+.hsx{--o:#c9572a;--ink:#1f2a2a;--soft:#4f5d5d;--peach:#fff1ea;--teal:#2f7a7d;font-family:Outfit,sans-serif;color:var(--ink);max-width:1180px;margin:0 auto;padding:36px 20px 40px}
+.hsx *{box-sizing:border-box}
+.mmb .hsx h1{font-size:clamp(32px,3.8vw,46px)!important;line-height:1.12!important;margin:12px 0 14px!important}
+.mmb .hsx h2{font:700 clamp(25px,2.8vw,32px)/1.2 Outfit,sans-serif!important;color:var(--ink)!important;margin:0!important}
+.mmb .hsx h3{font-family:Outfit,sans-serif!important;color:var(--ink)!important}
+.mmb .hsx p{font-size:18px;line-height:1.55;color:var(--soft);margin:0}
+.hsx .eye{font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--o)}
+.hsx section{margin-top:56px}
+.hsx .hero{display:grid;grid-template-columns:1fr 1.05fr;gap:44px;align-items:center;margin-top:0;background:var(--peach);border-radius:28px;padding:40px}
+.hsx .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.hsx .b{display:inline-block;background:var(--o);color:#fff!important;border:2px solid var(--o);border-radius:999px;padding:13px 24px;font-weight:600;font-size:16px;text-decoration:none!important}
+.hsx .b:hover{background:#a94720;border-color:#a94720}
+.hsx .b.l{background:#fff;color:var(--o)!important}
+.hsx .b.l:hover{background:var(--peach);border-color:var(--o)}
+.hsx .pics{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;gap:14px;height:430px}
+.hsx .pics img{width:100%;height:100%;object-fit:cover;border-radius:18px;border:6px solid #fff;box-shadow:0 8px 24px rgba(80,40,20,.16);display:block;min-height:0}
+.hsx .pics img:first-child{grid-row:1/3;transform:rotate(-1.5deg)}
+.hsx .pics img:nth-child(2){transform:rotate(1.5deg);object-position:60% 60%}
+.hsx .pics img:nth-child(3){transform:rotate(-1deg)}
+.hsx .dq{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center}
+.hsx .tabs{display:grid;gap:10px;margin-top:18px}
+.hsx .tabs button{all:unset;box-sizing:border-box;cursor:pointer;border-radius:16px;padding:14px 18px;border:2px solid transparent;background:#f4f8f8;font-family:Outfit,sans-serif;transition:background .3s,border-color .3s}
+.hsx .tabs button:focus-visible{outline:3px solid var(--teal)}
+.hsx .tabs b{display:block;font-size:18px;color:var(--ink)}
+.hsx .tabs span{display:block;font-size:16px;line-height:1.4;color:var(--soft);margin-top:2px}
+.hsx .tabs button.on{background:#e6f3f2;border-color:var(--teal)}
+.hsx .scr{position:relative;aspect-ratio:818/784;border-radius:24px;overflow:hidden;border:10px solid #23393a;background:#eaf4f2;box-shadow:0 16px 40px rgba(20,60,60,.22)}
+.hsx .scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .6s}
+.hsx .scr img.on{opacity:1}
+.hsx .bar{margin-top:26px;background:var(--peach);border-radius:18px;padding:18px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.mmb .hsx .bar p{color:var(--ink)}
+.hsx .join{display:grid;grid-template-columns:.8fr 1.1fr 1fr;background:var(--o);border-radius:26px;overflow:hidden;align-items:center;scroll-margin-top:100px}
+.hsx .join>img{width:100%;height:100%;min-height:250px;object-fit:cover;display:block}
+.hsx .join .t{padding:28px}
+.mmb .hsx .join h2,.mmb .hsx .join p,.hsx .join .eye{color:#fff!important}
+.mmb .hsx .join .t p{margin-top:8px;font-size:17px}
+.hsx .join .mmhs-form-wrap{padding:28px 28px 28px 0}
+#hsx-blog{scroll-margin-top:100px}
+.hsx .hd{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.hsx .hd a{color:var(--teal);font-weight:600;text-decoration:none}
+.mmb .hsx .hd p{margin-top:6px}
+.hsx .posts{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.hsx .posts a{text-decoration:none!important;display:block;color:var(--ink)}
+.hsx .ph{display:block;border-radius:18px;overflow:hidden;aspect-ratio:3/2;background:var(--peach)}
+.hsx .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.hsx .posts a:hover img{transform:scale(1.05)}
+.mmb .hsx .posts h3{font-size:18.5px!important;font-weight:700!important;line-height:1.3!important;margin:12px 0 0!important}
+.hsx .prod{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.hsx .prod a{text-decoration:none!important;color:var(--ink);display:block}
+.hsx .prod img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:1px solid #eee;display:block}
+.mmb .hsx .prod h3{font-size:15.5px!important;font-weight:600!important;line-height:1.3!important;margin:10px 0 2px!important}
+.hsx .prod span{color:var(--o);font-weight:700;font-size:15px}
+.hsx .hero>*,.hsx .dq>*,.hsx .join>*,.hsx .posts>*,.hsx .prod>*{min-width:0}
+body:has(.mmp-homeschool) .mmh-bar{display:none}
+@media(max-width:820px){.hsx{padding-top:18px}.hsx section{margin-top:42px}.hsx .hero,.hsx .dq,.hsx .join{grid-template-columns:minmax(0,1fr)}.hsx .hero{margin-top:0;padding:22px;gap:24px;overflow:hidden}.hsx .pics{height:270px;gap:10px;order:-1}.hsx .dq{gap:20px}.hsx .dq .scr{order:-1}.hsx .tabs button{padding:11px 15px}.hsx .tabs button:not(.on) span{display:none}.hsx .join>img{height:190px;min-height:0}.hsx .join .t{padding:22px 22px 0}.hsx .join .mmhs-form-wrap{padding:18px 22px 24px}.hsx .posts{grid-template-columns:1fr 1fr;gap:16px 12px}.mmb .hsx .posts h3{font-size:16px!important}.hsx .prod{grid-template-columns:1fr 1fr 1fr;gap:14px 10px}.mmb .hsx .prod h3{font-size:14px!important}}
+@media(prefers-reduced-motion:reduce){.hsx *{transition:none!important}}
 </style>
 <?php
 get_footer();

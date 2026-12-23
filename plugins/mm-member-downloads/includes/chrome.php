@@ -368,6 +368,7 @@ add_action( 'wp_footer', function () {
 	$sub = $m['sub'];
 	?>
 <footer class="mmf" id="mmf">
+<?php if ( function_exists( 'mmmd_pages_which' ) && 'homeschool' === mmmd_pages_which() ) : echo mmhs_footer_card(); /* phpcs:ignore */ else : ?>
 	<div class="mmf-news">
 		<div class="mmf-card">
 			<div>
@@ -387,6 +388,7 @@ add_action( 'wp_footer', function () {
 			<iframe name="mmf-kit" title="Sign up" style="display:none" tabindex="-1"></iframe>
 		</div>
 	</div>
+<?php endif; ?>
 	<div class="mmf-in">
 		<div class="mmf-brand">
 			<img src="<?php echo esc_url( mmmd_chrome_logo() ); ?>" alt="Markers and Minions" width="192" height="46" loading="lazy">
@@ -473,7 +475,7 @@ add_action( 'wp_footer', function () {
  H.querySelector('.mmh-cart').addEventListener('click',function(e){if(window.innerWidth>0){e.preventDefault();openCart()}});
  if(window.jQuery){jQuery(document.body).on('added_to_cart',function(){openCart()})}
  /* newsletter */
- var fm=F.querySelector('.mmf-form');fm.addEventListener('submit',function(){setTimeout(function(){fm.style.display='none';document.getElementById('mmf-ok').style.display='block'},400)});
+ var fm=F.querySelector('.mmf-form');if(fm)fm.addEventListener('submit',function(){setTimeout(function(){fm.style.display='none';document.getElementById('mmf-ok').style.display='block'},400)});
 })();
 </script>
 	<?php
