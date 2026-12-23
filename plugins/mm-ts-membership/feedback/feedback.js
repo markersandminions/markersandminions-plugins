@@ -151,7 +151,7 @@
     if(document.getElementById('fbdeck')||!document.querySelector('#app main.v-lobby')||document.querySelector('#app .qm'))return;
     var L=S.deck.slice(),at=0,busy=false,bad=false,last=null,waits=[],back=document.activeElement;
     var off=Math.floor(Date.now()/864e5)%PICS.length;
-    var box=el('<div id="fbdeck" tabindex="-1" role="dialog" aria-modal="true" aria-label="Quick questions"><div class="fd-in"><div class="fd-top"><span class="fd-n"></span><button type="button" class="fd-x" aria-label="Close">&times;</button></div><div class="fd-stack"></div><div class="fd-btns"><button type="button" class="fd-no" aria-label="No"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="fd-yes" aria-label="Yes"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z"/></svg></button></div><p class="fd-hint"><span class="fd-touch">Swipe right for yes, left for no</span><span class="fd-mouse">Tap the heart for yes or the X for no</span></p></div></div>');
+    var box=el('<div id="fbdeck" tabindex="-1" role="dialog" aria-modal="true" aria-label="Quick questions"><div class="fd-in"><div class="fd-top"><span class="fd-n"></span><button type="button" class="fd-x" aria-label="Close">&times;</button></div><div class="fd-stack"></div><div class="fd-btns"><button type="button" class="fd-no" aria-label="No"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="fd-yes" aria-label="Yes"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z"/></svg></button></div><p class="fd-hint"><span class="fd-touch">Swipe right for yes, left for no</span><span class="fd-mouse">Tap the heart for yes or the X for no</span></p><button type="button" class="fd-skip">Skip this one</button></div></div>');
     var stack=box.querySelector('.fd-stack'),cards=L.map(function(q,i){
       var c=el('<div class="fd-card c'+((off+i)%3)+'"><div class="fd-pic"><img src="/wp-content/uploads/'+PICS[(off+i)%PICS.length]+'" alt="" draggable="false"></div><span class="fd-st y">YES</span><span class="fd-st n">NO</span><p>'+esc(q.t)+'</p></div>');
       stack.insertBefore(c,stack.firstChild);drag(c);return c;});
@@ -173,8 +173,8 @@
     function answer(a){
       if(busy||at>=L.length)return;busy=true;
       var c=cards[at],s=a==='y'?1:-1;save(L[at].id,a);
-      c.classList.add(a==='y'?'ly':'ln');c.style.transition='transform .38s ease-in, opacity .38s ease-in';
-      c.style.transform='translate('+(s*130)+'%,-6%) rotate('+(s*22)+'deg)';c.style.opacity='0';
+      if(a!=='x')c.classList.add(a==='y'?'ly':'ln');c.style.transition='transform .38s ease-in, opacity .38s ease-in';
+      c.style.transform=a==='x'?'translateY(-40%) scale(.9)':'translate('+(s*130)+'%,-6%) rotate('+(s*22)+'deg)';c.style.opacity='0';
       at++;
       setTimeout(function(){c.style.visibility='hidden';busy=false;if(at<L.length)place();else done();},260);
       if(at<L.length)place();
@@ -184,7 +184,7 @@
       Promise.all(waits).then(function(){
         var big='Thank you!',sub='Your answers help me decide what to make next.';
         if(bad)sub='One of those didn\'t save, so I\'ll ask it again another day.';
-        else if(last&&last.n>=5){var p=last.a==='y'?last.pct:100-last.pct;sub=p+'% of members said the same as you on that last one.';}
+        else if(last&&last.a!=='x'&&last.n>=5){var p=last.a==='y'?last.pct:100-last.pct;sub=p+'% of members said the same as you on that last one.';}
         stack.innerHTML='<div class="fd-card fd-end" role="status"><p>'+big+'</p><span>'+sub+'</span></div>';
         setTimeout(function(){if(box.parentNode)shut();},bad?4500:2800);
       });
@@ -206,6 +206,7 @@
     document.addEventListener('keydown',keys);
     box.querySelector('.fd-yes').onclick=function(){answer('y');};
     box.querySelector('.fd-no').onclick=function(){answer('n');};
+    box.querySelector('.fd-skip').onclick=function(){answer('x');};
     box.querySelector('.fd-x').onclick=close;
     box.addEventListener('click',function(e){if(e.target===box)close();});
   }

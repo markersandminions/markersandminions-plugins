@@ -86,3 +86,7 @@
 #fbdeck .fd-end p{font-size:36px;padding:0 0 8px}#fbdeck .fd-end span{font-size:19px;line-height:1.4}
 @media (prefers-reduced-motion:reduce){#fbdeck,#fbdeck *{animation:none!important;transition:none!important}}
 @media (max-height:640px){#fbdeck .fd-stack{height:50vh;height:50dvh}#fbdeck .fd-btns{margin-top:42px}#fbdeck .fd-no,#fbdeck .fd-yes{width:62px;height:62px}#fbdeck .fd-card p{font-size:20px;padding:14px 20px 18px}}
+#fbdeck .fd-skip,#fbdeck .fd-skip:hover,#fbdeck .fd-skip:focus{display:block;margin:2px auto 0;padding:10px 18px;border-radius:99px;background:none;color:#fff;font:600 16px Outfit,sans-serif;text-decoration:underline;text-underline-offset:3px}
+#fbdeck.is-done .fd-skip{visibility:hidden}
+@media (max-height:760px){#fbdeck .fd-stack{height:54vh;height:54dvh}#fbdeck .fd-btns{margin-top:44px}}
+@media (max-height:640px){#fbdeck .fd-stack{height:46vh;height:46dvh}#fbdeck .fd-btns{margin-top:36px}#fbdeck .fd-hint{margin-top:8px}}
