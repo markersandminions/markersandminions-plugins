@@ -10,7 +10,7 @@
  * folder, so removing that line turns all of it off.
  */
 if(!defined('ABSPATH'))exit;
-define('MMTSFB_VER','1.0.5');
+define('MMTSFB_VER','1.0.6');
 
 /* ---------- settings and stored data ---------- */
 
@@ -320,8 +320,10 @@ add_action('wp_enqueue_scripts',function(){
   $uri=isset($_SERVER['REQUEST_URI'])?(string)$_SERVER['REQUEST_URI']:'';
   if(!preg_match('#^/thinking-space/?(\?|$)#',$uri))return;
   $u=plugin_dir_url(__FILE__);
-  wp_enqueue_style('mmtsfb',$u.'feedback.css',array(),MMTSFB_VER);
-  wp_enqueue_script('mmtsfb',$u.'feedback.js',array(),MMTSFB_VER,true);
+  /* SiteGround drops the version from the address, so the version is part of the name. That way browsers never keep an old copy. */
+  $h='mmtsfb-'.str_replace('.','-',MMTSFB_VER);
+  wp_enqueue_style($h,$u.'feedback.css',array(),MMTSFB_VER);
+  wp_enqueue_script($h,$u.'feedback.js',array(),MMTSFB_VER,true);
 },50);
 
 /* ---------- numbers for Member pulse and the Monday email ---------- */

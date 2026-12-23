@@ -2,12 +2,12 @@
 /**
  * Plugin Name: The Thinking Space Membership
  * Description: The Thinking Space members area at /thinking-space/. Hidden from everyone but admins and test members until "Go live" is ticked under Thinking Space > Settings. Videos come from Bunny Stream and are matched to lessons under Thinking Space > Videos.
- * Version: 0.27.0
+ * Version: 0.28.1
  * Author: Markers and Minions
  */
 if(!defined('ABSPATH'))exit;
 define('MMTSM_DIR',plugin_dir_path(__FILE__));
-define('MMTSM_VER','0.27.0');
+define('MMTSM_VER','0.28.1');
 if(file_exists(MMTSM_DIR.'feedback/feedback.php'))require_once MMTSM_DIR.'feedback/feedback.php'; // Member feedback, added Dec 10 2026
 
 /* ---------- basics ---------- */
@@ -601,7 +601,7 @@ add_shortcode('thinking_space_membership',function(){
   $mm_base=plugins_url('',__FILE__);$mm_v=MMTSM_VER.'.'.(int)@filemtime(MMTSM_DIR.'app.js');
   /* 0.17.0: the app's code loads as normal files the browser can keep, instead of being pasted into every page.
      The store's promo bar, newsletter band and footer links are hidden inside the members area. */
-  $o='<link rel="stylesheet" href="'.esc_url($mm_base.'/app.css?ver='.$mm_v).'"><style>html:has(.tsm) .mmh-bar,html:has(.tsm) #mmf .mmf-news,html:has(.tsm) #mmf .mmf-in{display:none!important}html:has(.tsm){overflow-x:clip}.tsm{width:100vw;margin-left:calc(50% - 50vw);position:relative}.page-id-'.$pid.' .entry-title,.page-id-'.$pid.' .page-header,.page-id-'.$pid.' h1.elementor-heading-title{display:none}</style>';
+  $o='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap">'.'<link rel="stylesheet" href="'.esc_url($mm_base.'/app.css?ver='.$mm_v).'"><style>html:has(.tsm) .mmh-bar,html:has(.tsm) #mmf .mmf-news,html:has(.tsm) #mmf .mmf-in{display:none!important}html:has(.tsm){overflow-x:clip}.tsm{width:100vw;margin-left:calc(50% - 50vw);position:relative}.page-id-'.$pid.' .entry-title,.page-id-'.$pid.' .page-header,.page-id-'.$pid.' h1.elementor-heading-title{display:none}</style>';
   $o.='<script>window.MMTSM='.wp_json_encode($data).';</script>';
   $o.='<script src="https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js"></script>';
   $o.='<div class="tsm"><div class="wrap" id="app"></div><div id="toast" role="status" aria-live="polite"></div></div>';

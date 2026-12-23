@@ -33,6 +33,10 @@
     if(!view)return '';
     if(view.kind==='welcome'){
       var c=S.welcome;
+      /* Closed at first: one line and a button, so it stays small on Home. */
+      if(!view.open)return '<section class="fb-card fb-welcome fb-mini" aria-label="Help me make this yours"><div><h3>Help me make this yours</h3>'+
+        '<p class="fb-sub">Three quick taps, and I\'ll make more of what you actually need.</p></div>'+
+        '<div class="fb-row"><button type="button" class="fb-send fb-openit">Answer three questions</button><button type="button" class="fb-link fb-later">Not now</button></div></section>';
       return '<section class="fb-card fb-welcome" aria-label="Help me make this yours">'+
         '<button type="button" class="fb-x fb-later" aria-label="Not now">&times;</button>'+
         '<h3>Help me make this yours</h3>'+
@@ -96,39 +100,21 @@
     return '';
   }
 
-  /* The card pops up over the page (Home only) instead of pushing content down. */
-  var lockPrev=null,doneTimer=null;
-  function lock(){if(lockPrev===null){lockPrev=document.documentElement.style.overflow||'';document.documentElement.style.overflow='hidden';}}
-  function unlock(){if(lockPrev!==null){document.documentElement.style.overflow=lockPrev;lockPrev=null;}}
-  function closeBtn(wrap){return wrap&&(wrap.querySelector('.fb-close,.fb-winclose,.fb-later'));}
+  /* The card sits in its own spot on Home, under the printables, so it never covers the page (0.28.0). */
+  var doneTimer=null;
   function drawCard(force){
-    var app=document.getElementById('app');
-    var main=document.querySelector('#app main.v-lobby');
-    var wrap=document.querySelector('#app .fb-overlay');
-    if(!main||!view){if(wrap)wrap.remove();unlock();return;}
-    if(wrap&&!force&&app.contains(wrap)&&wrap.querySelector('.fb-card'))return;
-    if(wrap)wrap.remove();
-    var node=el(cardHtml());if(!node){unlock();return;}
-    wrap=el('<div class="fb-overlay" role="dialog" aria-modal="true"></div>');
-    wrap.appendChild(node);
-    app.appendChild(wrap);
-    lock();
-    wrap.addEventListener('click',function(e){
-      if(e.target!==wrap)return;
-      var b=closeBtn(wrap);if(b&&!wrap.querySelector('.fb-skip'))b.click();
-    });
+    var slot=document.querySelector('#app main.v-lobby #fb-slot');if(!slot)return;
+    if(!view){if(slot.firstChild)slot.textContent='';return;}
+    if(slot.firstChild&&!force)return;
+    var node=el(cardHtml());slot.textContent='';if(!node)return;
+    slot.appendChild(node);
     bindCard(node);
     clearTimeout(doneTimer);
     if(/-done$/.test(view.kind)){
       var v0=view;
-      doneTimer=setTimeout(function(){if(view===v0){view=null;drawCard(true);}},3500);
+      doneTimer=setTimeout(function(){if(view===v0){view=null;drawCard(true);}},6000);
     }
   }
-  document.addEventListener('keydown',function(e){
-    if(e.key!=='Escape')return;
-    var wrap=document.querySelector('#app .fb-overlay');if(!wrap)return;
-    var b=wrap.querySelector('.fb-close,.fb-winclose,.fb-later,.fb-skip');if(b)b.click();
-  });
 
   function bindCard(node){
     node.querySelectorAll('.fb-close').forEach(function(b){b.onclick=function(){view=null;drawCard(true);};});
@@ -139,6 +125,7 @@
     var wc=node.querySelector('.fb-winclose');
     if(wc)wc.onclick=function(){call('winner',{id:S.winner.id}).catch(function(){});view=null;drawCard(true);};
 
+    var op=node.querySelector('.fb-openit');if(op){op.onclick=function(){view.open=1;drawCard(true);};return;}
     if(view.kind==='welcome'){
       node.querySelectorAll('.fb-chips').forEach(function(g){
         g.addEventListener('click',function(e){
@@ -204,7 +191,7 @@
         var b=e.target.closest('.fb-opt-btn');if(!b)return;
         var oi=node.querySelector('.fb-other');if(oi)view.o=oi.value;
         view.p=parseInt(b.getAttribute('data-p'),10);view.err='';drawCard(true);
-        var o2=document.querySelector('#app .fb-overlay .fb-other');if(o2)o2.focus();
+        var o2=document.querySelector('#app #fb-slot .fb-other');if(o2)o2.focus();
       });
       var oi=node.querySelector('.fb-other');if(oi)oi.oninput=function(){view.o=oi.value;};
       var sb=node.querySelector('.fb-send');

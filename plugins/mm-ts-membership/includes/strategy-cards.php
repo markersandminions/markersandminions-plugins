@@ -16,7 +16,7 @@ defined('ABSPATH')||exit;
 
 /* Home row settings: on or off, heading, line under it, how many tiles */
 function mmtsm_prow(){
-  $d=array('on'=>1,'h'=>'Printables you can use tomorrow','d'=>'One page per strategy, with the steps, what to say and what to look for.','n'=>4);
+  $d=array('on'=>1,'h'=>'Print it tonight, teach it tomorrow','d'=>'One page per strategy, with the steps, what to say and what to look for.','n'=>4);
   $o=get_option('mmtsm_prow',array());
   return is_array($o)?array_merge($d,$o):$d;
 }
@@ -102,7 +102,7 @@ function mmtsm_prow_box(){
     echo '<div class="updated"><p>Printables row saved.</p></div>';
   }
   $P=mmtsm_prow();$n=0;foreach(mmtsm_strats() as $s){if(!empty($s['card'])&&(!isset($s['home'])||!empty($s['home'])))$n++;}
-  echo '<div class="mc"><h3>Printables row on Home</h3><p>Shows the strategies that have a printable card and "Show on Home" ticked, newest card first, under "Your first two weeks". '.$n.' '.($n===1?'card is':'cards are').' ready for it now. When no strategy has a card, the row hides itself.</p><form method="post">';wp_nonce_field('mmtsm_prow');
+  echo '<div class="mc"><h3>Printables row on Home</h3><p>Shows the strategies that have a printable card and "Show on Home" ticked, newest card first, near the top of Home. '.$n.' '.($n===1?'card is':'cards are').' ready for it now. When no strategy has a card, the row hides itself.</p><form method="post">';wp_nonce_field('mmtsm_prow');
   echo '<p><label><input type="checkbox" name="pon" value="1" '.checked(!empty($P['on']),true,false).'> Show the row</label></p>';
   echo '<p><label>Heading<br><input type="text" name="ph" size="50" value="'.esc_attr($P['h']).'"></label></p><p><label>Line under it<br><input type="text" name="pd" size="80" value="'.esc_attr($P['d']).'"></label></p><p><label>How many cards to show<br><input type="number" name="pn" min="1" max="12" value="'.(int)$P['n'].'"></label></p>';
   echo '<p><button class="button" name="mmtsm_prowsave" value="1">Save the row</button></p></form></div>';
