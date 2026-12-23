@@ -54,9 +54,9 @@
 #app .fb-heart-row{justify-content:flex-start;margin:14px 0 0}
 @media (max-width:600px){#app .fb-card{padding:18px 16px}}
 /* The swipe pop-up */
-#fbdeck{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(24,42,43,.62);overflow:hidden;font-family:Outfit,sans-serif;color:#1F2A2A;animation:fdIn .25s ease both}
+#fbdeck{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(20,36,37,.8);overflow:hidden;font-family:Outfit,sans-serif;color:#1F2A2A;animation:fdIn .25s ease both}
 @keyframes fdIn{from{opacity:0}to{opacity:1}}
-#fbdeck *{box-sizing:border-box}
+#fbdeck:focus{outline:none}#fbdeck *{box-sizing:border-box}
 #fbdeck .fd-in{width:min(360px,100%);animation:fdUp .4s cubic-bezier(.2,.9,.3,1.15) both}
 @keyframes fdUp{from{transform:translateY(40px) scale(.95)}to{transform:none}}
 #fbdeck .fd-top{display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:10px;font-weight:600;font-size:16px}
@@ -72,7 +72,7 @@
 #fbdeck .fd-st{position:absolute;top:26px;padding:4px 16px;border:5px solid;border-radius:12px;font-size:34px;font-weight:800;letter-spacing:.04em;opacity:0;background:rgba(255,255,255,.88);transition:opacity .12s}
 #fbdeck .fd-st.y{left:20px;color:#2F676B;transform:rotate(-14deg)}#fbdeck .fd-st.n{right:20px;color:#B8455F;transform:rotate(14deg)}
 #fbdeck .ly .fd-st.y,#fbdeck .ln .fd-st.n{opacity:1}
-#fbdeck .fd-btns{display:flex;justify-content:center;gap:34px;margin-top:38px;position:relative}
+#fbdeck .fd-btns{display:flex;justify-content:center;gap:34px;margin-top:52px;position:relative}
 #fbdeck .fd-no,#fbdeck .fd-yes{width:72px;height:72px;box-shadow:0 8px 22px rgba(10,25,25,.3);transition:transform .15s}
 #fbdeck .fd-no,#fbdeck .fd-no:hover,#fbdeck .fd-no:focus{background:#fff;color:#B8455F}
 #fbdeck .fd-yes,#fbdeck .fd-yes:hover,#fbdeck .fd-yes:focus{background:#EC9DB1;color:#fff}

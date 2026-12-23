@@ -2,7 +2,7 @@
 /**
  * The Thinking Space: member feedback (added Dec 10, 2026).
  *
- * Welcome card (once), a yes-or-no swipe card (at most once a day), a
+ * Welcome card (once), a swipe pop-up of up to three yes-or-no cards (once a day), a
  * "More like this" heart under videos, a monthly vote, quiet finish rates,
  * the Member pulse admin page and a Monday summary email.
  *

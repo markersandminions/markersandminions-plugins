@@ -151,15 +151,15 @@
     if(document.getElementById('fbdeck')||!document.querySelector('#app main.v-lobby')||document.querySelector('#app .qm'))return;
     var L=S.deck.slice(),at=0,busy=false,bad=false,last=null,waits=[],back=document.activeElement;
     var off=Math.floor(Date.now()/864e5)%PICS.length;
-    var box=el('<div id="fbdeck" role="dialog" aria-modal="true" aria-label="Quick questions"><div class="fd-in"><div class="fd-top"><span class="fd-n"></span><button type="button" class="fd-x" aria-label="Close">&times;</button></div><div class="fd-stack"></div><div class="fd-btns"><button type="button" class="fd-no" aria-label="No"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="fd-yes" aria-label="Yes"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z"/></svg></button></div><p class="fd-hint"><span class="fd-touch">Swipe right for yes, left for no</span><span class="fd-mouse">Tap the heart for yes or the X for no</span></p></div></div>');
+    var box=el('<div id="fbdeck" tabindex="-1" role="dialog" aria-modal="true" aria-label="Quick questions"><div class="fd-in"><div class="fd-top"><span class="fd-n"></span><button type="button" class="fd-x" aria-label="Close">&times;</button></div><div class="fd-stack"></div><div class="fd-btns"><button type="button" class="fd-no" aria-label="No"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="fd-yes" aria-label="Yes"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z"/></svg></button></div><p class="fd-hint"><span class="fd-touch">Swipe right for yes, left for no</span><span class="fd-mouse">Tap the heart for yes or the X for no</span></p></div></div>');
     var stack=box.querySelector('.fd-stack'),cards=L.map(function(q,i){
       var c=el('<div class="fd-card c'+((off+i)%3)+'"><div class="fd-pic"><img src="/wp-content/uploads/'+PICS[(off+i)%PICS.length]+'" alt="" draggable="false"></div><span class="fd-st y">YES</span><span class="fd-st n">NO</span><p>'+esc(q.t)+'</p></div>');
       stack.insertBefore(c,stack.firstChild);drag(c);return c;});
     var oldOv=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
     document.body.appendChild(box);place();
-    box.querySelector('.fd-yes').focus({preventScroll:true});
+    box.focus({preventScroll:true}); /* the pop-up itself, so neither answer looks picked already */
     function place(){
-      cards.forEach(function(c,i){var d=i-at;if(d<0)return;c.style.transform='translateY('+Math.min(d,2)*12+'px) scale('+(1-Math.min(d,2)*.045)+')';c.setAttribute('aria-hidden',d?'true':'false');});
+      cards.forEach(function(c,i){var d=i-at;if(d<0)return;c.style.transform='translateY('+Math.min(d,2)*22+'px) scale('+(1-Math.min(d,2)*.06)+')';c.setAttribute('aria-hidden',d?'true':'false');});
       box.querySelector('.fd-n').textContent=(at+1)+' of '+L.length;
     }
     function shut(){
