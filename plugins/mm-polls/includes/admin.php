@@ -32,6 +32,7 @@ function mmpoll_blank() {
 		'popup_cats'    => array(),
 		'popup_extra'   => '',
 		'popup_delay'   => 15,
+		'popup_when'    => 'time',
 		'created'       => '',
 	);
 }
@@ -144,7 +145,10 @@ function mmpoll_admin_edit( $p ) {
 				<p class="description">If a post fits more than one poll, the most specific one shows: a poll set to that exact address first, then one whose words are in the post title, then the poll for the smallest matching category.</p>
 				<p style="margin:10px 0 4px">Also show it on these addresses (one per line, optional):</p>
 				<textarea name="popup_extra" class="large-text" rows="2" placeholder="https://markersandminions.com/some-page/"><?php echo esc_textarea( $p['popup_extra'] ); ?></textarea>
-				<p style="margin:10px 0 4px">Open it after <input type="number" name="popup_delay" min="0" max="120" style="width:70px" value="<?php echo esc_attr( (int) $p['popup_delay'] ); ?>"> seconds, or once they scroll 40% of the way down, whichever comes first.</p>
+				<p style="margin:10px 0 4px"><strong>When it opens</strong></p>
+				<label style="display:block"><input type="radio" name="popup_when" value="time" <?php checked( 'leave' !== $p['popup_when'] ); ?>> While they read: after the seconds below, or once they scroll 40% of the way down, whichever comes first</label>
+				<label style="display:block"><input type="radio" name="popup_when" value="leave" <?php checked( 'leave' === $p['popup_when'] ); ?>> When they go to leave: on a computer, when the mouse heads up to the tabs or address bar. On a phone, when they switch away and come back. It never opens before the seconds below.</label>
+				<p style="margin:10px 0 4px">Seconds: <input type="number" name="popup_delay" min="0" max="120" style="width:70px" value="<?php echo esc_attr( (int) $p['popup_delay'] ); ?>"></p>
 				<p class="description">It never shows to someone who already answered (from the email or a pop-up), and after someone closes it, it stays away for 14 days.</p>
 			</td></tr>
 			<tr><th>Status</th><td>
@@ -200,6 +204,7 @@ add_action( 'admin_post_mmpoll_save', function () {
 		'popup_words'   => sanitize_text_field( wp_unslash( $_POST['popup_words'] ?? '' ) ),
 		'popup_cats'    => array_values( array_filter( array_map( 'intval', (array) ( $_POST['popup_cats'] ?? array() ) ) ) ),
 		'popup_extra'   => sanitize_textarea_field( wp_unslash( $_POST['popup_extra'] ?? '' ) ),
+		'popup_when'    => 'leave' === ( $_POST['popup_when'] ?? '' ) ? 'leave' : 'time',
 		'popup_delay'   => min( 120, max( 0, (int) ( $_POST['popup_delay'] ?? 15 ) ) ),
 		'created'       => $old['created'] ?? current_time( 'mysql' ),
 	);

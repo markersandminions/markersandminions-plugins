@@ -173,6 +173,7 @@ add_action( 'wp_footer', function () {
 		'ajax'    => admin_url( 'admin-ajax.php' ),
 		'poll'    => $poll['id'],
 		'delay'   => max( 0, (int) ( $poll['popup_delay'] ?? 15 ) ),
+		'when'    => 'leave' === ( $poll['popup_when'] ?? '' ) ? 'leave' : 'time',
 		'preview' => ( ! empty( $_GET['mmpoll_preview'] ) && current_user_can( 'manage_options' ) ) ? 1 : 0, // phpcs:ignore
 	);
 	echo '<style id="mmpoll-popup-css">' . file_get_contents( MMPOLL_DIR . 'assets/popup.css' ) . '</style>'; // phpcs:ignore
