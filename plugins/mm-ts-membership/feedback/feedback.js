@@ -146,7 +146,7 @@
   }
 
   /* ---------- the swipe pop-up: photo cards, right for yes, left for no ---------- */
-  var PICS=['2026/10/toluca-rivers.webp','2026/12/build-a-sentence-reasons.jpg','2026/12/toluca-shared-writing-brainstorm.jpg','2026/12/character-trait-sort.jpg','2026/12/base-ten-blocks-place-value.jpg'];
+  var PICS=['2026/10/toluca-rivers.webp','2026/12/build-a-sentence-reasons.jpg','2026/12/toluca-shared-writing-brainstorm.jpg','2026/12/base-ten-blocks-place-value.jpg'];
   function openDeck(){
     if(document.getElementById('fbdeck')||!document.querySelector('#app main.v-lobby')||document.querySelector('#app .qm'))return;
     var L=S.deck.slice(),at=0,busy=false,bad=false,last=null,waits=[],back=document.activeElement;

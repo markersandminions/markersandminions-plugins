@@ -85,3 +85,4 @@
 #fbdeck .fd-end{background:#FBEEB4;justify-content:center;text-align:center;padding:24px;cursor:default;animation:fdUp .35s ease both}
 #fbdeck .fd-end p{font-size:36px;padding:0 0 8px}#fbdeck .fd-end span{font-size:19px;line-height:1.4}
 @media (prefers-reduced-motion:reduce){#fbdeck,#fbdeck *{animation:none!important;transition:none!important}}
+@media (max-height:640px){#fbdeck .fd-stack{height:50vh;height:50dvh}#fbdeck .fd-btns{margin-top:42px}#fbdeck .fd-no,#fbdeck .fd-yes{width:62px;height:62px}#fbdeck .fd-card p{font-size:20px;padding:14px 20px 18px}}
