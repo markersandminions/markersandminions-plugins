@@ -408,6 +408,7 @@ a.mmp-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(29,111,1
 .mmb .mmhs-form button.mmb-btn:hover,.mmb .mmhs-form button.mmb-btn:focus-visible{background:#ffe3d4!important;color:#8f3a15!important}
 .mmb .mmhs-form button.mmb-btn:focus-visible{outline:3px solid #fff!important;outline-offset:2px}
 .mmhs-form{display:flex;gap:10px;flex-wrap:wrap}
+.mmhs-form[hidden]{display:none}
 .mmhs-form input{flex:1 1 180px;padding:13px 16px;border:1px solid #fff;border-radius:999px;font:400 16px Outfit,sans-serif;background:#fff}
 .mmhs-ok{font-weight:700;color:#c4501f;margin:0}
 .mmhs-err{font-weight:600;color:#fff;margin:8px 0 0}
