@@ -55,7 +55,7 @@ function mmmd_bot_knowledge() {
 		$parts[] = trim( $text );
 	}
 	$parts[] = 'Current limits: up to ' . (int) mmmd_get( 'daily_cap' ) . ' files a day for every subscriber; monthly plans up to ' . (int) mmmd_get( 'monthly_cap' ) . ' files in any 30 days; Benchmark Complete monthly opens ' . (int) mmmd_get( 'monthly_units' ) . ' new units every 30 days; ELA Essentials monthly has every unit open; annual plans open every unit right away. Downloading the same file again is free.';
-	$parts[] = 'Pages: the subscription page is ' . get_permalink( 40095 ) . ' (Benchmark Complete grades are in the "Benchmark Complete: pick your grade" section, ELA Essentials grades in the "ELA Essentials: pick your grade" section). Contact Toluca: ' . home_url( '/contact/' ) . '. Shop: ' . wc_get_page_permalink( 'shop' ) . '.';
+	$parts[] = 'Pages: the subscription page is ' . get_permalink( 40095 ) . ' (teachers tap their grade at the top of the page, choose Annual or Monthly, then use the join button under Benchmark Complete or ELA Essentials). Contact Toluca: ' . home_url( '/contact/' ) . '. Shop: ' . wc_get_page_permalink( 'shop' ) . '.';
 	$parts[] = "Toluca's answers to common questions (use these):\n" . (string) mmmd_bot_opt( 'faq' );
 	$k = implode( "\n\n", $parts );
 	set_transient( 'mmmd_bot_kb', $k, HOUR_IN_SECONDS );
@@ -125,7 +125,7 @@ function mmmd_bot_ajax() {
 		. "- Keep answers short: 2 to 4 sentences, plain words, warm and teacher to teacher. A short list is fine when comparing options.\n"
 		. "- Never use hyphens or em dashes in your writing. Write 'full year', 'grade level', 'unit by unit' and so on without hyphens.\n"
 		. "- Help them choose: Benchmark Complete if they teach Benchmark Advance, ELA Essentials if they don't. Annual if they want everything on day one or are staying the year; monthly to try it out.\n"
-		. "- When they seem ready, point them to the 'pick your grade' sections on this page to check out.\n"
+		. "- When they seem ready, tell them to tap their grade at the top of this page and use the join button under their plan.\n"
 		. "- For order problems, refunds, billing, logins or anything about a specific account, send them to " . home_url( '/contact/' ) . ".\n"
 		. "- IMPORTANT: if they ask for a specific resource or product line and SHOP PRODUCTS below lists a match, you must recommend it by name and add the [products: ...] line, even for 6th grade or anything outside the subscription.\n"
 		. "- If they ask for a specific resource or product line, check SHOP PRODUCTS below and recommend the best match by name. Say whether it comes with the subscription for their grade or is something they can buy in the shop (the subscription covers grades 1 to 5 only). Then end your reply with one line exactly like [products: 123, 456] using up to 3 ids from that list. When a matching product is in that list, say confidently that it's available (don't say you're not sure, and don't send them to Toluca for it). Only add that line when you are recommending specific products, and never invent products.\n"

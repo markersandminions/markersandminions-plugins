@@ -107,6 +107,41 @@
 		}
 	}
 
+	// "When they go to leave": never while they are reading, and never before the delay is up.
+	// Computer: the mouse goes up out of the page, toward the tabs, the back button or the address bar.
+	// Phone: there is no mouse to watch, so it waits until they switch away and come back.
+	// Someone who presses a join or cart link is buying, not leaving, so they are never asked.
+	function watchForLeaving() {
+		var opened = Date.now();
+		var buying = false;
+		function ready() {
+			return ! buying && Date.now() - opened >= delay * 1000;
+		}
+		document.addEventListener( 'click', function ( e ) {
+			var a = e.target && e.target.closest ? e.target.closest( 'a[href]' ) : null;
+			if ( a && /add-to-cart|\/cart|\/checkout/.test( a.getAttribute( 'href' ) ) ) {
+				buying = true;
+			}
+		}, true );
+		if ( window.matchMedia && window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) {
+			document.addEventListener( 'mouseout', function ( e ) {
+				if ( ! e.relatedTarget && e.clientY <= 0 && ready() ) {
+					show();
+				}
+			} );
+			return;
+		}
+		var left = false;
+		document.addEventListener( 'visibilitychange', function () {
+			if ( document.visibilityState === 'hidden' ) {
+				left = ready();
+			} else if ( left ) {
+				left = false;
+				show();
+			}
+		} );
+	}
+
 	wrap.querySelectorAll( '[data-mmpp-close]' ).forEach( function ( el ) {
 		el.addEventListener( 'click', close );
 	} );
@@ -174,6 +209,10 @@
 
 	if ( preview ) {
 		show();
+		return;
+	}
+	if ( cfg.when === 'leave' ) {
+		watchForLeaving();
 		return;
 	}
 	setTimeout( show, delay * 1000 );
