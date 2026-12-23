@@ -841,6 +841,7 @@ main .hsec{margin-top:24px}main.v-lobby .hsec{margin-top:58px}
 .chip,.fchips button,.fseg button{font-size:16px;min-height:40px}
 .fseg{align-items:center}
 .cred{background:#FBEEB4;border-color:transparent}
+.cred.card .btn:not(.ghost),.cred.card .btn:not(.ghost):hover{display:inline-flex;background:var(--pink);color:var(--ink);border:0;border-radius:999px;padding:0 22px;min-height:44px;text-decoration:none;font-weight:600}
 .ccode{background:#FFFFFF;border-radius:12px;padding:9px 18px;font:700 22px/1.3 var(--font);letter-spacing:.08em;user-select:all}
 #fb-slot:empty{display:none}
 #fb-slot{margin-top:14px}
