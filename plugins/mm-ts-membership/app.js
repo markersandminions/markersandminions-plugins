@@ -79,6 +79,8 @@ var ICON={
 };
 var ic=function(k,s){s=s||22;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[k]+'</svg>'};
 
+document.addEventListener('change',function(e){var k=e.target&&e.target.getAttribute&&e.target.getAttribute('data-fsel');if(!k)return;S[k]=e.target.value;render();var n=document.querySelector('[data-fsel="'+k+'"]');if(n)n.focus()});
+
 /* ---------- strategies ---------- */
 var SRC={ours:{l:"Toluca's",k:'k0'},glad:{l:'GLAD',k:'k5'},kagan:{l:'Kagan',k:'k1'},trend:{l:'Research-based',k:'k2'},hands:{l:'Hands-on',k:'k4'}};
 function T(src,n,line,best,group,mins,mats,prep,run,say,look,slip,hands,why){return {src:src,n:n,line:line,best:best,group:group,mins:mins,mats:mats,prep:prep,run:run,say:say,look:look,slip:slip,hands:hands,why:why||''}}
@@ -304,6 +306,8 @@ var NAV=[['lobby','Home','k0','home'],['lounge','Lounge','k3','chat'],['framewor
    Home sets HEAD.x to its own welcome section, which takes the heading's place on the white part of the page. */
 var HEAD=null;
 function hero(view,title,sub){HEAD={t:WDE('hero.'+view+'.t',title),d:sub?WDE('hero.'+view+'.d',sub):''};return ''}
+/* One filter dropdown that sits on the same line as the section tabs. o is a list of [value, label]. */
+function setFilter(k,o,cur,label){HEAD=HEAD||{};HEAD.f='<label class="fsel"><span>'+esc(label)+'</span><select data-fsel="'+k+'" aria-label="'+esc(label)+'">'+o.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===(cur||'')?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select></label>';return ''}
 function ownerBtn(){return S.adm?'<button class="own" data-a="owner">'+(S.owner?'Member view':'Owner view')+'</button>':''}
 var GROUPS=[
  {n:'Home',k:'k0',ic:'home',v:['lobby','framework']},
@@ -322,7 +326,8 @@ function shell(body){
   var g=grpOf(segNow()),nn=S.nt.filter(function(n){return !n.r}).length;
   var nav=GROUPS.filter(function(x){return !x.owner||S.owner}).map(function(x){return '<button class="'+x.k+'" data-a="go" data-v="'+x.v[0]+'"'+(g===x?' aria-current="page"':'')+'>'+ic(x.ic)+esc(WD('nav.'+x.n,x.n))+'</button>'}).join('');
   var t=g.seg?esc(WD('nav.'+g.n,g.n)):HEAD?HEAD.t:'',d=HEAD&&HEAD.d?HEAD.d:g.seg?esc(WD('nav.'+g.n+'.d',g.d||'')):'';
-  var head=HEAD&&HEAD.x?'<div class="head hx">'+HEAD.x+'</div>':t?'<div class="head"><h1>'+t+'</h1>'+(d?'<p>'+d+'</p>':'')+(g.seg?'<div class="tabs" role="group" aria-label="'+g.n+' sections">'+g.v.map(function(v){return '<button aria-pressed="'+(segNow()===v)+'" data-a="go" data-v="'+v+'">'+navLabel(v)+'</button>'}).join('')+'</div>':'')+'</div>':'';
+  /* Pages with sections: the tabs are the page title, so there is one line instead of a title, a description, tabs and filters. */
+  var head=HEAD&&HEAD.x?'<div class="head hx">'+HEAD.x+'</div>':g.seg?'<div class="head hseg"><h1 class="vh">'+t+': '+navLabel(segNow())+'</h1><div class="tabs" role="group" aria-label="'+g.n+' sections">'+g.v.map(function(v){return '<button aria-pressed="'+(segNow()===v)+'" data-a="go" data-v="'+v+'">'+navLabel(v)+'</button>'}).join('')+'</div>'+(HEAD&&HEAD.f||'')+'</div>':t?'<div class="head"><h1>'+t+'</h1>'+(d?'<p>'+d+'</p>':'')+'</div>':'';
   var graceBar=MM.grace?'<section class="panel hi k0 grace"><div><h3>Your last payment did not go through</h3><p class="muted">Please update your card by '+esc(MM.grace.until)+' to keep your access.</p></div>'+(MM.grace.pay?'<a class="btn" href="'+esc(MM.grace.pay)+'">Update my card</a>':'')+'</section>':'';
   return '<div class="menu '+g.k+'"><div class="top"><nav class="nav" aria-label="Thinking Space">'+nav+'</nav><div class="tools">'+ownerBtn()+'<button class="bell" data-a="srch" aria-label="Search">'+ic('search',20)+'</button><button class="bell" data-a="go" data-v="notices" aria-label="Notifications'+(nn?', '+nn+' new':'')+'">'+ic('bell',20)+(nn?'<b>'+nn+'</b>':'')+'</button><button class="me" data-a="go" data-v="account" aria-label="My Account">'+av(S.user)+'</button></div></div></div>'
    +graceBar+((S.so||S.q)?'<div class="search"><input type="text" id="gs" value="'+esc(S.q)+'" placeholder="Search The Thinking Space" aria-label="Search"></div><div id="gs-res">'+srchHtml(S.q)+'</div>':'')
@@ -445,8 +450,7 @@ function vWorkshops(){
  var F=[['all','All'],['todo','Not started'],['watched','Watched']];
  var vis=S.shops.map(function(w,i){return i}).sort(function(a,b){var OW=(MM.order&&MM.order.ws)||[],pp=function(i){var p=OW.indexOf(S.shops[i].key);return p<0?1e6:p};var f=function(i){return /^(ws|xw):/.test(S.shops[i].key||'')?0:1};return pp(a)-pp(b)||f(a)-f(b)||a-b}).filter(function(i){var w=S.shops[i];if(w.hid||w.nov)return false;return S.wf==='all'||(S.wf==='todo'&&!S.watched[i])||(S.wf==='watched'&&S.watched[i])});
  var qcards=LIB.qa.items.map(function(it,qi){return {it:it,qi:qi}}).filter(function(x){if(x.it[5])return false;var d=!!S.ldone[LKEY('qa',x.qi)];return S.wf==='all'||(S.wf==='todo'&&!d)||(S.wf==='watched'&&d)});
- return '<div class="rowh"><div><div class="k">'+esc(WD('page.workshops.k','Plan a whole unit with me'))+'</div><h2>'+esc(WD('page.workshops.t','Workshops'))+'</h2></div>'
-  +'<div class="fseg" role="group" aria-label="Filter workshops">'+F.map(function(x){return '<button data-a="wfilter" data-v="'+x[0]+'" aria-pressed="'+(S.wf===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>'
+ return setFilter('wf',F,S.wf,'Show')
   +'<div class="vgrid">'+vis.map(function(i){var w=S.shops[i],full=/^(ws|xw):/.test(w.key||''),st=S.watched[i]&&S.reflected[i]?'Done':S.watched[i]?'Watched':'Not started';
    return vcard({a:'open-workshop',attrs:' data-i="'+i+'"',thumb:w.key,dur:w.m,tag:full?'Full workshop':'',meta:w.h+' PD hours'+(w.hand.length?' · '+w.hand.length+' handout'+(w.hand.length===1?'':'s'):''),t:w.t,cls:w.k,st:(st==='Not started'?'':tick+' ')+st})}).join('')
    +qcards.map(function(x){var d=!!S.ldone[LKEY('qa',x.qi)];return vcard({a:'qa-open',attrs:' data-i="'+x.qi+'"',thumb:x.it[3],dur:x.it[1],meta:'Quick coaching',t:x.it[0],cls:'k3',st:d?tick+' Watched':'Not watched'})}).join('')
@@ -456,9 +460,8 @@ function vWorkshops(){
 function vStrategies(){
  if(S.sel!==null)return vStrategy();
  var f=S.filter,list=ST.map(function(s,i){return {s:s,i:i}}).filter(function(x){return !x.s.hide&&(f==='all'||CATOF[x.s.id||x.s.n]===f)});
- var chips=[['all','All']].concat(CATS.map(function(c){return [c,c]})).map(function(c){return '<button class="chip" aria-pressed="'+(f===c[0])+'" data-a="filter" data-i="'+c[0]+'">'+c[1]+'</button>'}).join('');
  return hero('strategies','Strategies','Pick a strategy, add your own questions or text, and get a plan you can follow step by step.')
-  +'<div class="chips filt" role="group" aria-label="Filter strategies">'+chips+'</div>'
+  +setFilter('filter',[['all','All strategies']].concat(CATS.map(function(c){return [c,c]})),f,'Show')
   +'<div class="sgrid">'+list.map(function(x){var s=x.s,c=CATOF[s.id||s.n],ci=CATI[c]||['plan','k0'];return '<button class="sc '+ci[1]+'" data-a="open-strat" data-i="'+x.i+'"><span class="sch"><span class="sci">'+ic(ci[0],22)+'</span><span class="scty">'+esc(c)+'</span>'+(s.card?'<span class="scpc">Printable card</span>':'')+'</span><span class="sct">'+esc(s.n)+'</span><span class="scd">'+esc(s.line)+'</span><span class="scm"><span>'+s.mins+' min \u00b7 '+esc(s.group)+'</span><span class="go">Plan this \u2192</span></span></button>'}).join('')+'</div>';
 }
 function usebox(l,v){return '<div class="card plain" style="padding:12px 16px"><div class="eyebrow">'+esc(l)+'</div>'+(v?'<p style="white-space:pre-line;font-size:18px">'+esc(v)+'</p>':'<p class="muted">Not added yet. Add it on the first page.</p>')+'</div>'}
@@ -1124,7 +1127,7 @@ function tsItems(){var out=[],tc=tsColl(),EXM=MM.extype||{};
  LIB.qa.items.forEach(function(it,qi){if(!it[5])return;out.push({a:'qa-open',attrs:' data-i="'+qi+'"',thumb:it[3],ty:it[5],t:it[0],dur:it[1],done:!!S.ldone[LKEY('qa',qi)],meta:it[5]})});
  return out}
 function chipsHtml(have,total,act,cur,label){var ts=EXT.filter(function(t){return have[t]});if(ts.length<2&&!cur)return '';
- return '<div class="fchips" role="group" aria-label="'+label+'"><button data-a="'+act+'" data-i="" aria-pressed="'+(!cur)+'">All <span>'+total+'</span></button>'+ts.map(function(t){return '<button data-a="'+act+'" data-i="'+esc(t)+'" aria-pressed="'+(cur===t)+'">'+esc(t)+' <span>'+have[t]+'</span></button>'}).join('')+'</div>'}
+ return setFilter(act,[['','All ('+total+')']].concat(ts.map(function(t){return [t,t+' ('+have[t]+')']})),cur,'Show')}
 function spath(x,n0){var p=x.p,t=p.s.length,n=pStepsDone(p),tr=pTried('p:'+p.id),eb=String(p.eb||'').split('·')[0].trim();
  return '<section class="spc '+fwK(p.eb)+'"><div class="spl"><span class="pill">'+(eb?esc(eb)+' · ':'')+t+' video'+(t===1?'':'s')+'</span><h3>'+esc(p.n)+'</h3>'+(p.d?'<p class="muted">'+esc(p.d)+'</p>':'')+(p.tr?'<p class="try"><b>Try it:</b> '+esc(p.tr)+'</p>':'')+'<div><button class="btn" data-a="path-open" data-i="'+x.i+'">'+(tr?'Open the path':n?'Keep going':'Start the path')+'</button></div></div>'
   +'<div class="sps">'+p.s.map(function(s,si){var on=vDone(s.key);return (si?'<b class="dl" style="--d:'+si+'"></b>':'')+'<span class="stop'+(on?' on':'')+'" style="--d:'+si+'"><span class="th">'+thumbImg(s.key)+(on?'<span class="ok">'+tick+'</span>':'')+'</span><span class="vb"><span class="m">Stop '+(si+1)+'</span><span class="vt">'+esc(stT(s))+'</span></span></span>'}).join('')+'<b class="dl" style="--d:'+t+'"></b><span class="tryc'+(tr?' on':'')+'" style="--d:'+t+'">'+(tr?tick:'')+'Try it</span></div></section>'}
@@ -1132,7 +1135,7 @@ function vTS(c){
  var L=tsItems(),have={};L.forEach(function(x){if(x.ty)have[x.ty]=(have[x.ty]||0)+1});if(S.tsf&&!have[S.tsf])S.tsf='';
  var vis=L.filter(function(x){return !S.tsf||x.ty===S.tsf});
  var P=PATHS.map(function(p,i){return {p:p,i:i}}).filter(function(x){return x.p.where==='strategies'&&x.p.s.length});
- return (c.intro?'<p class="muted pintro">'+esc(c.intro)+'</p>':'')+chipsHtml(have,L.length,'tsf',S.tsf,'Filter teaching strategies by type')
+ return chipsHtml(have,L.length,'tsf',S.tsf,'Filter teaching strategies by type')
   +(vis.length?'<div class="vgrid">'+vis.map(function(x,n){return vcard({a:x.a,attrs:x.attrs,thumb:x.thumb,dur:x.dur,meta:x.meta,t:x.t,cls:RK[n%5],st:x.done?tick+' Watched':'Try it with your class this week'})}).join('')+'</div>':'<p class="muted">Nothing here yet.</p>')
   +(P.length?'<div class="rowh"><div><div class="k">Watch them in order</div><h2>Strategy paths</h2></div></div><div class="stack">'+P.map(spath).join('')+'</div>':'');
 }
