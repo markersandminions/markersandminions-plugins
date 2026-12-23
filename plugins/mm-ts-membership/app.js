@@ -880,7 +880,7 @@ function creditCard(){
  if(!c)return '<section class="card cred"><h2>'+esc(WD('account.credit.t','Store credit'))+'</h2><p>'+esc(WD('account.credit.d','Your code arrives by email on your join day each month, works on one order and stays good until your next one arrives. If it has not come, ask Toluca and we will send it.'))+'</p><div>'+shop+'</div></section>';
  var p=c.expires.split('-'),d=new Date(+p[0],p[1]-1,+p[2]).toLocaleDateString('en-US',{month:'long',day:'numeric'});
  if(c.used)return '<section class="card cred"><h2>Your $'+esc(c.amount)+' store credit</h2><p>'+(c.applied?'This month\u2019s credit is set to come off your next subscription renewal.':'You\u2019ve used this month\u2019s credit.')+' Your next code will be here on '+d+'.</p><div>'+shop+'</div></section>';
- return '<section class="card cred"><h2>Your $'+esc(c.amount)+' store credit</h2><p>Enter this code at checkout before '+d+'. It works on one order.</p><div class="row"><code class="ccode">'+esc(c.code)+'</code><button class="btn" data-a="copy-credit">Copy code</button>'+shop+'</div></section>';
+ return '<section class="card cred"><h2>Your $'+esc(c.amount)+' store credit</h2><p>Enter this code at checkout before '+d+'. It works on one shop order, but not on your Thinking Space membership.</p><div class="row"><code class="ccode">'+esc(c.code)+'</code><button class="btn" data-a="copy-credit">Copy code</button>'+shop+'</div></section>';
 }
 function vAccount(){
  var an=S.plan==='annual';

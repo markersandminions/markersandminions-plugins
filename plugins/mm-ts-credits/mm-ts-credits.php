@@ -384,7 +384,7 @@ class MM_TS_Credits {
 		if ( $c['used'] ) {
 			echo '<p style="margin:0;">' . ( $c['applied'] ? 'This month\'s credit is set to come off your next subscription renewal.' : 'You\'ve used this month\'s credit.' ) . ' Your next code will be here on ' . esc_html( $until ) . '.</p>';
 		} else {
-			echo '<p style="margin:0 0 12px;">Enter this code at checkout before ' . esc_html( $until ) . '. It works on one order.</p>';
+			echo '<p style="margin:0 0 12px;">Enter this code at checkout before ' . esc_html( $until ) . '. It works on one shop order, but not on your Thinking Space membership.</p>';
 			echo '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;"><code style="background:#fff;color:#1F2A2A;border-radius:12px;padding:10px 18px;font-size:22px;font-weight:700;letter-spacing:2px;">' . esc_html( $c['code'] ) . '</code>';
 			echo '<button type="button" class="button" style="border-radius:999px;" onclick="var b=this;navigator.clipboard.writeText(\'' . esc_js( $c['code'] ) . '\').then(function(){b.textContent=\'Copied\'})">Copy code</button></div>';
 		}
