@@ -62,12 +62,5 @@
 #app .fb-heart:focus{background:#fff3f6;color:#a33b5a}
 #app .fb-heart.on:hover,#app .fb-heart.on:focus{background:#EC9DB1;color:#fff}
 
-/* pop-up over the page instead of sitting in line (Dec 10) */
-#app .fb-overlay{position:fixed;inset:0;z-index:100000;background:rgba(30,46,48,.45);display:flex;align-items:flex-start;justify-content:center;padding:24px;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;animation:fbFade .2s ease both}
-@keyframes fbFade{from{opacity:0}to{opacity:1}}
-#app .fb-overlay .fb-card{width:100%;max-width:640px;margin:auto;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.22)}
-#app .fb-overlay .fb-done{background:#f3f9f9}
-#app .fb-overlay .fb-swipe-wrap{max-width:520px;box-shadow:none;padding:0}
-#app .fb-overlay .fb-swipe{box-shadow:0 18px 50px rgba(0,0,0,.25)}
-#app .fb-overlay .fb-swipe-wrap .fb-err{background:#fff;border-radius:10px;padding:8px 12px;text-align:center}
-@media (max-width:600px){#app .fb-overlay{padding:12px}#app .fb-overlay .fb-card{margin:auto auto 0}}
+#app #fb-slot .fb-card{margin:0 auto;max-width:760px}
+#app #fb-slot .fb-swipe-wrap{max-width:520px}

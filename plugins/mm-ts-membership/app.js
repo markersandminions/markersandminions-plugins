@@ -445,13 +445,12 @@ function vWorkshops(){
  var F=[['all','All'],['todo','Not started'],['watched','Watched']];
  var vis=S.shops.map(function(w,i){return i}).sort(function(a,b){var OW=(MM.order&&MM.order.ws)||[],pp=function(i){var p=OW.indexOf(S.shops[i].key);return p<0?1e6:p};var f=function(i){return /^(ws|xw):/.test(S.shops[i].key||'')?0:1};return pp(a)-pp(b)||f(a)-f(b)||a-b}).filter(function(i){var w=S.shops[i];if(w.hid||w.nov)return false;return S.wf==='all'||(S.wf==='todo'&&!S.watched[i])||(S.wf==='watched'&&S.watched[i])});
  var qcards=LIB.qa.items.map(function(it,qi){return {it:it,qi:qi}}).filter(function(x){if(x.it[5])return false;var d=!!S.ldone[LKEY('qa',x.qi)];return S.wf==='all'||(S.wf==='todo'&&!d)||(S.wf==='watched'&&d)});
- return pathRow('wp','Short on time?','Start with a path','workshops')
-  +'<div class="rowh"><div><div class="k">'+esc(WD('page.workshops.k','Plan a whole unit with me'))+'</div><h2>'+esc(WD('page.workshops.t','Workshops'))+'</h2></div>'
+ return '<div class="rowh"><div><div class="k">'+esc(WD('page.workshops.k','Plan a whole unit with me'))+'</div><h2>'+esc(WD('page.workshops.t','Workshops'))+'</h2></div>'
   +'<div class="fseg" role="group" aria-label="Filter workshops">'+F.map(function(x){return '<button data-a="wfilter" data-v="'+x[0]+'" aria-pressed="'+(S.wf===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>'
   +'<div class="vgrid">'+vis.map(function(i){var w=S.shops[i],full=/^(ws|xw):/.test(w.key||''),st=S.watched[i]&&S.reflected[i]?'Done':S.watched[i]?'Watched':'Not started';
    return vcard({a:'open-workshop',attrs:' data-i="'+i+'"',thumb:w.key,dur:w.m,tag:full?'Full workshop':'',meta:w.h+' PD hours'+(w.hand.length?' · '+w.hand.length+' handout'+(w.hand.length===1?'':'s'):''),t:w.t,cls:w.k,st:(st==='Not started'?'':tick+' ')+st})}).join('')
    +qcards.map(function(x){var d=!!S.ldone[LKEY('qa',x.qi)];return vcard({a:'qa-open',attrs:' data-i="'+x.qi+'"',thumb:x.it[3],dur:x.it[1],meta:'Quick coaching',t:x.it[0],cls:'k3',st:d?tick+' Watched':'Not watched'})}).join('')
-   +((vis.length||qcards.length)?'':'<p class="muted">Nothing here yet.</p>')+'</div>';
+   +((vis.length||qcards.length)?'':'<p class="muted">Nothing here yet.</p>')+'</div>'+pathRow('wp','Short on time?','Start with a path','workshops');
 }
 
 function vStrategies(){
@@ -460,7 +459,7 @@ function vStrategies(){
  var chips=[['all','All']].concat(CATS.map(function(c){return [c,c]})).map(function(c){return '<button class="chip" aria-pressed="'+(f===c[0])+'" data-a="filter" data-i="'+c[0]+'">'+c[1]+'</button>'}).join('');
  return hero('strategies','Strategies','Pick a strategy, add your own questions or text, and get a plan you can follow step by step.')
   +'<div class="chips filt" role="group" aria-label="Filter strategies">'+chips+'</div>'
-  +'<div class="sgrid">'+list.map(function(x){var s=x.s,c=CATOF[s.id||s.n],ci=CATI[c]||['plan','k0'];return '<button class="sc" data-a="open-strat" data-i="'+x.i+'"><span class="sch"><span class="sci '+ci[1]+'">'+ic(ci[0],16)+'</span><span class="scty">'+esc(c)+'</span>'+(s.card?'<span class="scpc">Printable card</span>':'')+'</span><span class="sct">'+esc(s.n)+'</span><span class="scd">'+esc(s.line)+'</span><span class="scm"><span>'+s.mins+' min \u00b7 '+esc(s.group)+'</span><span class="go">Plan this \u2192</span></span></button>'}).join('')+'</div>';
+  +'<div class="sgrid">'+list.map(function(x){var s=x.s,c=CATOF[s.id||s.n],ci=CATI[c]||['plan','k0'];return '<button class="sc '+ci[1]+'" data-a="open-strat" data-i="'+x.i+'"><span class="sch"><span class="sci">'+ic(ci[0],22)+'</span><span class="scty">'+esc(c)+'</span>'+(s.card?'<span class="scpc">Printable card</span>':'')+'</span><span class="sct">'+esc(s.n)+'</span><span class="scd">'+esc(s.line)+'</span><span class="scm"><span>'+s.mins+' min \u00b7 '+esc(s.group)+'</span><span class="go">Plan this \u2192</span></span></button>'}).join('')+'</div>';
 }
 function usebox(l,v){return '<div class="card plain" style="padding:12px 16px"><div class="eyebrow">'+esc(l)+'</div>'+(v?'<p style="white-space:pre-line;font-size:18px">'+esc(v)+'</p>':'<p class="muted">Not added yet. Add it on the first page.</p>')+'</div>'}
 var RT={left:null,on:false,timer:null};
@@ -1060,8 +1059,8 @@ function contItem(){var pg=MM.prog||{},L=[];
 var CREED=['You\u2019re the expert in your classroom. Your curriculum is a resource, and it\u2019s there to serve your teaching, not the other way around.','You don\u2019t have to teach every lesson to teach a unit well. Deciding what to keep, what to shrink and what to let go is real planning work, and it isn\u2019t cutting corners.','Planning starts with your students and what they need to walk away with, not with whatever page the pacing guide says you should be on.','PD should give you something you can use with your class this week, in the time you actually have.','And planning is a lot easier when someone is thinking it through right alongside you.'];
 function creed(){
  var t=WD('creed.t','Take back your teaching'),L=CREED.map(function(x,i){return WD('creed.'+(i+1),x)}).filter(Boolean);
- var min=S.creed==='min'||(S.creed!=='open'&&(S.hv||0)>3);
- if(min)return '<section class="creed min"><p><b>'+esc(t)+'.</b> '+esc(L[0]||'')+'</p><button class="clink" data-a="creed" data-v="open">Read all of it</button></section>';
+ var min=S.creed!=='open';
+ if(min)return '<section class="creed min"><h2>'+esc(t)+'.</h2><p>'+esc(L[0]||'')+'</p><button class="clink" data-a="creed" data-v="open">Read all of it</button></section>';
  return '<section class="creed" aria-labelledby="cr-h"><button class="clink" data-a="creed" data-v="min">Show less</button><div><h2 id="cr-h">'+esc(t)+'</h2><p class="sub">'+esc(WD('creed.s','The Thinking Space is built on a few things I\u2019ve been telling teachers for years.'))+'</p></div><ol>'+L.map(function(x,i){return '<li data-n="'+(i+1)+'" style="--d:'+i+'"'+(i===L.length-1&&L.length%2?' class="wide"':'')+'>'+esc(x)+'</li>'}).join('')+'</ol></section>';
 }
 function newCard(){var R=[],tc=tsColl();
@@ -1071,17 +1070,39 @@ function newCard(){var R=[],tc=tsColl();
  if(!R.length)return '';
  return '<section class="card nw"><h3>Recently added</h3>'+R.map(function(r){return '<button class="chk" data-a="srch" data-k="'+r[0]+'" data-i="'+esc(String(r[1]))+'"><i>'+ic('play',14)+'</i><span>'+esc(r[2])+'</span><em>'+esc(r[3])+'</em></button>'}).join('')+'</section>';
 }
+/* 0.28.0 Home: "What do you need today?", three photo doors, one slim bar, printables, lesson videos, the five steps and the creed.
+   Photos of Toluca's own videos are picked by their Bunny video id, so each one opens the video it shows. A video that is hidden or removed is skipped. */
+var HPIC={up:'/wp-content/uploads/2026/12/',hero:['toluca-shared-writing-brainstorm.jpg','build-a-sentence-reasons.jpg'],
+ door:['fbda2ec5-08c6-446e-8dd7-d5082615b293','09936f4c-906d-4e78-934c-4bbe56c5f227','2f9508f8-81cd-4412-8f92-9f297242f732'],unit:'94ce1e49-8d82-4310-8627-b78f438723bb',
+ teach:['6f28716e-3107-4ac2-8817-706004c7166a','0ed0ec12-13e0-4762-aab4-790eb97e15e0','5057e751-b6a6-4092-a1c2-9e348bf49608','161637fa-434b-439f-81fe-2aa7904f1fb9']};
+function guidKey(g){var T=MM.thumbs||{};for(var k in T)if(String(T[k]).indexOf(g)>-1&&keyOpen(k))return k;return ''}
+function guidPic(g){var T=MM.thumbs||{};for(var k in T)if(String(T[k]).indexOf(g)>-1)return '<img src="'+esc(T[k])+'" alt="" onerror="this.remove()">';return ''}
+function helloName(){var n=first(S.user);return n.length>2&&n===n.toUpperCase()?n.charAt(0)+n.slice(1).toLowerCase():n}
+function door(cls,v,g,t,d){return '<button class="door '+cls+'" data-a="go" data-v="'+v+'"><span class="dph">'+guidPic(g)+'</span><span class="dtx"><b>'+esc(t)+'</b><span>'+esc(d)+'</span></span><span class="dar" aria-hidden="true">\u2192</span></button>'}
+function teachRow(){
+ var L=HPIC.teach.map(guidKey).filter(Boolean);
+ for(var i=0;i<LIB.ex.items.length&&L.length<4;i++){var k=LIB.ex.items[i][3];if(k&&L.indexOf(k)<0&&MM.thumbs&&MM.thumbs[k])L.push(k)}
+ if(!L.length)return '';
+ return '<section class="hsec"><div class="hhd"><h2>'+esc(WD('home.teach.t','Watch it being taught'))+'</h2><button class="linkbtn go" data-a="go" data-v="library">See every lesson \u2192</button></div><div class="tgrid">'+L.slice(0,4).map(function(k){var o=keyOpen(k);
+  return '<button class="tv" data-a="srch" data-k="'+o.kk+'" data-i="'+esc(String(o.ii))+'">'+thumbImg(k)+'<span class="tvp">'+PLAY+'</span><span class="tvt">'+(o.m?'<span>'+o.m+' min</span>':'')+'<b>'+esc(o.t)+'</b></span></button>'}).join('')+'</div></section>';
+}
+function stepsBand(){
+ var FW=['Understand','Diagnose','Curate','Design','Refine'],B=FW.map(function(n,i){var nm=WD('fw.'+i,n),pi=-1;for(var j=0;j<PATHS.length;j++)if(PATHS[j].s.length&&fwK(PATHS[j].eb)===RK[i]){pi=j;break}
+  return '<button data-a="'+(pi>-1?'path-open" data-i="'+pi:'go" data-v="workshops')+'"><i>'+(i+1)+'</i>'+esc(nm)+'</button>'}).join('');
+ return '<section class="fband"><div class="fph">'+guidPic(HPIC.unit)+'</div><div class="ftx"><h2>'+esc(WD('home.steps.t','Planning a unit? Take it one step at a time.'))+'</h2><p>'+esc(WD('home.steps.d','Each step has a few short videos and one thing to try.'))+'</p><div class="fst">'+B+'</div></div></section>';
+}
+function homeBar(){
+ var c=contItem(),done=S.checks.filter(Boolean).length,left=done<S.items.length;if(!c&&!left)return '';
+ return '<section class="hbar">'+(c?'<span class="hbt">'+thumbImg(c.key)+'</span><div class="hbx"><span>'+(c.started?'Pick up where you left off':'Up next')+'</span><b>'+esc(c.t)+'</b></div><button class="btn" data-a="srch" data-k="'+c.kk+'" data-i="'+esc(String(c.ii))+'">'+(c.started?'Keep watching':'Start watching')+'</button>':'')
+  +(left?'<button class="linkbtn go hbw" data-a="gs-open" aria-expanded="'+!!S.gso+'">Your first two weeks: '+done+' of '+S.items.length+' done '+(S.gso?'\u2191':'\u2193')+'</button>':'')+'</section>'+(left&&S.gso?gstart():'');
+}
 function vLobby(){
- var c=contItem(),day=MM.joined?Math.floor((Date.now()/1000-MM.joined)/86400)+1:0,gdone=S.checks.filter(Boolean).length>=S.items.length;
- var pill=(day>0&&day<=14&&!gdone)?'<span class="pill k3">Day '+day+' of your first two weeks</span>':'';
- var qzOn=S.quiz.step<QZ.length;
- var open=c?' data-a="srch" data-k="'+c.kk+'" data-i="'+esc(String(c.ii))+'"':'';
- var btns='<div class="row">'+(c?'<button class="btn"'+open+'>'+(c.started?'Keep watching':'Start watching')+'</button>':'<button class="btn" data-a="go" data-v="workshops">Start learning</button>')+(qzOn?'<button class="btn ghost" data-a="qz-start">Take the 30-second quiz</button>':'')+'</div>';
- var card=c?'<button class="cont2"'+open+'><span class="th">'+thumbImg(c.key)+'<span class="play">'+PLAY+'</span>'+(c.m?'<span class="dur">'+c.m+' min</span>':'')+'</span><span class="vb"><span class="m">'+(c.started?'Continue where you left off':'Up next')+'</span><span class="vt">'+esc(c.t)+'</span>'+(c.started?'<span class="bar2"><i style="--w:'+c.pc+'%"></i></span><span class="st">'+c.lab+'</span>':'')+'</span></button>':'';
- HEAD={x:'<section class="hhero'+(card?'':' solo')+'"><div class="hl">'+pill+'<h1>Welcome to <span class="mark">The Thinking Space</span>, '+esc(first(S.user))+'</h1><p class="lede">'+esc(WD('home.lede','Pick up where you left off, or start something small. Everything here is self-paced, so it fits around your week.'))+'</p>'+btns+'</div>'+card+'</section>'};
- return (S.quiz.step>=QZ.length?gquiz():'')+creed()
-  +pathRow('hp','Bite-sized PD','Short on time? Start with a path','workshops')
-  +'<div class="htwo">'+gstart()+newCard()+'</div>'+printRow()+vFramework();
+ if(S.view==='first-two-weeks')S.gso=true;
+ var tc=tsColl(),od='Pick up where you left off, or start something small. Everything here is self-paced, so it fits around your week.',ld=WD('home.lede',od);
+ if(ld===od)ld='Everything here is self-paced, so take ten minutes or take the whole afternoon.';
+ HEAD={x:'<section class="hhero"><div class="hl"><h1>Hi '+esc(helloName())+', what do you need today?</h1><p class="lede">'+esc(ld)+'</p>'+(S.quiz.step<QZ.length?'<button class="linkbtn" data-a="qz-start">Not sure? Take the 30-second quiz</button>':'')+'</div><div class="hph" aria-hidden="true">'+HPIC.hero.map(function(f){return '<img src="'+HPIC.up+f+'" alt="" onerror="this.remove()">'}).join('')+'</div></section>'
+  +'<div class="doors">'+door('d1','strategies',HPIC.door[0],'Something for tomorrow','Print a strategy tonight and teach it in the morning.')+door('d2','workshops',HPIC.door[1],'Help planning a unit','Watch a unit get planned while you plan yours.')+door('d3',tc>-1?'coll'+tc:'library',HPIC.door[2],'A quick idea','Short videos you can finish on your lunch break.')+'</div>'};
+ return homeBar()+printRow()+'<div id="fb-slot"></div>'+teachRow()+stepsBand()+creed();
 }
 /* Home: Printables you can use tomorrow. One tile per strategy with a printable card and Show on Home ticked, newest first. */
 function printRow(){
@@ -1090,11 +1111,12 @@ function printRow(){
  if(!L.length)return '';
  var tc=tsColl(),C=tc>-1?COLLS[tc]:null,n=Math.max(1,parseInt(P.n,10)||4);
  var clipAt=function(s){if(!C)return -1;for(var i=0;i<C.items.length;i++){var it=C.items[i];if(s.clip!==''?String(it.id)===String(s.clip):String(it.t).toLowerCase()===String(s.n).toLowerCase())return i}return -1};
- return '<section class="prnt"><div class="rowh"><div><h2>'+esc(P.h||'Printables you can use tomorrow')+'</h2>'+(P.d?'<p class="muted">'+esc(P.d)+'</p>':'')+'</div><button class="linkbtn go" data-a="go" data-v="strategies">See all strategies \u2192</button></div>'
+ var ph=P.h||'';if(!ph||ph==='Printables'||ph==='Printables you can use tomorrow')ph='Print it tonight, teach it tomorrow';
+ return '<section class="prnt hsec"><div class="hhd"><h2>'+esc(ph)+'</h2><button class="linkbtn go" data-a="go" data-v="strategies">See all strategies \u2192</button></div>'
   +'<div class="prgrid">'+L.slice(0,n).map(function(s){var ci=clipAt(s),u=esc(s.card);
    return '<div class="prt"><a class="prth" href="'+u+'" target="_blank" rel="noopener" aria-label="Print the '+esc(s.n)+' card">'+(s.cpic?'<img src="'+esc(s.cpic)+'" alt="" loading="lazy">':'<span class="prtph">'+ic('print',30)+'</span>')+'</a>'
     +'<span class="prty">'+esc(CATOF[s.n]||'')+'</span><b class="prtn">'+esc(s.n)+'</b>'
-    +'<span class="prtf"><a class="btn sm" href="'+u+'" target="_blank" rel="noopener">Print it</a>'+(ci>-1?'<button class="linkbtn go" data-a="srch" data-k="x" data-i="'+tc+':'+ci+'">Watch the clip \u2192</button>':'')+'</span></div>'}).join('')+'</div></section>';
+    +'<span class="prtf"><a class="plk" href="'+u+'" target="_blank" rel="noopener">Print it</a>'+(ci>-1?'<button class="linkbtn go" data-a="srch" data-k="x" data-i="'+tc+':'+ci+'">Watch the clip \u2192</button>':'')+'</span></div>'}).join('')+'</div></section>';
 }
 function tsItems(){var out=[],tc=tsColl(),EXM=MM.extype||{};
  COLLS.forEach(function(c,ci){if(ci!==tc&&!c.inlib)return;c.items.forEach(function(e,ei){var key=c.id+':'+e.id,ty=EXM[key]||'';if(!ty&&c.inlib&&EXT.indexOf(c.name)>-1)ty=c.name;
@@ -1214,6 +1236,7 @@ document.addEventListener('click',function(e){
   render();window.scrollTo(0,0)}
  else if(a==='scr'){var sc=document.getElementById(i);if(sc)sc.scrollBy({left:(+v)*Math.max(280,sc.clientWidth*.8),behavior:'smooth'})}
  else if(a==='creed'){S.creed=v;render()}
+ else if(a==='gs-open'){S.gso=!S.gso;if(!S.gso&&S.view==='first-two-weeks')S.view='lobby';render()}
  else if(a==='tsf'){S.tsf=i||'';render()}
  else if(a==='ts-open'){S.view='coll'+el.dataset.c;S.ep=+i;S.fromTS=1;P.t=0;render();window.scrollTo(0,0)}
  else if(a==='ts-back'){S.view='coll'+tsColl();S.ep=null;S.fromTS=0;render();window.scrollTo(0,0)}
