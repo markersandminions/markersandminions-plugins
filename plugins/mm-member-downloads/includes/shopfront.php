@@ -293,3 +293,11 @@ foreach ( array( 'wpseo_canonical', 'wpseo_opengraph_url' ) as $mmsf2_f ) {
 		return mmsf2_term_on( $t ) ? get_term_link( $t ) : $v;
 	}, 99 );
 }
+
+// Product names in the shop lists were all coded as the page's main heading. One main heading per page is clearer for Google.
+add_filter( 'elementor/widget/render_content', function ( $html, $w ) {
+	if ( 'woocommerce-product-title' !== $w->get_name() || get_the_ID() === get_queried_object_id() || ! ( isset( $_GET['mm_new'] ) || mmsf2_words_live() ) ) { // phpcs:ignore
+		return $html;
+	}
+	return preg_replace( '#<(/?)h1\\b#', '<$1h2', $html );
+}, 10, 2 );

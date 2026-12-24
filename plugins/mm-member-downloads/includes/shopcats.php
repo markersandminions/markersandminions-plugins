@@ -33,7 +33,7 @@ function mmsf2_cats() {
 			'faq'   => array(
 				array( 'Where should I start if I&#8217;m new to Benchmark Advance?', 'Start with the part of the day that&#8217;s giving you the most trouble. If planning takes over your week, look at Planned for Me. If you want your lessons ready to put on the board, look at the Teaching Slides. If your students need something to do with the close reading lesson, look at the Close Reading Companions.' ),
 				array( 'Do these replace my Benchmark Advance teacher&#8217;s guide?', 'No. They go with the lessons you already have. They give you slides, student pages and planning help so the lessons are easier to teach.' ),
-				array( 'Which editions of Benchmark Advance do you have resources for?', 'Most of them come in versions for the 2017 California, 2018 National, 2021, 2022, 2026 and Florida editions. The Teaching Slides are the exception, since they don&#8217;t work with the Florida editions. Each listing tells you which editions it goes with.' ),
+				array( 'Which editions of Benchmark Advance do you have resources for?', 'Most of them come in versions for the 2017 California, 2018 National, 2021, 2022, 2026 and Florida editions. The Teaching Slides are the exception, since they&#8217;re only for the 2021, 2022 and 2026 editions. Each listing tells you which editions it goes with.' ),
 				array( 'Are you part of Benchmark Education Company?', 'No, I&#8217;m not affiliated with them. I&#8217;m a former second and third grade teacher who makes resources for teachers using the program.' ),
 			),
 		),
@@ -47,7 +47,7 @@ function mmsf2_cats() {
 			'in'    => array( 'Slides for every lesson in the unit', 'A clean, simple design with one step at a time', 'Everything is editable, so you can change the wording or add your own examples', 'Single units, half year sets and full year sets, plus Foundations and Routines' ),
 			'faq'   => array(
 				array( 'Do the slides cover every Benchmark Advance lesson?', 'Yes. Each unit has slides for every lesson. That&#8217;s roughly 100 to 180 slides a unit, depending on the grade.' ),
-				array( 'Which editions do the Teaching Slides go with?', 'They go with the 2021, 2022 and 2026 editions. They don&#8217;t work with the Florida editions.' ),
+				array( 'Which editions do the Teaching Slides go with?', 'They go with the 2021, 2022 and 2026 editions. They won&#8217;t match the older California or National editions, and they don&#8217;t work with the Florida editions.' ),
 				array( 'Can I change the slides?', 'Yes. You get your own copy in Google Slides, and you can edit all of it.' ),
 				array( 'Can I use them in PowerPoint?', 'Yes. Open your copy in Google Slides, then download it as a PowerPoint file.' ),
 				array( 'Can I buy just one unit?', 'Yes. Units are sold one at a time, or you can get half the year or the whole year in one set.' ),
@@ -188,7 +188,7 @@ function mmsf2_cats() {
 			'in'    => array( 'Five questions a day for the full school year', 'ELA in the Benchmark Advance order, and math in a typical order for your grade', 'The standard on every slide', 'A free week in any grade, so you can try it with your class' ),
 			'faq'   => array(
 				array( 'What is spiral review?', 'It&#8217;s short practice that keeps coming back to skills you&#8217;ve already taught, along with a few new ones, so students don&#8217;t forget them.' ),
-				array( 'Is there anything to print?', 'No. You open it on your board and the class answers together.' ),
+				array( 'Is there anything to print?', 'No. You open it on your board and the class answers together. If you&#8217;d like, you can print a week of results to see which skills need another look.' ),
 				array( 'Can I try it first?', 'Yes. You can play a week for free with your class in any grade.' ),
 				array( 'How long do I have access?', 'One year.' ),
 				array( 'Can I start in the middle of the year?', 'Yes. You can jump right to the unit or month you&#8217;re in.' ),
@@ -203,6 +203,7 @@ function mmsf2_cats() {
 			'faq'   => array(
 				array( 'What are the activities?', 'Students sort words by pattern or syllables, find the word that doesn&#8217;t belong in Trash It!, and use clues to solve word riddles.' ),
 				array( 'Do students need Google accounts?', 'The activities are in Google Slides. If your school uses Microsoft Teams or PowerPoint, you can download them as PowerPoint files.' ),
+				array( 'Which editions does it go with?', 'It has word lists for the California and National editions, plus the 2021, 2022 and Florida editions.' ),
 				array( 'Can I use it without Benchmark Advance?', 'Yes. Each week is built around a spelling pattern, so it works in any classroom.' ),
 			),
 		),
@@ -254,7 +255,7 @@ function mmsf2_cats() {
 			'in'    => array( '30 weekly tests, Units 1 to 10', 'A paper version and a self-grading Google Forms version', 'Answer keys for every test' ),
 			'faq'   => array(
 				array( 'How are these different from a regular spelling test?', 'Instead of writing a list from memory, students answer questions about the pattern, like which words share a vowel sound or how a word breaks into syllables.' ),
-				array( 'Do they use my edition&#8217;s word list?', 'They test the week&#8217;s spelling pattern rather than an exact list, which is why they work across editions.' ),
+				array( 'Which editions do they go with?', 'You get one file for the California and National editions, and one for the 2021, 2022, 2026 and Florida editions.' ),
 				array( 'Can I try one first?', 'Yes. You can download a free week from the listing.' ),
 			),
 		),
@@ -282,6 +283,7 @@ function mmsf2_cats() {
 			'faq'   => array(
 				array( 'What goes on a Benchmark Advance focus wall?', 'I put up the essential question, the texts, and the week&#8217;s close reading, writing, spelling, language and vocabulary focus.' ),
 				array( 'How do I keep it from being a lot of work?', 'I use sheet protectors on my board and slide all three weeks of the unit in at once. Then I just move the next week to the front.' ),
+				array( 'Which editions do they go with?', 'It depends on the grade, so check the listing before you buy. The sixth grade set, for example, was made with the California edition.' ),
 				array( 'Is there a version I can edit?', 'Yes. Your grade&#8217;s set comes with a blank template, and there&#8217;s an editable set sold on its own.' ),
 			),
 		),
