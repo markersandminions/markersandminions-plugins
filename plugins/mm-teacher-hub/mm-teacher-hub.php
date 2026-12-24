@@ -99,6 +99,10 @@ add_filter( 'option_mmth_settings', function ( $o ) {
 	if ( is_array( $o ) && empty( $o['url_lounge'] ) ) {
 		$o['url_lounge'] = '/thinking-space/';
 	}
+	// The math freebies sign up moved from Kit to the website (Dec 24, 2026).
+	if ( is_array( $o ) && isset( $o['url_fivemath'] ) && false !== strpos( $o['url_fivemath'], 'kit.com/80c27c890f' ) ) {
+		$o['url_fivemath'] = '/math-freebies/';
+	}
 	return $o;
 } );
 
