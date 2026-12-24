@@ -161,7 +161,7 @@ function mmrd_home() {
 <section class="hero"><div class="w">
  <div>
   <h1>Reading, writing and math resources you don&#8217;t have to fix first</h1>
-  <p class="lede">AI can make you a worksheet in seconds, but you still have to check it, level it and make it fit with the rest of your week. I&#8217;m a former 2nd and 3rd grade teacher, and I&#8217;ve already done that part for you.</p>
+  <p class="lede">You can get a worksheet anywhere, but you still have to check it, level it and make it fit with the rest of your week. I&#8217;m a former 2nd and 3rd grade teacher, and I&#8217;ve already done that part for you.</p>
   <p class="ask" id="mxh-g">What grade do you teach?</p>
   <div class="g" role="group" aria-labelledby="mxh-g"><?php foreach ( $grades as $k => $v ) : ?><a href="<?php echo esc_url( $shop . '?_grade_dd=' . $v ); ?>" aria-label="<?php echo esc_attr( 'K' === $k ? 'Kindergarten' : 'Grade ' . $k ); ?>"><?php echo esc_html( $k ); ?></a><?php endforeach; ?></div>
   <div class="bs"><a class="b" href="<?php echo $try; // phpcs:ignore ?>">Try the subscription free</a><a class="b o" href="<?php echo esc_url( $shop ); ?>">Shop resources</a></div>
@@ -175,7 +175,7 @@ function mmrd_home() {
 </div></section>
 
 <section class="s"><div class="w">
- <div class="top"><h2>The part AI leaves for you</h2><p class="lede">Making a page is the easy part now. This is what takes up your Sunday, and it&#8217;s what I do before you ever download anything.</p></div>
+ <div class="top"><h2>The part that takes up your Sunday</h2><p class="lede">Finding a page to print is easy. Making it work for your class is what takes so long, and I do that part before you ever download anything.</p></div>
  <div class="done">
   <div><h3>Making it match what you&#8217;re teaching</h3><p>My Benchmark Advance resources go unit by unit, and each one lists the editions it works with. Everything else is sorted by grade and skill.</p></div>
   <div><h3>Making it work for every group</h3><p>The math games come leveled, the reading assessments show you who needs what, and the Center Builder prints one center at three levels.</p></div>
