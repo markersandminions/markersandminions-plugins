@@ -102,8 +102,8 @@ function mmsf2_cats() {
 		'benchmark-comprehension-passages-questions' => array(
 			'h'     => 'Comprehension Passages and Questions',
 			'p'     => 'Three weeks of print and go reading practice for each unit, with the skill in the corner of every page and an answer key.',
-			'img'   => 'block-comprehension-passages.jpg',
-			'alt'   => 'Comprehension passages set out on a small group table',
+			'img'   => 'block-comprehension-passages-close.jpg',
+			'alt'   => 'Two comprehension passages with questions on a classroom table',
 			'title' => 'Comprehension Passages + Questions, {g}',
 			'desc'  => 'Print and go comprehension passages with questions and answer keys. Loosely follows Benchmark Advance and works with any ELA curriculum.',
 			'in'    => array( 'Three weeks of pages in every unit', 'The reading skill or strategy on the top half of the page', 'Two choices for the bottom half: spelling practice or more practice on the same skill', 'A student checklist and an answer key' ),

@@ -14,12 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** What is live: 'shop' and the slug of each category Toluca has said yes to. Use 'cats' for every category. */
 function mmsf2_live() {
-	return array( 'shop', 'benchmark-advance-resources' ); // Dec 24 2026.
+	return array_merge( array( 'shop' ), array_keys( mmsf2_cats() ) ); // Toluca's yes, Dec 24 2026.
 }
 
 /** Categories whose "what's inside" and questions below the resources are live. */
 function mmsf2_words_live() {
-	return array();
+	return array_keys( mmsf2_cats() );
 }
 
 function mmsf2_on() {
