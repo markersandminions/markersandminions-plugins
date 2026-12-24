@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MM Teacher Hub
  * Description: The MM Teacher Hub, a school floor plan of every Markers and Minions teacher tool, plus a "My Tools" tab in My Account. Hidden from everyone but admins until "Go live" is ticked under WooCommerce > MM Teacher Hub.
- * Version: 0.1.23
+ * Version: 0.2.0
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
  */
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MMTH_VERSION', '0.1.23' );
+define( 'MMTH_VERSION', '0.2.0' );
 define( 'MMTH_FILE', __FILE__ );
 define( 'MMTH_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MMTH_URL', plugin_dir_url( __FILE__ ) );
@@ -212,10 +212,12 @@ function mmth_enqueue() {
 	// Printed inline (like the styles) so a browser or cache can never keep an old copy of the script.
 	wp_register_script( 'mmth', false, array(), MMTH_VERSION, true );
 	wp_enqueue_script( 'mmth' );
+	wp_add_inline_script( 'mmth', (string) file_get_contents( MMTH_DIR . 'assets/play.js' ) );
 	wp_add_inline_script( 'mmth', (string) file_get_contents( MMTH_DIR . 'assets/hub.js' ) );
 	wp_add_inline_style( 'mmth', (string) file_get_contents( MMTH_DIR . 'assets/hub-days.css' ) );
 	// Printed inline so site caching can never serve an old copy of these few rules.
 	wp_add_inline_style( 'mmth', 'body .elementor-widget-theme-page-title{display:none !important}.mmth .mmth-hero{display:block}' );
+	wp_add_inline_style( 'mmth', (string) file_get_contents( MMTH_DIR . 'assets/play.css' ) );
 	wp_add_inline_style( 'mmth', 'body.woocommerce-my-tools .mm-acct-page .elementor-widget-wrap > .elementor-widget-heading,body.woocommerce-my-tools .mm-acct-page .elementor-widget-wrap > .elementor-widget-spacer,body.woocommerce-my-tools .mm-acct-page .mm-acct-intro,body.woocommerce-my-tools .mm-acct-page .mm-acct-cards{display:none !important}body.woocommerce-my-tools .woocommerce-MyAccount-content{padding-top:0}' );
 }
 
