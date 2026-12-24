@@ -119,7 +119,7 @@ function mmsf2_shop_html( $old ) {
 	);
 	$h = '<section class="hero shop"><div class="w"><div><h1>' . ( $finder ? 'What are you teaching?' : 'Shop all resources' ) . '</h1><p class="lede">'
 		. ( $finder ? 'Pick your grade and Benchmark Advance unit, and I&#8217;ll pull together everything that goes with it.' : 'Use the filters to narrow it down by grade, subject or unit.' ) . '</p>' . mmsf2_rating( $old ) . '</div>' . $finder . '</div></section>';
-	return $h . '<section class="ways"><div class="w"><h2>Not teaching Benchmark? Start here</h2>' . mmsf2_tiles( $tiles, 'shop' ) . '</div></section>';
+	return $h . '<section class="ways"><div class="w"><h2>If you don&#8217;t use Benchmark, start here</h2>' . mmsf2_tiles( $tiles, 'shop' ) . '</div></section>';
 }
 
 function mmsf2_cat_html() {
@@ -190,7 +190,7 @@ function mmsf2_css() {
 .mmsf-strip a{font-weight:700;display:inline-block;border-radius:999px;padding:12px 22px;text-decoration:none!important;background:#145252;color:#fff!important}.mmsf-strip a+a{background:none;color:#145252!important;text-decoration:underline!important;padding:12px 8px;text-underline-offset:3px}
 @media(max-width:1000px){.mxs .shop~.ways .tiles,.mxs .tiles{grid-template-columns:repeat(3,1fr)}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.mxs .hero>.w,.mxs .shop>.w{grid-template-columns:1fr}.mxs .hero .ph{order:-1;aspect-ratio:16/7}}
-@media(max-width:600px){.mxs .hero{padding:20px 0 26px}.mxs .hero .ph{display:none}.mxs .hero .g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.mxs .hero .g a{min-width:0;padding:13px 0}.mxs .tiles{gap:9px;grid-template-columns:repeat(3,1fr)}.mxs .tiles a{border-radius:12px}.mxs .tiles span{padding:7px 8px 9px}.mxs .tiles b{font-size:13.5px}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}.mxs .shop~.ways .tiles b{font-size:16px}.mxs .shop~.ways .tiles span{padding:9px 11px 12px;font-size:14px}.mxs .mmf{padding:18px 14px}.mxs .mmf-row{align-items:stretch}.mxs .mmf-u button{width:auto}.mmsf-strip div{padding:18px}}
+@media(max-width:600px){.mxs{margin-top:0!important}.mxs .hero{padding:26px 0 28px}.mxs .hero .ph{display:none}.mxs .hero .g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.mxs .hero .g a{min-width:0;padding:13px 0}.mxs .tiles{gap:9px;grid-template-columns:repeat(3,1fr)}.mxs .tiles a{border-radius:12px}.mxs .tiles span{padding:7px 8px 9px}.mxs .cat~.ways .tiles b{font-size:12.6px;overflow-wrap:normal;word-break:normal;hyphens:none}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}.mxs .shop~.ways .tiles b{font-size:16px}.mxs .shop~.ways .tiles span{padding:9px 11px 12px;font-size:14px}.mxs .mmf{padding:18px 14px}.mxs .mmf-row{align-items:stretch}.mxs .mmf-u button{width:auto}.mmsf-strip div{padding:18px}}
 </style>';
 }
 
@@ -205,11 +205,12 @@ add_action( 'wp_footer', function () {
 	?>
 <script>(function(){
 var S=<?php echo wp_json_encode( $strip ); ?>;
-function strip(){if(!S)return;var u=document.querySelector('.facetwp-template ul.products');if(!u||u.querySelector('.mmsf-strip'))return;var k=[].slice.call(u.children),n=window.innerWidth>700?6:4;if(k.length<n)return;var l=document.createElement('li');l.className='mmsf-strip';l.innerHTML=S;u.insertBefore(l,k[n]||null)}
+function strip(){if(!S)return;var u=document.querySelector('.facetwp-template .elementor-loop-container');if(!u)return;var old=u.querySelector('.mmsf-strip');if(old)old.remove();var k=[].slice.call(u.querySelectorAll(':scope > .e-loop-item, :scope > .product')),c=getComputedStyle(u).gridTemplateColumns.split(' ').length,n=c<2?3:(c<3?4:c*2);if(k.length<n)return;var l=document.createElement('div');l.className='mmsf-strip';l.innerHTML=S;k[n-1].insertAdjacentElement('afterend',l)}
 function sel(){return document.querySelector('.facetwp-facet-grade_dd select')}
 function mark(){var s=sel(),v=s?s.value:(new URLSearchParams(location.search).get('_grade_dd')||'');document.querySelectorAll('.mxs [data-grade]').forEach(function(a){var on=!!v&&a.dataset.grade===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
 function go(){strip();mark()}
 document.addEventListener('facetwp-loaded',go);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+document.addEventListener('click',function(e){if(e.target.closest('.mm-allhead-w'))setTimeout(strip,60)});
 document.addEventListener('click',function(e){var a=e.target.closest('.mxs [data-grade]');if(!a)return;var s=sel();if(!s||![].some.call(s.options,function(o){return o.value===a.dataset.grade}))return;e.preventDefault();s.value=s.value===a.dataset.grade?'':a.dataset.grade;s.dispatchEvent(new Event('change',{bubbles:true}));if(window.jQuery)jQuery(s).trigger('change');mark();var t=document.querySelector('.mm-allhead-w')||document.querySelector('.facetwp-template');if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-110,behavior:'smooth'})});
 })();</script>
 	<?php
