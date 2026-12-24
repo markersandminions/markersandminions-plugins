@@ -118,20 +118,25 @@ function mmsf2_rating( $old ) {
 }
 
 function mmsf2_shop_html( $old ) {
+	// Toluca, Dec 24 2026: keep this short so the resources start on the first screen. No Featured row, no photo tiles.
 	$finder = function_exists( 'mmmd_finder_here' ) && mmmd_finder_here() ? mmmd_finder_html() : '';
-	$tiles  = array(
-		array( 'math-teaching-resources', 'Math', 'Leveled games, task cards and assessments', 'math' ),
-		array( 'literacy-teaching-resources', 'Reading and word study', 'Word of the Day, morphology and reading assessments', 'reading' ),
-		array( '/homeschool/', 'Homeschool', 'What I&#8217;m teaching at home with my girls', 'https://markersandminions.com/wp-content/uploads/2026/12/support-your-reasons-pages.jpg' ),
-		array( '/math-freebies/', 'Free math resources', 'A new one in your inbox each day for five days', 'free' ),
-	);
-	$h = '<section class="hero shop"><div class="w"><div><h1>' . ( $finder ? 'What are you teaching?' : 'Shop all resources' ) . '</h1><p class="lede">'
-		. ( $finder ? 'Pick your grade and Benchmark Advance unit, and I&#8217;ll pull together everything that goes with it.' : 'Use the filters to narrow it down by grade, subject or unit.' ) . '</p>' . mmsf2_rating( $old ) . '</div>' . $finder . '</div></section>';
-	if ( ! $finder ) { // Links that open the shop already filtered go straight to the results.
-		return $h . '<style>.mm-store-wrap .mm-feat-h,.mm-store-wrap .mm-posts-container{display:none!important}</style>';
+	$h      = '<style>.mm-store-wrap .mm-feat-h,.mm-store-wrap .mm-posts-container{display:none!important}</style>';
+	if ( ! $finder ) { // Links that open the shop already filtered.
+		return $h . '<section class="hero shop slim"><div class="w"><h1>Shop all resources</h1></div></section>';
 	}
-	return $h . '<section class="ways"><div class="w"><h2>If you don&#8217;t use Benchmark, start here</h2>' . mmsf2_tiles( $tiles, 'shop' )
-		. '<p class="po"><b>Ordering for a school or district?</b> I accept purchase orders. <a href="' . mmrd_utm( '/school-orders/', 'shop', 'school_orders' ) . '">Request a quote &rarr;</a></p></div></section>';
+	$new   = isset( $_GET['mm_new'] ) ? array( 'mm_new' => 1 ) : array(); // phpcs:ignore
+	$links = array(
+		'Math'                   => add_query_arg( $new, get_term_link( 'math-teaching-resources', 'product_cat' ) ),
+		'Reading and word study' => add_query_arg( $new, get_term_link( 'literacy-teaching-resources', 'product_cat' ) ),
+		'Homeschool'             => home_url( '/homeschool/' ),
+		'Free math resources'    => home_url( '/math-freebies/' ),
+	);
+	$h .= '<section class="hero shop slim"><div class="w"><div><h1>What are you teaching?</h1><p class="lede">Pick your grade and Benchmark Advance unit to see everything that goes with it.</p></div>' . $finder . '</div></section>'
+		. '<div class="w"><p class="quick"><span><b>Not using Benchmark?</b>';
+	foreach ( $links as $t => $u ) {
+		$h .= '<a href="' . esc_url( $u ) . '">' . esc_html( $t ) . '</a>';
+	}
+	return $h . '</span><span>Ordering for a school?<a href="' . mmrd_utm( '/school-orders/', 'shop', 'school_orders' ) . '">Request a quote</a></span></p></div>';
 }
 
 function mmsf2_cat_html() {
@@ -200,6 +205,10 @@ function mmsf2_css() {
 .mmsf-strip div{display:flex;align-items:center;justify-content:space-between;gap:14px 26px;flex-wrap:wrap;background:#E4F1EE;border-radius:18px;padding:20px 24px;font-family:Outfit,system-ui,sans-serif;color:#52605f;font-size:16.5px;line-height:1.45}
 .mmsf-strip b{display:block;color:#145252;font-size:20px;line-height:1.25;margin-bottom:3px}.mmsf-strip p{margin:0!important;max-width:410px}.mmsf-strip span{white-space:nowrap}
 .mmsf-strip a{font-weight:700;display:inline-block;border-radius:999px;padding:12px 22px;text-decoration:none!important;background:#145252;color:#fff!important}.mmsf-strip a+a{background:none;color:#145252!important;text-decoration:underline!important;padding:12px 8px;text-underline-offset:3px}
+.mxs .slim{padding:18px 0}.mxs .slim h1{font-size:clamp(25px,2.6vw,32px)!important}.mxs .slim .lede{font-size:16.5px;margin-top:5px}.mxs .slim>.w{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:12px 40px}
+.mxs .slim .mmf{background:none;border:0;box-shadow:none;padding:0;border-radius:0}.mxs .slim .mmf-row{margin:0 0 8px}.mxs .slim .mmf-row:last-of-type{margin-bottom:0}.mxs .slim .mmf-u{grid-template-columns:repeat(10,1fr)}.mxs .slim .mmf-g{grid-template-columns:repeat(10,1fr)}.mxs .slim .mmf-chips{gap:7px}.mxs .slim .mmf-chips button{height:40px!important;background:#fff!important;font-size:15.5px!important}.mxs .slim .mmf-chips button.on{background:#397E83!important}.mxs .slim .mmf-out{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+.mxs .quick{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding:12px 0 0;font-size:15.5px;color:var(--soft)}.mxs .quick b{color:var(--ink)}.mxs .quick a{color:var(--mid)!important;font-weight:600;margin-left:14px;text-decoration:underline!important;text-underline-offset:3px}
+@media(max-width:860px){.mxs .slim>.w{grid-template-columns:1fr}}@media(max-width:600px){.mxs .slim{padding:16px 0!important}.mxs .slim .mmf-row{flex-direction:row;align-items:center;gap:8px}.mxs .slim .mmf-lab{width:42px}.mxs .slim .mmf-u,.mxs .slim .mmf-g{grid-template-columns:repeat(5,1fr)}.mxs .quick{font-size:14.5px}.mxs .quick span{line-height:1.9}.mxs .quick a{margin-left:10px}}
 @media(max-width:1000px){.mxs .shop~.ways .tiles,.mxs .tiles{grid-template-columns:repeat(3,1fr)}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.mxs .hero>.w,.mxs .shop>.w{grid-template-columns:1fr}.mxs .hero .ph{order:-1;aspect-ratio:16/7}}
 @media(max-width:600px){.mxs{margin-top:0!important}.mxs .hero{padding:26px 0 28px}.mxs .hero .ph{display:none}.mxs .hero .g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.mxs .hero .g a{min-width:0;padding:13px 0}.mxs .tiles{gap:9px;grid-template-columns:repeat(3,1fr)}.mxs .tiles a{border-radius:12px}.mxs .tiles span{padding:7px 8px 9px}.mxs .cat~.ways .tiles b{font-size:12.6px;overflow-wrap:normal;word-break:normal;hyphens:none}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}.mxs .shop~.ways .tiles b{font-size:16px}.mxs .shop~.ways .tiles span{padding:9px 11px 12px;font-size:14px}.mxs .mmf{padding:18px 14px}.mxs .mmf-row{align-items:stretch}.mxs .mmf-u button{width:auto}.mmsf-strip div{padding:18px}}
