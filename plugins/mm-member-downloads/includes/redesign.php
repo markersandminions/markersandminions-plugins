@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Pages that use the new layout for everyone. Add 'home' or 'try' here to switch one on. */
 function mmrd_live() {
-	return array( 'home' );
+	return array( 'home', 'try' );
 }
 
 function mmrd_on( $which ) {
