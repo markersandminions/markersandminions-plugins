@@ -119,7 +119,8 @@ function mmsf2_shop_html( $old ) {
 	);
 	$h = '<section class="hero shop"><div class="w"><div><h1>' . ( $finder ? 'What are you teaching?' : 'Shop all resources' ) . '</h1><p class="lede">'
 		. ( $finder ? 'Pick your grade and Benchmark Advance unit, and I&#8217;ll pull together everything that goes with it.' : 'Use the filters to narrow it down by grade, subject or unit.' ) . '</p>' . mmsf2_rating( $old ) . '</div>' . $finder . '</div></section>';
-	return $h . '<section class="ways"><div class="w"><h2>If you don&#8217;t use Benchmark, start here</h2>' . mmsf2_tiles( $tiles, 'shop' ) . '</div></section>';
+	return $h . '<section class="ways"><div class="w"><h2>If you don&#8217;t use Benchmark, start here</h2>' . mmsf2_tiles( $tiles, 'shop' )
+		. '<p class="po"><b>Ordering for a school or district?</b> I accept purchase orders. <a href="' . mmrd_utm( '/school-orders/', 'shop', 'school_orders' ) . '">Request a quote &rarr;</a></p></div></section>';
 }
 
 function mmsf2_cat_html() {
@@ -180,13 +181,13 @@ function mmsf2_css() {
 .mxs .tiles a{display:block;overflow:hidden;background:#fff;border:1.5px solid var(--line);border-radius:16px;color:var(--soft)!important;font-size:15.5px;line-height:1.38;transition:border-color .15s}.mxs .tiles em{font-style:normal;display:block;margin-top:2px}.mxs .cat~.ways .tiles em{display:none}.mxs .tiles a:hover{border-color:var(--mid)}
 .mxs .tiles img{width:100%;height:auto;aspect-ratio:16/8.6;object-fit:cover}.mxs .tiles span{display:block;padding:9px 12px 11px}.mxs .tiles b{display:block;color:var(--teal);font-size:16px;line-height:1.25}
 .mxs .shop~.ways .tiles b{font-size:18px}.mxs .shop~.ways .tiles span{padding:11px 15px 14px}
-.mxs .more{margin-top:14px!important}.mxs .more a{color:var(--mid)!important;font-weight:700;text-decoration:underline!important;text-underline-offset:3px}
+.mxs .po{margin-top:18px!important;color:var(--soft)}.mxs .po b{color:var(--ink)}.mxs .po a{color:var(--mid)!important;font-weight:700}.mxs .more{margin-top:14px!important}.mxs .more a{color:var(--mid)!important;font-weight:700;text-decoration:underline!important;text-underline-offset:3px}
 .mxs .mmf{margin:0!important;padding:24px 24px 18px;width:100%}.mxs .mmf-head{display:none}.mxs .hero>.w:has(.mmf-out:not(:empty)){grid-template-columns:1fr}
 .mxs .shop>.w{grid-template-columns:1fr 1.05fr}.mxs .mmf-row{justify-content:flex-start}.mxs .mmf-lab{width:52px;text-align:left}.mxs .mmf-chips{display:grid;grid-template-columns:repeat(5,1fr);flex:1;gap:8px}.mxs .mmf-chips button{min-width:0!important;width:100%;height:48px!important;font-size:16.5px!important}.mxs .mmf-chips button:disabled{opacity:.55}.mxs .mmf-u{align-self:stretch}.mxs .mmf.ready .mmf-ed{max-width:none;flex:1}
 .mm-store-wrap .mm-store-name{display:none}.tax-product_cat .mm-store-wrap .mm-feat-h,.tax-product_cat .mm-store-wrap .mm-posts-container{display:none!important}
 .mmsf-strip{grid-column:1/-1!important;width:100%!important;max-width:none!important;float:none!important;list-style:none;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
 .mmsf-strip div{display:flex;align-items:center;justify-content:space-between;gap:14px 26px;flex-wrap:wrap;background:#E4F1EE;border-radius:18px;padding:20px 24px;font-family:Outfit,system-ui,sans-serif;color:#52605f;font-size:16.5px;line-height:1.45}
-.mmsf-strip b{display:block;color:#145252;font-size:20px;line-height:1.25;margin-bottom:3px}.mmsf-strip p{margin:0!important;max-width:470px}
+.mmsf-strip b{display:block;color:#145252;font-size:20px;line-height:1.25;margin-bottom:3px}.mmsf-strip p{margin:0!important;max-width:410px}.mmsf-strip span{white-space:nowrap}
 .mmsf-strip a{font-weight:700;display:inline-block;border-radius:999px;padding:12px 22px;text-decoration:none!important;background:#145252;color:#fff!important}.mmsf-strip a+a{background:none;color:#145252!important;text-decoration:underline!important;padding:12px 8px;text-underline-offset:3px}
 @media(max-width:1000px){.mxs .shop~.ways .tiles,.mxs .tiles{grid-template-columns:repeat(3,1fr)}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.mxs .hero>.w,.mxs .shop>.w{grid-template-columns:1fr}.mxs .hero .ph{order:-1;aspect-ratio:16/7}}
