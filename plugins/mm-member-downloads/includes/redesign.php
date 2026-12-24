@@ -137,7 +137,7 @@ function mmrd_home() {
 .mxh .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:26px 24px}
 .mxh .nums b{display:block;font-size:27px;color:var(--teal);line-height:1.2}.mxh .nums span{color:var(--soft);font-size:15.5px}
 .mxh .new{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-.mxh .new a{color:var(--ink)!important;display:block}.mxh .new .ph{aspect-ratio:4/3;margin-bottom:14px}.mxh .new p{color:var(--soft);font-size:16px;margin-top:5px}
+.mxh .new a{color:var(--ink)!important;display:block}.mxh .new .ph{aspect-ratio:3/2;margin-bottom:14px}.mxh .new p{color:var(--soft);font-size:16px;margin-top:5px}
 .mxh .new a:hover h3{text-decoration:underline}
 .mxh .ways{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:20px;align-items:stretch}
 .mxh .way{border-radius:22px;padding:30px 26px;background:#fff;display:flex;flex-direction:column;gap:12px}
