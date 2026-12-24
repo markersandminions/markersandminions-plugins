@@ -199,7 +199,7 @@ function mmrd_home() {
 
 <section class="s"><div class="w">
  <div class="me"><div class="ph"><img src="https://markersandminions.com/wp-content/uploads/2026/10/toluca-rivers.webp" alt="Toluca Rivers in front of her anchor charts" loading="lazy" width="400" height="500"></div>
- <div><h2>Hi, I&#8217;m Toluca</h2><p>I taught 2nd and 3rd grade, and now I homeschool my girls. I started making resources because I needed them for my own classroom, and I still think about what it&#8217;s like to plan all of this with no time.</p><p><a href="<?php echo esc_url( home_url( '/about/' ) ); ?>" style="color:var(--teal);font-weight:700">More about me &rarr;</a></p></div></div>
+ <div><h2>Hi, I&#8217;m Toluca</h2><p>I&#8217;m a former 2nd and 3rd grade teacher, and now I homeschool my girls. There isn&#8217;t a day that goes by where I don&#8217;t see a post from a teacher who needs more time or more support, and that&#8217;s why I make these resources.</p><p><a href="<?php echo esc_url( home_url( '/about/' ) ); ?>" style="color:var(--teal);font-weight:700">More about me &rarr;</a></p></div></div>
  <?php echo mmrd_reviews_html(); // phpcs:ignore ?>
 </div></section>
 
@@ -317,6 +317,13 @@ body.mm-try .mmth-door,body.mm-try [class*="mmth-door"]{display:none!important}
 	<?php
 	return ob_get_clean();
 }
+
+// Staging copy only: makes the page for the preview.
+add_action( 'init', function () {
+	if ( isset( $_SERVER['HTTP_HOST'] ) && 0 === strpos( $_SERVER['HTTP_HOST'], 'staging' ) && ! get_page_by_path( 'benchmark-90-minute-block' ) ) { // phpcs:ignore
+		wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'benchmark-90-minute-block', 'post_title' => 'The Benchmark 90 Minute Block', 'post_content' => '[mm_block]' ) );
+	}
+}, 50 );
 
 /* ============================== The 90 minute Benchmark block ============================== */
 
