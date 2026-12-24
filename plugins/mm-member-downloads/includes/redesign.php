@@ -85,12 +85,15 @@ function mmrd_css() {
 }
 
 /** Real reviews left on her products, word for word. */
-function mmrd_reviews_html() {
+function mmrd_reviews_html( $home = false ) {
 	$r = array(
 		array( 'As a teacher who is new to benchmark, this has helped me wrap my mind around what to accomplish in each lesson.', 'Emily G.', 'Planned for Me, 2nd grade' ),
 		array( 'My students really enjoy working on their word work with these activity sheets. It made it easy to plan each week and didn&#8217;t seem like &#8220;busy&#8221; work.', 'Lindsey L.', 'Hands-On Word Work, 3rd grade' ),
 		array( 'The built-in exit ticket in formats that mimic BA assessment question types saved so much time!', 'Jennifer M.', 'Close Reading Companions, 5th grade' ),
 	);
+	if ( $home ) {
+		$r[0] = array( 'This is our first year using benchmark advance and I was SO overwhelmed the first couple of weeks&hellip;until I purchased this. These slides help me stay organized and now I don&#8217;t have to constantly read from the book. Life saver.', 'Marilee G.', 'Foundations and Routines Slides, kindergarten' );
+	}
 	$h = '<div class="revs">';
 	foreach ( $r as $x ) {
 		$h .= '<div class="rev"><span class="stars" role="img" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><p>' . $x[0] . '</p><cite><b>' . $x[1] . '</b>' . $x[2] . '</cite></div>';
@@ -160,8 +163,8 @@ function mmrd_home() {
 </style>
 <section class="hero"><div class="w">
  <div>
-  <h1>Reading, writing and math resources you don&#8217;t have to fix first</h1>
-  <p class="lede">You can get a worksheet anywhere, but you still have to check it, level it and make it fit with the rest of your week. I&#8217;m a former 2nd and 3rd grade teacher, and I&#8217;ve already done that part for you.</p>
+  <h1>I make the curriculum you were handed easier to teach</h1>
+  <p class="lede">If it has you feeling overwhelmed or defeated, you&#8217;re not the only one. I&#8217;m a former 2nd and 3rd grade teacher, and I&#8217;ll help you teach reading, writing and math your way, without making it all yourself.</p>
   <p class="ask" id="mxh-g">What grade do you teach?</p>
   <div class="g" role="group" aria-labelledby="mxh-g"><?php foreach ( $grades as $k => $v ) : ?><a href="<?php echo esc_url( $shop . '?_grade_dd=' . $v ); ?>" aria-label="<?php echo esc_attr( 'K' === $k ? 'Kindergarten' : 'Grade ' . $k ); ?>"><?php echo esc_html( $k ); ?></a><?php endforeach; ?></div>
   <div class="bs"><a class="b" href="<?php echo $try; // phpcs:ignore ?>">Try the subscription free</a><a class="b o" href="<?php echo esc_url( $shop ); ?>">Shop resources</a></div>
@@ -175,11 +178,11 @@ function mmrd_home() {
 </div></section>
 
 <section class="s"><div class="w">
- <div class="top"><h2>The part that takes up your Sunday</h2><p class="lede">Finding a page to print is easy. Making it work for your class is what takes so long, and I do that part before you ever download anything.</p></div>
+ <div class="top"><h2>Feel clear on what to teach, and confident teaching it</h2><p class="lede">You&#8217;re the expert on your kids, and the curriculum is just a resource. Here&#8217;s how I help you make it yours.</p></div>
  <div class="done">
-  <div><h3>Making it match what you&#8217;re teaching</h3><p>My Benchmark Advance resources go unit by unit, and each one lists the editions it works with. Everything else is sorted by grade and skill.</p></div>
-  <div><h3>Making it work for every group</h3><p>The math games come leveled, the reading assessments show you who needs what, and the Center Builder prints one center at three levels.</p></div>
-  <div><h3>Making it fit your day</h3><p>There&#8217;s a resource for whole group, small group, centers and the exit ticket, and the Weekly Planner puts them in your week for you.</p></div>
+  <div><h3>You&#8217;ll know what to focus on</h3><p>My Benchmark Advance resources go unit by unit, so you can find what goes with this week. Everything else is sorted by grade and skill.</p></div>
+  <div><h3>Your students can really do it</h3><p>The math games come leveled, the reading assessments show you who needs what, and the word work gives kids something hands-on.</p></div>
+  <div><h3>Tomorrow is already planned</h3><p>There&#8217;s something ready for whole group, small group and centers, and the Weekly Planner puts it all in your week for you.</p></div>
  </div>
 </div></section>
 
@@ -217,7 +220,7 @@ function mmrd_home() {
 <section class="s"><div class="w">
  <div class="me"><div class="ph"><img src="https://markersandminions.com/wp-content/uploads/2026/10/toluca-rivers.webp" alt="Toluca Rivers in front of her anchor charts" loading="lazy" width="400" height="500"></div>
  <div><h2>Hi, I&#8217;m Toluca</h2><p>I&#8217;m a former 2nd and 3rd grade teacher, and now I homeschool my girls. There isn&#8217;t a day that goes by where I don&#8217;t see a post from a teacher who needs more time or more support, and that&#8217;s why I make these resources.</p><p><a href="<?php echo esc_url( home_url( '/about/' ) ); ?>" style="color:var(--teal);font-weight:700">More about me &rarr;</a></p></div></div>
- <?php echo mmrd_reviews_html(); // phpcs:ignore ?>
+ <?php echo mmrd_reviews_html( true ); // phpcs:ignore ?>
 </div></section>
 
 <section class="s white"><div class="w">
