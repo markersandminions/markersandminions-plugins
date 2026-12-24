@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MM Teacher Hub
  * Description: The MM Teacher Hub, one illustrated room for every Markers and Minions teacher tool, plus a "My Tools" tab in My Account. Hidden from everyone but admins until "Go live" is ticked under WooCommerce > MM Teacher Hub.
- * Version: 0.2.0
+ * Version: 0.2.1
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
  */
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MMTH_VERSION', '0.2.0' );
+define( 'MMTH_VERSION', '0.2.1' );
 define( 'MMTH_FILE', __FILE__ );
 define( 'MMTH_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MMTH_URL', plugin_dir_url( __FILE__ ) );
@@ -41,7 +41,7 @@ function mmth_defaults() {
 		'url_classroom'   => '/classroom-display/',
 		'url_freebies'    => '',
 		'url_fivebm'      => '/five-days-of-ba-freebies/',
-		'url_fivemath'    => 'https://markersandminions.kit.com/80c27c890f',
+		'url_fivemath'    => '/math-freebies/',
 		'url_dsr'         => '/daily-spiral-review/',
 		'freebie_file'    => '',
 		'freebie_1_title' => '',

@@ -111,7 +111,7 @@ function mmth_rooms() {
 			'sub'   => 'One free resource a day',
 			'tier'  => 'free',
 			'title' => 'Five days of math freebies',
-			'desc'  => 'A free math resource each day for five days, from slides and a self-grading quiz to a game and a groups planner. Grades 1 to 5.',
+			'desc'  => 'A free math resource each day for five days, from a pre-assessment and a groups planner to a game, task cards and daily review. Grades 1 to 5.',
 			'items' => array(),
 			'days'  => mmth_five_days( 'math' ),
 			'cta'   => 'Send me Day 1',
@@ -159,11 +159,11 @@ function mmth_five_days( $which ) {
 			array( 'Writing Booklets', 'The whole week of writing in one booklet. Grades K to 6.' ),
 		),
 		'math' => array(
-			array( 'Math Slides', 'Digital slides for teaching and practice. Grades 1 to 5.' ),
-			array( 'Self-Grading Math Quiz', 'Feedback pops up when a student misses one. Grades 1 to 5.' ),
-			array( 'Diagnostic Math Assessment', 'Pre and post tests that sort students into groups.' ),
-			array( 'Places, Please!', 'A no prep place value game. Just add dice.' ),
-			array( 'Math Groups Planner', 'A simple template for planning your math groups.' ),
+			array( 'Math Pre-Assessment', 'Three questions that help you sort your groups. Grades 1 to 5.' ),
+			array( 'Math Groups Planner', 'Plan your three groups and your week on paper.' ),
+			array( 'A Partner Math Game', 'Practice on the same skill while you teach a group.' ),
+			array( 'Leveled Task Cards', 'Eight cards at three levels, with an answer key.' ),
+			array( 'Math Daily Spiral Review', 'Five days of warm-up questions to play on your board.' ),
 		),
 	);
 	$out = array();

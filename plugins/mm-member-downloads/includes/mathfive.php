@@ -66,7 +66,7 @@ function mmf5_data( $medium ) {
 
 function mmf5_css() {
 	return '<style>
-body.mm-home .mmth-door{display:none!important}
+body.mm-home .mmf-news,body.mm-home .mmth-door{display:none!important}
 .mxf .hero{padding:44px 0 58px}.mxf .hero .w{display:grid;grid-template-columns:1.05fr 1fr;gap:54px;align-items:center}
 .mxf .hero h1{font-size:clamp(32px,4.1vw,50px)!important;text-wrap:balance}.mxf .hero .lede{margin:14px 0 24px}.mxf .hero .ph{aspect-ratio:16/9}
 .mxf .card{background:#fff;border-radius:26px;padding:30px 28px;box-shadow:0 16px 44px rgba(20,60,60,.10)}
@@ -120,7 +120,7 @@ add_shortcode( 'mm_math_five', function () {
    <button type="submit" class="b">Send me Day 1</button>
    <p class="fine">One email a day, and you can unsubscribe anytime.</p>
   </form>
-  <div class="done" hidden tabindex="-1"><h2>You&#8217;re in!</h2><p>Day 1 is on its way to your inbox. If you don&#8217;t want to wait, you can grab it right now.</p><a class="b" href="#">Get Day 1</a></div>
+  <div class="done" hidden tabindex="-1"><h2>You&#8217;re in!</h2><p>My emails go out Sunday to Thursday evenings, one a day. You don&#8217;t have to wait for Day 1 though, you can grab it right now.</p><a class="b" href="#">Get Day 1</a></div>
  </div>
 </div></section>
 <section class="s mint"><div class="w">
@@ -166,7 +166,7 @@ var C=<?php echo wp_json_encode( $cfg ); ?>,R=document.getElementById('mmf5d'),q
 try{if(!C.d[g])g=localStorage.getItem('mmf5g')}catch(e){}
 var picked=!!C.d[g];if(!picked)g='3';if(!/^[1-5]$/.test(d||''))d='1';
 function draw(){R.querySelectorAll('[data-g]').forEach(function(b){var on=picked&&b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});R.querySelectorAll('[data-d]').forEach(function(b){var on=b.dataset.d===d;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- var v=C.d[g][d],go=picked?(d==='5'?'<a class="b" href="'+v.f+'">Start the first day</a>':'<a class="b" href="'+v.f+'" download>Download it</a>'):'<span class="b" style="opacity:.55;cursor:default">Pick your grade above</span>';
+ var v=C.d[g][d],go=picked?(d==='5'?'<a class="b" href="'+v.f+'">Open the first five days</a>':'<a class="b" href="'+v.f+'" download>Download it</a>'):'<span class="b" style="opacity:.55;cursor:default">Pick your grade above</span>';
  R.querySelector('.get').innerHTML='<img src="'+v.i+'" alt="" width="720" height="516"><div><b class="d">Day '+d+(picked?', Grade '+g:'')+'</b><h2>'+v.t+'</h2><p>'+v.p+'</p>'+go+(picked?'<br><a class="more" href="'+v.mu+'">'+v.m+'</a>':'')+'</div>'}
 R.addEventListener('click',function(e){var b=e.target.closest('[data-g],[data-d]');if(!b)return;if(b.dataset.g){g=b.dataset.g;picked=true;try{localStorage.setItem('mmf5g',g)}catch(x){}}else d=b.dataset.d;draw()});
 draw();

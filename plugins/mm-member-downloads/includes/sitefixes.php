@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function mmsf_redirects() {
 	return array(
 		'subscription-2'                                         => '/subscription/',
-		'five-days-of-math-freebies'                             => 'https://markersandminions.kit.com/80c27c890f',
+		'five-days-of-math-freebies'                             => '/math-freebies/',
 		'2026-halftime-sale'                                     => '/shop/',
 		'halftime-bundle-sale'                                   => '/shop/',
 		'27751-2'                                                => '/shop/',
@@ -111,7 +111,7 @@ function mmsf_is_math_page() {
 
 function mmsf_math_footer_card() {
 	return '<div class="mmf-news"><div class="mmf-card"><div><h3>Five days of math freebies</h3><p>Math resources you can try with your class this week, sent right to your inbox.</p></div>'
-		. '<div style="position:relative;z-index:1"><a href="https://markersandminions.kit.com/80c27c890f?utm_source=website&amp;utm_medium=math_page_footer&amp;utm_campaign=math_freebies" target="_blank" rel="noopener" style="display:inline-block;background:#fff;color:#145252;font:700 16px/1.4 Outfit,sans-serif;padding:14px 28px;border-radius:999px;text-decoration:none">Send me the math freebies</a></div></div></div>';
+		. '<div style="position:relative;z-index:1"><a href="' . esc_url( home_url( '/math-freebies/?utm_source=website&utm_medium=math_page_footer&utm_campaign=math_freebies' ) ) . '" style="display:inline-block;background:#fff;color:#145252;font:700 16px/1.4 Outfit,sans-serif;padding:14px 28px;border-radius:999px;text-decoration:none">Send me the math freebies</a></div></div></div>';
 }
 
 /* ---- 6. Keep the course members' bundle page out of Google ------------------- */

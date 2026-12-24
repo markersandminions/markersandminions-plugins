@@ -228,7 +228,7 @@ function mmrd_home() {
  <div class="top"><h2>Try something free first</h2></div>
  <div class="free">
   <div><h3>Five days of Benchmark freebies</h3><p>For Benchmark Advance teachers. Pick your grade and get a different resource to try each day.</p><a class="b" href="<?php echo mmrd_utm( '/five-days-of-ba-freebies/', 'homepage', 'freebies' ); // phpcs:ignore ?>">Send me the Benchmark freebies</a></div>
-  <div><h3>Five days of math freebies</h3><p>Math resources you can try with your class this week, whatever curriculum you use.</p><a class="b" href="https://markersandminions.kit.com/80c27c890f?utm_source=website&amp;utm_medium=homepage&amp;utm_campaign=math_freebies" target="_blank" rel="noopener">Send me the math freebies</a></div>
+  <div><h3>Five days of math freebies</h3><p>A pre-assessment, a groups planner, a leveled game, task cards and daily review, whatever curriculum you use.</p><a class="b" href="/math-freebies/?utm_source=website&amp;utm_medium=homepage&amp;utm_campaign=math_freebies">Send me the math freebies</a></div>
  </div>
 </div></section>
 
