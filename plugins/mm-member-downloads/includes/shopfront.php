@@ -12,9 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** What is live. Add 'shop' and 'cats' here once Toluca says yes. */
+/** What is live: 'shop' and the slug of each category Toluca has said yes to. Use 'cats' for every category. */
 function mmsf2_live() {
-	return array();
+	return array( 'shop', 'benchmark-advance-resources' ); // Dec 24 2026.
 }
 
 function mmsf2_on() {
@@ -22,7 +22,15 @@ function mmsf2_on() {
 		return '';
 	}
 	$which = is_product_category() ? 'cats' : ( is_shop() ? 'shop' : '' );
-	return $which && ( in_array( $which, mmsf2_live(), true ) || isset( $_GET['mm_new'] ) ) ? $which : ''; // phpcs:ignore
+	if ( ! $which || isset( $_GET['mm_new'] ) ) { // phpcs:ignore
+		return $which;
+	}
+	$live = mmsf2_live();
+	if ( 'cats' === $which ) {
+		$t = get_queried_object();
+		return in_array( 'cats', $live, true ) || ( $t && in_array( $t->slug, $live, true ) ) ? 'cats' : '';
+	}
+	return in_array( 'shop', $live, true ) ? 'shop' : '';
 }
 
 /** Words and pictures by category. A category that is not listed uses its own name and description. */
@@ -119,6 +127,9 @@ function mmsf2_shop_html( $old ) {
 	);
 	$h = '<section class="hero shop"><div class="w"><div><h1>' . ( $finder ? 'What are you teaching?' : 'Shop all resources' ) . '</h1><p class="lede">'
 		. ( $finder ? 'Pick your grade and Benchmark Advance unit, and I&#8217;ll pull together everything that goes with it.' : 'Use the filters to narrow it down by grade, subject or unit.' ) . '</p>' . mmsf2_rating( $old ) . '</div>' . $finder . '</div></section>';
+	if ( ! $finder ) { // Links that open the shop already filtered go straight to the results.
+		return $h . '<style>.mm-store-wrap .mm-feat-h,.mm-store-wrap .mm-posts-container{display:none!important}</style>';
+	}
 	return $h . '<section class="ways"><div class="w"><h2>If you don&#8217;t use Benchmark, start here</h2>' . mmsf2_tiles( $tiles, 'shop' )
 		. '<p class="po"><b>Ordering for a school or district?</b> I accept purchase orders. <a href="' . mmrd_utm( '/school-orders/', 'shop', 'school_orders' ) . '">Request a quote &rarr;</a></p></div></section>';
 }
