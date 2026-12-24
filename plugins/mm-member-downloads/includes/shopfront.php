@@ -159,7 +159,8 @@ var F=document.querySelector('.mxs .slim .mmf');if(F){
   var s=document.createElement('select'),bs=F.querySelectorAll('.mmf-'+k[0]+' button');
   s.setAttribute('aria-label',k[2]);s.add(new Option(k[1],''));s.options[0].disabled=true;
   bs.forEach(function(b){s.add(new Option(k[1]+' '+b.textContent.trim(),b.dataset[k[0]]))});
-  function sync(){var on='';bs.forEach(function(b,i){s.options[i+1].disabled=b.disabled;if(b.classList.contains('on'))on=b.dataset[k[0]]});s.value=on;s.disabled=k[0]==='u'&&!F.querySelector('.mmf-g .on')}
+  function set(el,x){if(el.disabled!==x)el.disabled=x}
+  function sync(){var on='';bs.forEach(function(b,i){set(s.options[i+1],b.disabled);if(b.classList.contains('on'))on=b.dataset[k[0]]});s.value=on;set(s,k[0]==='u'&&!F.querySelector('.mmf-g .on'))}
   s.addEventListener('change',function(){bs.forEach(function(b){if(b.dataset[k[0]]===s.value)b.click()})});
   new MutationObserver(sync).observe(F,{subtree:true,attributes:true,attributeFilter:['class','disabled']});sync();row.appendChild(s);
  });
