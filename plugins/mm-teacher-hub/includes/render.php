@@ -12,7 +12,8 @@ function mmth_first_name() {
 	if ( ! $u || ! $u->ID ) {
 		return '';
 	}
-	return $u->first_name ? $u->first_name : $u->display_name;
+	$n = $u->first_name ? $u->first_name : $u->display_name;
+	return strlen( $n ) > 2 && $n === strtoupper( $n ) ? ucwords( strtolower( $n ) ) : $n;
 }
 
 /** One room on the floor plan: a clickable group with its furniture, plaque and badge. */
@@ -20,14 +21,15 @@ function mmth_room_svg( $key, $room, $locked, $x, $y, $w, $h, $floor, $furniture
 	$cx    = $x + $w / 2;
 	$plq_y = $y + ( $y < 200 ? 116 : 98 );
 	$badge = 'free' === $room['tier']
-		? array( 'FREE', '#D6F0EC', '#145252', 54 )
-		: array( $locked ? 'SUBSCRIBERS' : 'OPEN', $locked ? '#F8D3DD' : '#D6F0EC', $locked ? '#B4566F' : '#145252', $locked ? 94 : 54 );
+		? array( 'OPEN', '#D6F0EC', '#145252', 54 )
+		: array( $locked ? 'TRY A SAMPLE' : 'OPEN', $locked ? '#F8D3DD' : '#D6F0EC', $locked ? '#8d3550' : '#145252', $locked ? 104 : 54 );
 	$pw = min( $w - 14, max( 140, strlen( $room['label'] ) * 11 + 30 ) );
 	ob_start();
 	?>
 	<g class="mmth-room<?php echo $locked ? ' is-locked' : ''; ?>" data-room="<?php echo esc_attr( $key ); ?>" role="button" tabindex="0" aria-label="<?php echo esc_attr( $room['label'] . ( $locked ? ', for subscribers' : '' ) ); ?>">
-		<rect class="fl" x="<?php echo $x; ?>" y="<?php echo $y; ?>" width="<?php echo $w; ?>" height="<?php echo $h; ?>" fill="url(#mmth-<?php echo esc_attr( $floor ); ?>)"/>
-		<?php echo $furniture; // Static SVG written in this file. ?>
+		<g id="mmth-art-<?php echo esc_attr( $key ); ?>"><rect class="fl" x="<?php echo $x; ?>" y="<?php echo $y; ?>" width="<?php echo $w; ?>" height="<?php echo $h; ?>" fill="url(#mmth-<?php echo esc_attr( $floor ); ?>)"/>
+		<?php echo $furniture; // Static SVG written in this file. ?></g>
+		<text class="mmth-star" x="<?php echo $x + 24; ?>" y="<?php echo $y + $h - 14; ?>" text-anchor="middle" font-size="24" fill="#ED758A" aria-hidden="true">&#9733;</text>
 		<rect class="hl" x="<?php echo $x + 1.5; ?>" y="<?php echo $y + 1.5; ?>" width="<?php echo $w - 3; ?>" height="<?php echo $h - 3; ?>"/>
 		<g filter="url(#mmth-sh)"><rect x="<?php echo $cx - $pw / 2; ?>" y="<?php echo $plq_y; ?>" width="<?php echo $pw; ?>" height="30" rx="6" fill="#fff" stroke="#145252" stroke-width="2"/></g>
 		<text x="<?php echo $cx; ?>" y="<?php echo $plq_y + 20; ?>" text-anchor="middle" class="plq"><?php echo esc_html( strtoupper( $room['label'] ) ); ?></text>
@@ -44,10 +46,11 @@ function mmth_furniture() {
 			<rect x="48" y="80" width="150" height="16" rx="2" fill="#8E6A43"/><rect x="51" y="82" width="144" height="12" fill="url(#mmth-books)"/>
 			<ellipse cx="230" cy="122" rx="44" ry="20" fill="#F8D3DD" stroke="#DE8199" stroke-width="2"/><ellipse cx="230" cy="122" rx="28" ry="11" fill="none" stroke="#fff" stroke-width="2"/>
 			<rect x="62" y="108" width="34" height="30" rx="9" fill="#397E83" filter="url(#mmth-sh)"/><rect x="68" y="114" width="22" height="18" rx="5" fill="#5A9A9E"/>
-			<circle cx="132" cy="124" r="11" fill="#7FB77E"/><circle cx="132" cy="124" r="5" fill="#5E9A5D"/>',
+			<g class="fx fx-up"><rect x="110" y="52" width="7" height="18" rx="1" fill="#DE8199"/><rect x="118" y="52" width="6" height="18" rx="1" fill="#F6C95E"/></g><circle cx="132" cy="124" r="11" fill="#7FB77E"/><circle cx="132" cy="124" r="5" fill="#5E9A5D"/>',
 		'copy'      => '<g filter="url(#mmth-sh)"><rect x="318" y="56" width="74" height="56" rx="6" fill="#E9EEEE" stroke="#8C9696" stroke-width="2"/></g>
 			<rect x="326" y="62" width="58" height="14" rx="3" fill="#5F6E6E"/><rect x="330" y="65" width="22" height="8" rx="2" fill="#8FD0C7"/><circle cx="372" cy="69" r="3" fill="#DE8199"/>
 			<rect x="330" y="84" width="50" height="8" rx="2" fill="#fff" stroke="#C9D1D1"/><rect x="330" y="96" width="50" height="8" rx="2" fill="#fff" stroke="#C9D1D1"/>
+			<g class="fx fx-out"><rect x="338" y="106" width="34" height="26" rx="1" fill="#fff" stroke="#9BC9C3" stroke-width="1.5"/><path d="M344 113h22M344 119h22M344 125h14" stroke="#9BC9C3" stroke-width="2"/></g>
 			<g filter="url(#mmth-sh)"><rect x="412" y="58" width="168" height="62" rx="6" fill="#D9C2A0"/></g>
 			<rect x="424" y="68" width="38" height="44" rx="2" fill="#fff" stroke="#9BC9C3" stroke-width="1.5"/><path d="M430 78h26M430 86h26M430 94h18" stroke="#9BC9C3" stroke-width="2"/>
 			<g transform="rotate(4 495 88)"><rect x="476" y="66" width="38" height="44" rx="2" fill="#fff" stroke="#DE8199" stroke-width="1.5"/><path d="M482 76h26M482 84h26M482 92h20" stroke="#F2B6C6" stroke-width="2"/></g>
@@ -61,9 +64,9 @@ function mmth_furniture() {
 			<rect x="770" y="54" width="82" height="14" rx="3" fill="#DE8199"/>
 			<g fill="#EAF5F3"><rect x="776" y="74" width="12" height="10"/><rect x="792" y="74" width="12" height="10"/><rect x="808" y="74" width="12" height="10"/><rect x="824" y="74" width="12" height="10"/>
 			<rect x="776" y="88" width="12" height="10"/><rect x="792" y="88" width="12" height="10" fill="#F6C95E"/><rect x="808" y="88" width="12" height="10"/><rect x="824" y="88" width="12" height="10"/>
-			<rect x="776" y="102" width="12" height="10"/><rect x="792" y="102" width="12" height="10"/><rect x="808" y="102" width="12" height="10"/><rect x="824" y="102" width="12" height="10" fill="#F6C95E"/></g>',
+			<rect x="776" y="102" width="12" height="10"/><rect x="792" y="102" width="12" height="10"/><rect x="808" y="102" width="12" height="10"/><rect x="824" y="102" width="12" height="10" fill="#F6C95E"/></g><g class="fx fx-lit"><rect x="776" y="74" width="12" height="10" fill="#77CDD0"/><rect x="808" y="74" width="12" height="10" fill="#DE8199"/><rect x="824" y="74" width="12" height="10" fill="#77CDD0"/><rect x="776" y="88" width="12" height="10" fill="#DE8199"/><rect x="808" y="88" width="12" height="10" fill="#77CDD0"/><rect x="792" y="102" width="12" height="10" fill="#DE8199"/></g>',
 		'office'    => '<g filter="url(#mmth-sh)"><path d="M56 330h126v20H76v42H56Z" fill="#D9C2A0"/></g>
-			<path d="M120 340a7 7 0 0 1 14 0Z" fill="#F6C95E" stroke="#8A5A12" stroke-width="1.2"/>
+			<path class="fx fx-ring" d="M118 341a9 9 0 0 1 18 0Z" fill="#F6C95E" stroke="#8A5A12" stroke-width="1.2"/>
 			<rect x="90" y="334" width="16" height="12" rx="1" fill="#fff" stroke="#C9C1B3"/><rect x="150" y="333" width="22" height="13" rx="2" fill="#5F6E6E"/>
 			<circle cx="104" cy="372" r="9" fill="#397E83"/>
 			<rect x="222" y="326" width="58" height="40" rx="3" fill="#C99E6E" stroke="#8E6A43" stroke-width="3"/><rect x="230" y="333" width="16" height="14" fill="#FFF1A8" transform="rotate(-5 238 340)"/><rect x="254" y="336" width="16" height="14" fill="#D6F0EC" transform="rotate(4 262 343)"/>
@@ -72,10 +75,9 @@ function mmth_furniture() {
 			<rect x="384" y="342" width="24" height="30" rx="1" fill="#fff" stroke="#C9C1B3" transform="rotate(-12 396 357)"/>
 			<rect x="402" y="344" width="24" height="30" rx="1" fill="#fff" stroke="#C9C1B3" transform="rotate(-2 414 359)"/>
 			<rect x="420" y="342" width="24" height="30" rx="1" fill="#FDF0F2" stroke="#DE8199" transform="rotate(9 432 357)"/>
-			<g filter="url(#mmth-sh)"><path d="M478 350h40v26h-40Z" fill="#DE8199"/></g>
-			<text x="498" y="367" text-anchor="middle" class="tag">FREE</text>
+			<g class="fx fx-tilt"><g filter="url(#mmth-sh)"><rect x="474" y="348" width="46" height="32" rx="3" fill="#DE8199"/><rect x="471" y="342" width="52" height="10" rx="3" fill="#D65F84"/></g><path d="M497 342v38" stroke="#FBEA81" stroke-width="6"/></g>
 			<circle cx="380" cy="404" r="5" fill="#F6C95E"/><circle cx="394" cy="404" r="5" fill="#DE8199"/><circle cx="408" cy="404" r="5" fill="#397E83"/>',
-		'classroom' => '<rect x="614" y="318" width="150" height="10" rx="2" fill="#1F2A2A"/><rect x="618" y="320" width="142" height="6" fill="#2F4A47"/>
+		'classroom' => '<rect x="614" y="318" width="150" height="10" rx="2" fill="#1F2A2A"/><rect x="618" y="320" width="142" height="6" fill="#2F4A47"/><g class="fx fx-lit"><rect x="618" y="320" width="142" height="6" fill="#FBEA81"/><path d="M618 330h142l14 12H604Z" fill="#FBEA81" opacity=".35"/></g>
 			<g fill="#fff" stroke="#8CBDB7" stroke-width="1.5" filter="url(#mmth-sh)">
 			<rect x="624" y="344" width="28" height="18" rx="2"/><rect x="664" y="344" width="28" height="18" rx="2"/><rect x="704" y="344" width="28" height="18" rx="2"/><rect x="744" y="344" width="28" height="18" rx="2"/>
 			<rect x="624" y="374" width="28" height="18" rx="2"/><rect x="664" y="374" width="28" height="18" rx="2"/><rect x="704" y="374" width="28" height="18" rx="2"/><rect x="744" y="374" width="28" height="18" rx="2"/></g>
@@ -91,10 +93,10 @@ function mmth_five_furniture( $x, $y, $w, $accent, $dark, $tint ) {
 	$rot = array( -4, 3, -2, 4, -3 );
 	for ( $i = 0; $i < 5; $i++ ) {
 		$cx   = $x + 20 + $i * ( $cw + $gap );
-		$out .= '<g transform="rotate(' . $rot[ $i ] . ' ' . ( $cx + $cw / 2 ) . ' ' . ( $y + 52 ) . ')"><g filter="url(#mmth-sh)"><rect x="' . $cx . '" y="' . ( $y + 18 ) . '" width="' . $cw . '" height="68" rx="4" fill="#fff" stroke="' . $dark . '" stroke-width="2"/></g>'
+		$out .= '<g class="fx fx-hop"><g transform="rotate(' . $rot[ $i ] . ' ' . ( $cx + $cw / 2 ) . ' ' . ( $y + 52 ) . ')"><g filter="url(#mmth-sh)"><rect x="' . $cx . '" y="' . ( $y + 18 ) . '" width="' . $cw . '" height="68" rx="4" fill="#fff" stroke="' . $dark . '" stroke-width="2"/></g>'
 			. '<rect x="' . $cx . '" y="' . ( $y + 18 ) . '" width="' . $cw . '" height="17" rx="3" fill="' . $accent . '"/>'
 			. '<text x="' . ( $cx + $cw / 2 ) . '" y="' . ( $y + 30 ) . '" text-anchor="middle" class="tag" style="font-size:8px">DAY ' . ( $i + 1 ) . '</text>'
-			. '<rect x="' . ( $cx + 7 ) . '" y="' . ( $y + 44 ) . '" width="26" height="4" rx="2" fill="' . $tint . '"/><rect x="' . ( $cx + 7 ) . '" y="' . ( $y + 54 ) . '" width="26" height="4" rx="2" fill="' . $tint . '"/><rect x="' . ( $cx + 7 ) . '" y="' . ( $y + 64 ) . '" width="16" height="4" rx="2" fill="' . $tint . '"/></g>';
+			. '<rect x="' . ( $cx + 7 ) . '" y="' . ( $y + 44 ) . '" width="26" height="4" rx="2" fill="' . $tint . '"/><rect x="' . ( $cx + 7 ) . '" y="' . ( $y + 54 ) . '" width="26" height="4" rx="2" fill="' . $tint . '"/><rect x="' . ( $cx + 7 ) . '" y="' . ( $y + 64 ) . '" width="16" height="4" rx="2" fill="' . $tint . '"/></g></g>';
 	}
 	return $out;
 }
@@ -107,7 +109,7 @@ function mmth_dsr_furniture( $x, $y ) {
 	}
 	$cols = array( '#397E83', '#ED758A', '#E9A23B', '#7FB77E', '#77CDD0' );
 	foreach ( $cols as $k => $c ) {
-		$o .= '<circle cx="' . ( $x + 78 + $k * 30 ) . '" cy="' . ( $y + 72 ) . '" r="7" fill="' . $c . '"/>';
+		$o .= '<circle class="fx fx-hop" cx="' . ( $x + 78 + $k * 30 ) . '" cy="' . ( $y + 72 ) . '" r="7" fill="' . $c . '"/>';
 	}
 	return $o;
 }
@@ -153,6 +155,9 @@ function mmth_render_hub( $view ) {
 			'join'   => ( ! $visitor && in_array( $k, array( 'fivebm', 'fivemath' ), true ) ),
 			'joined' => ( ! $visitor && in_array( $k, $joined, true ) ),
 		);
+		if ( 'freebies' === $k ) {
+			$data[ $k ]['pick'] = (string) mmth_opt( 'freebie_1_title' );
+		}
 		if ( ! $visitor && 'freebies' === $k ) {
 			$data[ $k ]['files'] = mmth_freebies_for_page();
 		}
@@ -163,22 +168,22 @@ function mmth_render_hub( $view ) {
 			}
 		}
 		if ( $visitor && 'office' === $k ) {
-			$data[ $k ]['cta'] = 'Create my free account';
+			$data[ $k ]['cta'] = 'Make my account';
 		}
 		if ( $visitor && 'sub' === $r['tier'] ) {
-			$data[ $k ]['cta'] = 'Create my free account';
+			$data[ $k ]['cta'] = 'Make my account';
 		}
 		if ( $visitor && 'freebies' === $k ) {
 			$data[ $k ]['cta'] = 'Send me the freebie';
 		}
 		if ( $visitor && 'office' === $k ) {
-			$data[ $k ]['cta']  = 'Create my free account';
-			$data[ $k ]['desc'] = 'Sign in, or create a free account to keep your grade and downloads in one place.';
+			$data[ $k ]['cta']  = 'Make my account';
+			$data[ $k ]['desc'] = 'Sign in, or make an account to keep your grade and downloads in one place.';
 		}
 	}
 	ob_start();
 	?>
-	<div class="mmth" data-trial="<?php echo esc_url( $trial ); ?>" data-visitor="<?php echo $visitor ? '1' : '0'; ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-login="<?php echo esc_url( mmth_link( 'url_account' ) ); ?>" data-preview="<?php echo ( $visitor && current_user_can( 'manage_woocommerce' ) ) ? '1' : '0'; ?>">
+	<div class="mmth" data-trial="<?php echo esc_url( $trial ); ?>" data-visitor="<?php echo $visitor ? '1' : '0'; ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-login="<?php echo esc_url( mmth_link( 'url_account' ) ); ?>" data-sub="<?php echo $is_sub ? '1' : '0'; ?>" data-grade="<?php echo esc_attr( (string) get_user_meta( get_current_user_id(), 'mmth_grade', true ) ); ?>" data-preview="<?php echo ( $visitor && current_user_can( 'manage_woocommerce' ) ) ? '1' : '0'; ?>">
 		<?php if ( current_user_can( 'manage_woocommerce' ) ) : ?>
 			<div class="mmth-admin">
 				Admin preview<?php echo mmth_opt( 'live' ) ? '' : ' (not live yet, only admins can see this)'; ?>.
@@ -190,49 +195,49 @@ function mmth_render_hub( $view ) {
 			</div>
 		<?php endif; ?>
 
-		<?php
-        $first_file = '';
-        if ( ! $visitor && function_exists( 'mmth_freebies_for_page' ) ) {
-            $ff = mmth_freebies_for_page();
-            if ( ! empty( $ff[0]['title'] ) ) { $first_file = $ff[0]['title']; }
-        }
-        ?>
-        <section class="mmth-hero">
-            <div>
-                
-                <h1>Come on in<?php echo $name ? ', ' . esc_html( $name ) : ''; ?>. Every tool has <span class="hi">its own room</span>.</h1>
-                <?php if ( $is_sub ) : ?>
-                    <p>Tap any room on the floor plan to see what is inside and step in. If you are not sure where to begin, the Planning Table is the quickest way to start your week.</p>
-                <?php else : ?>
-                    <p>Tap any room on the floor plan to see what is inside and step in. A free account opens the Front Office, the Freebie Table, both Five Days rooms and a free week of Daily Spiral Review, and the subscription opens the Library, Copy Room, Planning Table and Classroom.</p>
-                <?php endif; ?>
-                <div class="mmth-cta" data-startroom="<?php echo $is_sub ? 'planning' : 'freebies'; ?>">
-                    <?php if ( $is_sub ) : ?>
-                        <a class="mmth-btn" href="<?php echo esc_url( $rooms['planning']['link'] ); ?>">Plan my week</a>
-                    <?php else : ?>
-                        <button type="button" class="mmth-btn" data-open="freebies"><?php echo $visitor ? 'Create my free account' : "Grab this month's freebie"; ?></button>
-                        <?php if ( $trial ) : ?><a class="mmth-btn line" href="<?php echo esc_url( $trial ); ?>">Start a free trial</a><?php endif; ?>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </section>
-        <nav class="mmth-roomlist" aria-label="All rooms">
-            <?php foreach ( $layout as $rk => $rv ) : if ( empty( $rooms[ $rk ] ) ) { continue; } $rr = $rooms[ $rk ]; $locked = ( 'sub' === $rr['tier'] && ! $is_sub ); ?>
-                <button type="button" class="mmth-rl<?php echo $locked ? ' is-locked' : ''; ?>" data-open="<?php echo esc_attr( $rk ); ?>">
-                    <span class="n"><?php echo esc_html( $rr['label'] ); ?></span>
-                    <span class="s"><?php echo esc_html( $rr['sub'] ); ?></span>
-                    <span class="b"><?php echo $is_sub ? 'Open to you' : ( 'sub' === $rr['tier'] ? 'Subscribers' : 'Free' ); ?></span>
-                </button>
-            <?php endforeach; ?>
-        </nav>
+		<section class="mmth-hero">
+			<h1>Come on in<?php echo $name && ! $visitor ? ', ' . esc_html( $name ) : ''; ?>. What do you need today?</h1>
+			<p>Pick one and I&#8217;ll walk you to the right room, or wander the building and try things out.</p>
+			<div class="mmth-need" role="group" aria-label="What do you need today?">
+				<?php
+				$needs = array(
+					'planning'  => array( 'Plan my week', '#DE8199' ),
+					'copy'      => array( 'Get centers ready', '#397E83' ),
+					'library'   => array( 'Find a resource for my unit', '#E9A23B' ),
+					'classroom' => array( 'Something for the board', '#1F2A2A' ),
+					'dsr'       => array( 'A quick daily review', '#F6C95E' ),
+					'freebies'  => array( 'This month&#8217;s freebie', '#ED758A' ),
+					'fivebm'    => array( 'Benchmark freebies', '#77CDD0' ),
+					'fivemath'  => array( 'Math freebies', '#C9B8F0' ),
+				);
+				foreach ( $needs as $nk => $nv ) :
+					if ( empty( $rooms[ $nk ] ) ) {
+						continue;
+					}
+					?>
+					<button type="button" class="mmth-nb" data-walk="<?php echo esc_attr( $nk ); ?>"><i style="background:<?php echo esc_attr( $nv[1] ); ?>"></i><?php echo $nv[0]; // phpcs:ignore -- static text above. ?></button>
+				<?php endforeach; ?>
+			</div>
+		</section>
 
 		<section class="mmth-grid">
 			<div class="mmth-plan" id="mmth-plan">
 				<div class="mmth-planhead">
-					<div class="o">First floor</div>
-					<div class="mmth-legend"><span><i style="background:#D6F0EC"></i><?php echo $is_sub ? 'Open to you' : 'Free'; ?></span><?php if ( ! $is_sub ) : ?><span><i style="background:#F8D3DD"></i>Subscribers</span><?php endif; ?></div>
+					<p class="mmth-tap"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 8-6 1.8L10.4 19z"/></svg> <span><strong>Click any room</strong> to step in and try it.</span></p>
+					<div class="mmth-legend"><span><i style="background:#D6F0EC"></i><?php echo $is_sub ? 'Open to you' : 'Open with an account'; ?></span><?php if ( ! $is_sub ) : ?><span><i style="background:#F8D3DD"></i>Comes with the subscription</span><?php endif; ?></div>
+					<div class="mmth-pass" aria-live="polite"><b>Hall pass: <em style="font-style:normal">0</em> of <?php echo count( array_intersect_key( $layout, $rooms ) ); ?> rooms</b><span aria-hidden="true"><?php foreach ( $layout as $rk => $rv ) { echo empty( $rooms[ $rk ] ) ? '' : '<i data-p="' . esc_attr( $rk ) . '"></i>'; } ?></span></div>
 				</div>
-				<p class="mmth-tap"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 8-6 1.8L10.4 19z"/></svg> <strong>Click any room</strong> to see what is inside and step in.</p>
+				<nav class="mmth-roomlist" aria-label="All rooms">
+					<?php foreach ( $layout as $rk => $rv ) : if ( empty( $rooms[ $rk ] ) ) { continue; } $rr = $rooms[ $rk ]; $locked = ( 'sub' === $rr['tier'] && ! $is_sub ); ?>
+						<button type="button" class="mmth-rl<?php echo $locked ? ' is-locked' : ''; ?>" data-open="<?php echo esc_attr( $rk ); ?>">
+							<svg viewBox="<?php echo (int) $rv[0]; ?> <?php echo (int) $rv[1]; ?> <?php echo (int) $rv[2]; ?> 108" aria-hidden="true"><use href="#mmth-art-<?php echo esc_attr( $rk ); ?>"/></svg>
+							<span class="n"><?php echo esc_html( $rr['label'] ); ?></span>
+							<span class="s"><?php echo esc_html( $rr['sub'] ); ?></span>
+							<span class="b"><?php echo $locked ? 'Try a sample' : 'Open'; ?></span>
+						</button>
+					<?php endforeach; ?>
+				</nav>
+				<div class="mmth-mapwrap">
 				<svg class="mmth-map mmth-hint" viewBox="0 0 900 780" role="group" aria-label="Floor plan of the MM Teacher Hub, one room for each tool">
 					<defs>
 						<pattern id="mmth-wood" width="60" height="16" patternUnits="userSpaceOnUse"><rect width="60" height="16" fill="#F5E7D2"/><path d="M0 15.5H60M38 0V16" stroke="#E8D3B4" stroke-width="1.2"/></pattern>
@@ -272,22 +277,17 @@ function mmth_render_hub( $view ) {
 						<path d="M30 250H240M285 250H540M585 250H805M850 250H870"/>
 						<path d="M30 310H230M275 310H530M575 310H800M845 310H870"/>
 					</g>
-					<g fill="none" stroke="#DE8199" stroke-width="2">
-						<path d="M240 250A45 45 0 0 1 285 205" stroke-dasharray="4 4"/><line x1="240" y1="250" x2="240" y2="205"/>
-						<path d="M540 250A45 45 0 0 1 585 205" stroke-dasharray="4 4"/><line x1="540" y1="250" x2="540" y2="205"/>
-						<path d="M805 250A45 45 0 0 1 850 205" stroke-dasharray="4 4"/><line x1="805" y1="250" x2="805" y2="205"/>
-						<path d="M275 310A45 45 0 0 1 230 355" stroke-dasharray="4 4"/><line x1="275" y1="310" x2="275" y2="355"/>
-						<path d="M575 310A45 45 0 0 1 530 355" stroke-dasharray="4 4"/><line x1="575" y1="310" x2="575" y2="355"/>
-						<path d="M845 310A45 45 0 0 1 800 355" stroke-dasharray="4 4"/><line x1="845" y1="310" x2="845" y2="355"/>
-					</g>
+					<?php
+					// Hinge x, hinge y, which way the closed door points, and which way it swings into the hallway.
+					$drs = array( 'library' => array( 240, 250, 1, 90 ), 'copy' => array( 540, 250, 1, 90 ), 'planning' => array( 805, 250, 1, 90 ), 'office' => array( 275, 310, -1, 90 ), 'freebies' => array( 575, 310, -1, 90 ), 'classroom' => array( 845, 310, -1, 90 ), 'fivebm' => array( 215, 560, 1, -90 ), 'dsr' => array( 480, 560, 1, -90 ), 'fivemath' => array( 735, 560, 1, -90 ) );
+					$doors_svg = '';
+					foreach ( $drs as $dk => $dv ) {
+						$doors_svg .= sprintf( '<g class="mmth-dr" data-door="%1$s" style="--o:%5$ddeg;transform-origin:%2$dpx %3$dpx"><line x1="%2$d" y1="%3$d" x2="%4$d" y2="%3$d" stroke="#DE8199" stroke-width="7"/><circle cx="%6$d" cy="%3$d" r="2.6" fill="#F6C95E"/></g>', esc_attr( $dk ), $dv[0], $dv[1], $dv[0] + 45 * $dv[2], $dv[3], $dv[0] + 38 * $dv[2] );
+					}
+					?>
 					<g fill="none" stroke="#397E83" stroke-width="4.5" stroke-linecap="square">
 						<path d="M30 560V740H870V560M30 560H215M260 560H480M525 560H735M780 560H870M310 560V740M590 560V740"/>
 						<path d="M30 500H870M870 500V560M30 500V512M30 548V560"/>
-					</g>
-					<g fill="none" stroke="#DE8199" stroke-width="2">
-						<path d="M215 560A45 45 0 0 1 260 515" stroke-dasharray="4 4"/><line x1="215" y1="560" x2="215" y2="515"/>
-						<path d="M480 560A45 45 0 0 1 525 515" stroke-dasharray="4 4"/><line x1="480" y1="560" x2="480" y2="515"/>
-						<path d="M735 560A45 45 0 0 1 780 515" stroke-dasharray="4 4"/><line x1="735" y1="560" x2="735" y2="515"/>
 					</g>
 					<rect x="26" y="512" width="10" height="36" fill="#F7F3EC"/>
 					<rect x="38" y="514" width="24" height="32" rx="3" fill="#DE8199"/>
@@ -297,6 +297,18 @@ function mmth_render_hub( $view ) {
 					<rect x="38" y="264" width="24" height="32" rx="3" fill="#DE8199"/>
 					<path d="M45 280h10M51 275l5 5-5 5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 					<text x="16" y="280" text-anchor="middle" transform="rotate(-90 16 280)" class="enter">ENTER</text>
+					<?php echo $doors_svg; // phpcs:ignore -- built above from numbers. ?>
+					<g class="mmth-walker" transform="translate(92 280)" aria-hidden="true">
+						<ellipse cx="0" cy="24" rx="11" ry="3" fill="#145252" opacity=".18"/>
+						<g class="bd">
+							<rect class="lg1" x="-5" y="10" width="4" height="13" rx="2" fill="#2F4A47"/><rect class="lg2" x="1" y="10" width="4" height="13" rx="2" fill="#2F4A47"/>
+							<path d="M-8 13L-6-4h12l2 17Z" fill="#ED758A"/><path d="M-6-4h12l1 9H-7Z" fill="#397E83"/>
+							<rect x="6" y="3" width="10" height="11" rx="2" fill="#FBEA81" stroke="#C99B1E" stroke-width="1"/><path d="M8 3c0-5 6-5 6 0" fill="none" stroke="#C99B1E" stroke-width="1.3"/>
+							<circle cx="0" cy="-12" r="9" fill="#6B4226"/><path d="M-9-12v9a3 3 0 0 0 4 2l1-9ZM9-12v9a3 3 0 0 1-4 2l-1-9Z" fill="#6B4226"/>
+							<circle cx="0" cy="-10" r="6.6" fill="#F6D3BC"/><path d="M-7-12c2-5 12-5 14 0c-4-2-10-2-14 0Z" fill="#6B4226"/>
+							<circle cx="-2.4" cy="-10" r="1" fill="#22302F"/><circle cx="2.4" cy="-10" r="1" fill="#22302F"/><path d="M-2-6.8c1 1.2 3 1.2 4 0" fill="none" stroke="#B4566F" stroke-width="1.1" stroke-linecap="round"/>
+						</g>
+					</g>
 					<?php if ( $lounge ) : ?>
 						<a href="<?php echo esc_url( $lounge ); ?>" class="mmth-stairs">
 							<g transform="translate(578 764)">
@@ -306,6 +318,7 @@ function mmth_render_hub( $view ) {
 						</a>
 					<?php endif; ?>
 				</svg>
+				</div>
 			</div>
 
 			<div class="mmth-modal" id="mmth-modal" hidden>
@@ -315,72 +328,23 @@ function mmth_render_hub( $view ) {
 		</section>
 
 		<?php if ( ! $is_sub ) : ?>
-		<section class="mmth-row">
-			<div class="mmth-report">
-				<span class="mmth-eye">What comes with each account</span>
-				<h3>Free account vs subscriber</h3>
-				<table>
-					<tr><td>Front Office, Freebie Table, the two Five Days rooms and a free week of Daily Spiral Review</td><td>Everyone</td></tr>
-					<tr><td>Library, Copy Room, Planning Table and Classroom</td><td>Subscribers</td></tr>
-				</table>
-				<?php if ( $trial ) : ?><a class="mmth-btn" href="<?php echo esc_url( $trial ); ?>">Start your free trial</a><?php endif; ?>
+		<section class="mmth-row mmth-keys">
+			<div class="mmth-key">
+				<h3>Open with an account</h3>
+				<p>Give me your email and these are yours, no card needed.</p>
+				<div><?php foreach ( $layout as $rk => $rv ) { if ( ! empty( $rooms[ $rk ] ) && 'free' === $rooms[ $rk ]['tier'] ) { echo '<button type="button" data-open="' . esc_attr( $rk ) . '">' . esc_html( $rooms[ $rk ]['label'] ) . '</button>'; } } ?></div>
+				<?php if ( $visitor ) : ?><button type="button" class="mmth-btn" data-open="freebies">Make my account</button><?php endif; ?>
+			</div>
+			<div class="mmth-key s">
+				<h3>Open with the subscription</h3>
+				<p>Everything for your grade, plus the planner, centers and board tools.</p>
+				<div><?php foreach ( $layout as $rk => $rv ) { if ( ! empty( $rooms[ $rk ] ) && 'sub' === $rooms[ $rk ]['tier'] ) { echo '<button type="button" data-open="' . esc_attr( $rk ) . '">' . esc_html( $rooms[ $rk ]['label'] ) . '</button>'; } } ?></div>
+				<?php if ( $trial ) : ?><a class="mmth-btn" href="<?php echo esc_url( $trial ); ?>">Try it free for 3 days</a><?php endif; ?>
 			</div>
 		</section>
 		<?php endif; ?>
 
-		<style>
-        .mmth button.mmth-btn,.mmth .mmth-btn{border-radius:999px;cursor:pointer}.mmth .mmth-hero{grid-template-columns:1fr}.mmth .mmth-hero>div,.mmth .mmth-hero p{max-width:none}
-        .mmth button.mmth-pill:hover{box-shadow:0 8px 20px rgba(31,64,66,.12)}
-        .mmth-cta{display:flex;flex-wrap:wrap;gap:6px 4px;margin-top:20px}
-        .mmth-cta .mmth-btn{margin:0 8px 0 0}
-        .mmth-roomlist{display:none}
-        .mmth-start{animation:mmth-pulse 2.2s ease-in-out infinite}
-        @keyframes mmth-pulse{0%,100%{opacity:1}50%{opacity:.7}}
-        @media (prefers-reduced-motion:reduce){.mmth-start{animation:none}}
-        @media (max-width:700px){
-            .mmth-roomlist{display:grid;gap:10px;margin:0 0 24px}
-            .mmth-rl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-family:Outfit,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(31,64,66,.06)}
-            .mmth-rl .n{font-weight:700;font-size:17px;color:var(--ink)}
-            .mmth-rl .s{grid-column:1;font-size:14px;color:var(--muted)}
-            .mmth-rl .b{grid-row:1 / span 2;grid-column:2;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--mint2);color:var(--tealdk)}
-            .mmth-rl.is-locked .b{background:var(--pinkbg);color:var(--pinkd)}
-        }
-        </style>
-        <script>
-        (function () {
-            var root = document.querySelector('.mmth');
-            var panel = document.getElementById('mmth-panel');
-            if (!root || !panel) { return; }
-            var visitor = root.getAttribute('data-visitor') === '1';
-            function tweak() {
-                var lb = panel.querySelector('.mmth-lockbox');
-                if (lb && !visitor && !lb.getAttribute('data-t')) {
-                    lb.setAttribute('data-t', '1');
-                    lb.textContent = 'This room is part of the subscription. The picture and list above show what is inside, and a free 3 day trial opens it all.';
-                    var tl = panel.querySelector('.mmth-btn.line');
-                    if (tl) { tl.className = 'mmth-btn'; }
-                }
-            }
-            new MutationObserver(tweak).observe(panel, { childList: true });
-            var holder = root.querySelector('[data-startroom]');
-            var sg = holder ? root.querySelector('.mmth-room[data-room="' + holder.getAttribute('data-startroom') + '"]') : null;
-            var fl = sg ? sg.querySelector('.fl') : null;
-            if (fl) {
-                var NS = 'http://www.w3.org/2000/svg';
-                var x = parseFloat(fl.getAttribute('x')), y = parseFloat(fl.getAttribute('y')), w = parseFloat(fl.getAttribute('width'));
-                var g = document.createElementNS(NS, 'g');
-                g.setAttribute('class', 'mmth-start');
-                g.setAttribute('pointer-events', 'none');
-                var rc = document.createElementNS(NS, 'rect');
-                rc.setAttribute('x', x + w - 116); rc.setAttribute('y', y + 10); rc.setAttribute('width', 104); rc.setAttribute('height', 24); rc.setAttribute('rx', 12); rc.setAttribute('fill', '#ED758A');
-                var tx = document.createElementNS(NS, 'text');
-                tx.setAttribute('x', x + w - 64); tx.setAttribute('y', y + 26.5); tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('fill', '#fff');
-                tx.setAttribute('style', 'font-family:Outfit,sans-serif;font-weight:800;font-size:11.5px;letter-spacing:.1em');
-                tx.textContent = 'START HERE';
-                g.appendChild(rc); g.appendChild(tx); sg.appendChild(g);
-            }
-        })();
-        </script>
+		<style>.mmth button.mmth-btn,.mmth .mmth-btn{border-radius:999px;cursor:pointer}.mmth .mmth-hero p{max-width:none}</style>
         <script type="application/json" id="mmth-data"><?php echo wp_json_encode( $data ); ?></script>
 	</div>
 	<?php

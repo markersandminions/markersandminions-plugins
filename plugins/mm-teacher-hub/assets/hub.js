@@ -11,6 +11,21 @@
   var loginUrl = root.getAttribute('data-login') || '';
   var preview = root.getAttribute('data-preview') === '1';
   var lastFocus = null;
+  var order = [].slice.call(root.querySelectorAll('.mmth-pass [data-p]')).map(function (i) { return i.getAttribute('data-p'); });
+  var ctx = { ajax: ajax, sub: root.getAttribute('data-sub') === '1', grade: root.getAttribute('data-grade') || '' };
+  var seen = [];
+  try { seen = JSON.parse(localStorage.getItem('mmth_pass') || '[]') || []; } catch (e) {}
+  function pass(key) {
+    if (key && seen.indexOf(key) < 0) { seen.push(key); try { localStorage.setItem('mmth_pass', JSON.stringify(seen)); } catch (e) {} }
+    var n = 0;
+    order.forEach(function (k) {
+      var on = seen.indexOf(k) > -1; if (on) n++;
+      root.querySelector('.mmth-pass [data-p="' + k + '"]').classList.toggle('on', on);
+      var g = root.querySelector('.mmth-room[data-room="' + k + '"]'); if (g) g.classList.toggle('seen', on);
+    });
+    var em = root.querySelector('.mmth-pass em'); if (em) em.textContent = n;
+  }
+  pass();
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -21,7 +36,7 @@
   function formHtml(key, r) {
     var grades = ['K', '1', '2', '3', '4', '5', '6'].map(function (g) { return '<option value="' + g + '">' + (g === 'K' ? 'Kindergarten' : 'Grade ' + g) + '</option>'; }).join('');
     return '<form class="mmth-form" data-room="' + esc(key) + '" novalidate>' +
-      '<div class="mmth-form-h">Free account, no card needed</div>' +
+      '<div class="mmth-form-h">Make your account, no card needed</div>' +
       '<label>First name<input type="text" name="first_name" autocomplete="given-name" placeholder="Your first name"></label>' +
       '<label>Email<input type="email" name="email" autocomplete="email" required placeholder="you@gmail.com"></label>' +
       '<p class="mmth-form-fine mmth-email-tip">Please use a personal email (like Gmail) if you can. School and work email systems often scan and block messages, which can keep your freebies from reaching you.</p>' +
@@ -48,7 +63,7 @@
       return '<div class="mmth-shelf-card" data-shelf="' + esc(it.key) + '">' + pic + '<div class="mmth-shelf-body">' +
         '<span class="mmth-shelf-chip ready">Ready now</span><h4>' + esc(it.name) + '</h4><p>' + esc(it.what) + '</p>' +
         '<select class="mmth-shelf-grade" aria-label="Grade"><option value="">Pick your grade</option>' + opts + '</select>' +
-        '<a class="mmth-btn mmth-shelf-add" href="#" data-carts=\'' + esc(JSON.stringify(it.carts)) + '\' data-owned=\'' + esc(JSON.stringify(it.owned || [])) + '\'>Add to cart</a>' +
+        '<a class="mmth-btn mmth-shelf-add" href="#" data-page="' + esc(it.page || '') + '" data-carts=\'' + esc(JSON.stringify(it.carts)) + '\' data-owned=\'' + esc(JSON.stringify(it.owned || [])) + '\'>Add to cart</a>' +
         '<div class="mmth-shelf-note" role="status"></div></div></div>';
     }).join('');
     return '<div class="mmth-shelf"><h3>' + esc(sh.title) + '</h3><p class="mmth-shelf-intro">' + esc(sh.intro) + '</p><div class="mmth-shelf-grid">' + cards + '</div></div>';
@@ -65,7 +80,7 @@
     if (!g) { btn.setAttribute('href', '#'); btn.textContent = 'Add to cart'; btn.classList.add('is-off'); note.textContent = ''; return; }
     btn.classList.remove('is-off');
     if (owned.indexOf(g) > -1) {
-      btn.setAttribute('href', '/daily-spiral-review/'); btn.textContent = 'Open it';
+      btn.setAttribute('href', btn.getAttribute('data-page') || '/daily-spiral-review/'); btn.textContent = 'Open it';
       note.textContent = 'You already have Grade ' + g + '.';
     } else {
       btn.setAttribute('href', carts[g]); btn.textContent = 'Add to cart'; note.textContent = '';
@@ -76,15 +91,15 @@
     var r = rooms[key];
     if (!r) return;
     var badge = r.tier === 'free'
-      ? '<span class="mmth-badge b-free">Free</span>'
-      : (r.locked ? '<span class="mmth-badge b-sub">Subscribers</span>' : '<span class="mmth-badge b-free">Open to you</span>');
+      ? '<span class="mmth-badge b-free">' + (r.form ? 'Opens with an account' : 'Open to you') + '</span>'
+      : (r.locked ? '<span class="mmth-badge b-sub">Comes with the subscription</span>' : '<span class="mmth-badge b-free">Open to you</span>');
     var demo = r.demo ? ' <a class="mmth-btn line" href="' + esc(r.demo) + '" target="_blank" rel="noopener">Watch how</a>' : '';
     var action = '';
     var formFirst = false;
     if (r.locked) {
-      action = '<div class="mmth-lockbox">This room comes with the subscription. Create a free account to look around, or try it free for 3 days.</div>' +
-        (r.form ? formHtml(key, r) : '') +
-        (trial ? '<a class="mmth-btn line" href="' + esc(trial) + '">Start a free trial</a>' : '') + demo;
+      action = '<div class="mmth-lockbox">This room comes with the subscription. You can open all of it free for 3 days.</div>' +
+        (trial ? '<a class="mmth-btn" href="' + esc(trial) + '">Try it free for 3 days</a>' : '') + demo +
+        (r.form ? '<details class="mmth-just"><summary>I just want an account for now</summary>' + formHtml(key, r) + '</details>' : '');
     } else if (r.files) {
       formFirst = true;
       action = r.files.length
@@ -101,20 +116,15 @@
     } else {
       action = (r.link ? '<a class="mmth-btn" href="' + esc(r.link) + '">' + esc(r.cta) + '</a>' : '') + demo;
     }
-    var days = '';
-    if (r.days && r.days.length) {
-      days = '<ol class="mmth-days">' + r.days.map(function (d) {
-        return '<li>' + (d.image ? '<img src="' + esc(d.image) + '" alt="" loading="lazy">' : '') +
-          '<div><strong>Day ' + esc(d.n) + ': ' + esc(d.name) + '</strong><span>' + esc(d.what) + '</span></div>' +
-          '<em>' + esc(d.when) + '</em></li>';
-      }).join('') + '</ol>';
-    }
     var list = r.li && r.li.length ? '<ul>' + r.li.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '';
-    var shot = r.img ? '<div class="mmth-panel-shot"><img src="' + esc(r.img) + '" alt="' + esc(r.k) + '"></div>' : '';
-    panel.innerHTML = '<button type="button" class="mmth-x" data-close aria-label="Close">&times;</button>' + shot +
-      '<div class="k">' + esc(r.k) + '</div><h2>' + esc(r.t) + '</h2>' + badge +
-      '<p style="margin:12px 0 0">' + esc(r.d) + '</p>' +
-      (formFirst ? action + list + days : list + days + action) + (r.shelf ? shelfHtml(r.shelf) : '');
+    var at = order.indexOf(key), next = order[(at + 1) % order.length], prev = order[(at + order.length - 1) % order.length];
+    panel.innerHTML = '<button type="button" class="mmth-x" data-close aria-label="Close">&times;</button><div class="mmth-2"><div class="mmth-playbox"></div>' +
+      '<div class="mmth-info"><div class="k">' + esc(r.k) + '</div><h2>' + esc(r.t) + '</h2>' + badge +
+      '<p style="margin:12px 0 0">' + esc(r.d) + '</p>' + (formFirst ? action + list : list + action) + '</div>' +
+      (r.shelf ? shelfHtml(r.shelf) : '') +
+      '<div class="mmth-turn"><button type="button" data-go="' + esc(prev) + '">&larr; ' + esc(rooms[prev].k) + '</button><button type="button" data-go="' + esc(next) + '">' + esc(rooms[next].k) + ' &rarr;</button></div></div>';
+    window.mmthPlay.start(key, panel.querySelector('.mmth-playbox'), r, ctx);
+    pass(key);
     panel.querySelectorAll('.mmth-shelf-card[data-shelf]').forEach(syncShelfCard);
     root.querySelectorAll('.mmth-room').forEach(function (g) {
       g.classList.toggle('sel', g.getAttribute('data-room') === key);
@@ -131,6 +141,8 @@
   }
 
   function closeModal() {
+    window.mmthPlay.stop();
+    root.querySelectorAll('.mmth-nb.on').forEach(function (b) { b.classList.remove('on'); });
     modal.hidden = true;
     document.documentElement.classList.remove('mmth-noscroll');
     root.querySelectorAll('.mmth-room.sel').forEach(function (g) { g.classList.remove('sel'); });
@@ -241,11 +253,10 @@
   root.querySelectorAll('.mmth-room').forEach(function (g) {
     var key = g.getAttribute('data-room');
     g.addEventListener('click', function () {
-      var m = root.querySelector('.mmth-hint'); if (m) m.classList.remove('mmth-hint');
-      show(key);
+      visit(key, true);
     });
     g.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var m = root.querySelector('.mmth-hint'); if (m) m.classList.remove('mmth-hint'); show(key); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); visit(key, true); }
     });
   });
 
@@ -254,6 +265,27 @@
       var k = a.getAttribute('data-open');
       if (rooms[k]) show(k);
     });
+  });
+
+  // Walk down the hall first, then open the room.
+  function visit(key, fast) {
+    var m = root.querySelector('.mmth-hint'); if (m) m.classList.remove('mmth-hint');
+    window.mmthWalk(root, key, fast, function () { show(key); });
+  }
+  root.querySelectorAll('[data-walk]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-walk');
+      if (!rooms[k]) return;
+      root.querySelectorAll('.mmth-nb.on').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      var g = root.querySelector('.mmth-room[data-room="' + k + '"]'), box = g ? g.getBoundingClientRect() : null, wait = 0, calm = window.mmthPlay.calm;
+      if (box && window.innerWidth > 700 && (box.bottom > window.innerHeight || box.top < 90)) { g.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); wait = calm ? 0 : 450; }
+      setTimeout(function () { visit(k, false); }, wait);
+    });
+  });
+  panel.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-go]') : null, k = b ? b.getAttribute('data-go') : '';
+    if (rooms[k]) { window.mmthWalk(root, k, true, function () {}); show(k); }
   });
 
   // A promoted freebie can link straight to its room: /teacher-hub/?room=fivemath
