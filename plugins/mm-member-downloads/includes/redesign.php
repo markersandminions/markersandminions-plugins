@@ -348,6 +348,10 @@ add_shortcode( 'mm_block', function () {
 	$res  = function ( $name, $what, $url ) {
 		return '<a class="res" href="' . esc_url( $url ) . '"><b>' . esc_html( $name ) . '</b><span>' . esc_html( $what ) . '</span></a>';
 	};
+	// A resource with its own classroom photo.
+	$card = function ( $file, $alt, $name, $what, $url ) {
+		return '<a class="rc" href="' . esc_url( $url ) . '"><span class="ph"><img src="' . esc_url( mmrd_photo( $file ) ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" width="1200" height="800"></span><b>' . esc_html( $name ) . '</b><span class="d">' . esc_html( $what ) . '</span></a>';
+	};
 	$img  = function ( $file, $alt, $w, $h ) {
 		return '<div class="ph"><img src="' . esc_url( mmrd_photo( $file ) ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" width="' . (int) $w . '" height="' . (int) $h . '"></div>';
 	};
@@ -380,6 +384,14 @@ html{scroll-behavior:smooth}
 .mxb .skip{display:grid;grid-template-columns:1fr 1.3fr;gap:52px}.mxb .skip ul{margin:0!important;padding:0!important;list-style:none}.mxb .skip li{padding:16px 0;border-bottom:1px solid #d9cdb8}.mxb .skip li b{display:block;color:var(--teal)}
 .mxb .get{text-align:center}.mxb .get .g{justify-content:center;margin:22px 0 26px}.mxb .get .bs{justify-content:center}
 .mxb .posts{margin:0!important;padding:0!important;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.mxb .posts a{display:block;padding:15px 0;border-bottom:1px solid var(--line);color:var(--teal)!important;font-weight:600}
+.mxb .step{scroll-margin-top:110px}.mxb .step .top{max-width:760px}.mxb .step .top>p:not(.min){color:var(--soft);margin-top:10px}
+.mxb .rcs{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}.mxb .rcs.two{grid-template-columns:1fr 1fr}
+.mxb .rc{display:block;color:var(--ink)!important}.mxb .rc .ph{display:block;aspect-ratio:3/2;border-radius:20px;overflow:hidden}.mxb .rc .ph img{transition:transform .35s}.mxb .rc:hover .ph img{transform:scale(1.03)}
+.mxb .rc b{display:block;color:var(--teal);font-size:19px;margin-top:14px}.mxb .rc:hover b{text-decoration:underline}.mxb .rc .d{display:block;color:var(--soft);font-size:16px;margin-top:2px}
+.mxb .grp{margin-top:44px}.mxb .grp>p{color:var(--soft);margin-top:4px}.mxb .grp .rcs{margin-top:20px}.mxb .skip .ph{aspect-ratio:4/3;margin-top:22px}.mxb .skip .ph img{object-position:50% 22%}
+@media(prefers-reduced-motion:reduce){.mxb .rc .ph img{transition:none}}
+@media(max-width:960px){.mxb .rcs{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.mxb .rcs,.mxb .rcs.two{grid-template-columns:1fr;gap:26px}}
 @media(max-width:960px){.mxb .hero .w,.mxb .part,.mxb .same,.mxb .skip{grid-template-columns:1fr;gap:28px}.mxb .part.flip>.ph{order:0}}
 @media(max-width:600px){.mxb .hero{padding:26px 0 40px}.mxb .posts{grid-template-columns:1fr}.mxb .day a{grid-template-columns:62px 1fr;gap:12px;padding:0 16px}}
 </style>
@@ -397,47 +409,42 @@ html{scroll-behavior:smooth}
  </nav>
 </div></section>
 
-<section class="s white"><div class="w part" id="mxb-word">
- <div class="ph page"><img src="https://markersandminions.com/wp-content/uploads/2026/10/hero-paper-pamphlet.webp" alt="A Word Work Pamphlet page with spelling, vocabulary and grammar" loading="lazy" width="620" height="479"></div>
- <div class="txt"><p class="min">First 20 minutes, whole group</p><h2>Word study</h2><p>Teach the week&#8217;s phonics, spelling or vocabulary skill, then let students practice it right away.</p>
- <div class="reslist"><?php
-	echo $res( 'Teaching Slides', 'Project the lesson instead of teaching out of the manual.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
-	echo $res( 'Hands-On Word Work', 'Activities for the week\'s spelling pattern.', $shop . 'benchmark-hands-on-word-work' ); // phpcs:ignore
-	echo $res( 'Word Work Pamphlets', 'One folded page with the week\'s spelling, vocabulary and grammar.', $shop . 'benchmark-word-work-pamphlets' ); // phpcs:ignore
- ?></div><p class="or">You only need one of the two word work resources. Pick whichever fits your class.</p></div>
+<section class="s white"><div class="w step" id="mxb-word">
+ <div class="top"><p class="min">First 20 minutes, whole group</p><h2>Word study</h2><p>Teach the week&#8217;s phonics, spelling or vocabulary skill, then let students practice it right away.</p></div>
+ <div class="rcs"><?php
+	echo $card( 'block-teaching-slides-vocabulary.jpg', 'A Teaching Slides vocabulary lesson on a classroom display', 'Teaching Slides', 'Project the lesson instead of teaching out of the manual.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
+	echo $card( 'block-hands-on-word-work.jpg', 'Hands-On Word Work with cut out letters spelling product and contact', 'Hands-On Word Work', 'Activities for the week\'s spelling pattern.', $shop . 'benchmark-hands-on-word-work' ); // phpcs:ignore
+	echo $card( 'block-word-work-pamphlets.jpg', 'The front and back of a Word Work Pamphlet on a desk', 'Word Work Pamphlets', 'One folded page with the week\'s spelling, vocabulary and grammar.', $shop . 'benchmark-word-work-pamphlets' ); // phpcs:ignore
+ ?></div><p class="or">You only need one of the two word work resources. Pick whichever fits your class.</p>
 </div></section>
 
-<section class="s"><div class="w part flip" id="mxb-read">
- <?php echo $img( 'close-reading-table-supplies.jpg', 'Close Reading Companion pages on a classroom table', 1500, 1000 ); // phpcs:ignore ?>
- <div class="txt"><p class="min">Next 20 minutes, whole group</p><h2>Close reading</h2><p>Go back into the text for one skill. Students fill in their page while you work through it together, then answer a question on their own before they put it away.</p>
- <div class="reslist"><?php
-	echo $res( 'Close Reading Companions', 'A student page for each close reading lesson.', $shop . 'benchmark-close-reading-companions' ); // phpcs:ignore
-	echo $res( 'Comprehension Quizzes', 'A quick exit ticket about that week\'s text.', $shop . 'apply-it-comprehension-questions' ); // phpcs:ignore
+<section class="s"><div class="w step" id="mxb-read">
+ <div class="top"><p class="min">Next 20 minutes, whole group</p><h2>Close reading</h2><p>Go back into the text for one skill. Students fill in their page while you work through it together, then answer a question on their own before they put it away.</p></div>
+ <div class="rcs two"><?php
+	echo $card( 'close-reading-table-supplies.jpg', 'Close Reading Companion pages on a classroom table', 'Close Reading Companions', 'A student page for each close reading lesson.', $shop . 'benchmark-close-reading-companions' ); // phpcs:ignore
+	echo $card( 'block-comprehension-quizzes.jpg', 'Comprehension Quizzes on two student desks', 'Comprehension Quizzes', 'A quick exit ticket about that week\'s text.', $shop . 'apply-it-comprehension-questions' ); // phpcs:ignore
+ ?></div>
+</div></section>
+
+<section class="s white"><div class="w step" id="mxb-write">
+ <div class="top"><p class="min">Last 20 minutes of whole group</p><h2>Writing</h2><p>Model one step of the writing process and have students try that same step in their own piece.</p></div>
+ <div class="rcs two"><?php
+	echo $card( 'block-teaching-slides-writing.jpg', 'A Teaching Slides writing lesson on a projector screen', 'Teaching Slides', 'The writing lessons are in here too.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
+	echo $card( 'block-writing-companions.jpg', 'Three Writing Companion pages on a classroom table', 'Writing Companions', 'A page for each step, from planning to the final draft.', $shop . 'benchmark-writing-booklets' ); // phpcs:ignore
+ ?></div>
+</div></section>
+
+<section class="s mint"><div class="w step" id="mxb-small">
+ <div class="top"><p class="min">Final 30 minutes</p><h2>Small group and centers happen together</h2><p>Meet with one group for the whole 30 minutes, or two groups for 15 minutes each. I like to wait until Unit 2 to start, so routines come first.</p></div>
+ <div class="grp"><h3>With you at the teacher table</h3><p>Work on the skill this group is missing.</p><div class="rcs two"><?php
+	echo $card( 'block-comprehension-passages.jpg', 'Comprehension passages set out for a small group', 'Comprehension Passages', 'One page passages to read and talk through together.', $shop . 'benchmark-comprehension-passages-questions' ); // phpcs:ignore
+	echo $card( 'reading-group-table-supplies.jpg', 'Diagnostic Reading Assessments at a teacher table', 'Diagnostic Reading Assessments', 'Find out who needs what, then check for growth.', $lit . 'diagnostic-reading-assessments' ); // phpcs:ignore
  ?></div></div>
-</div></section>
-
-<section class="s white"><div class="w part" id="mxb-write">
- <?php echo $img( 'toluca-shared-writing-brainstorm.jpg', 'Toluca teaching a shared writing lesson at an anchor chart', 1017, 1200 ); // phpcs:ignore ?>
- <div class="txt"><p class="min">Last 20 minutes of whole group</p><h2>Writing</h2><p>Model one step of the writing process and have students try that same step in their own piece.</p>
- <div class="reslist"><?php
-	echo $res( 'Writing Companions', 'A page for each step, from planning to the final draft.', $shop . 'benchmark-writing-booklets' ); // phpcs:ignore
-	echo $res( 'Teaching Slides', 'The writing lessons are in here too.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
+ <div class="grp"><h3>Everyone else, on their own</h3><p>Centers they already know how to do without you.</p><div class="rcs"><?php
+	echo $card( 'block-text-dependent-question-bookmarks.jpg', 'Text Dependent Question bookmarks on a reading corner rug', 'Text Dependent Questions', 'Bookmarks for the independent reading center, all week.', $shop . 'benchmark-text-dependent-questions' ); // phpcs:ignore
+	echo $card( 'center-builder-spelling-vocabulary-writing-centers.jpg', 'Printed spelling, vocabulary and writing centers', 'Center Builder', 'Print one center at three levels. It comes with the subscription.', home_url( '/subscription/' ) ); // phpcs:ignore
+	echo $card( 'block-digital-word-work.jpg', 'A Digital Word Work spelling sort on a student laptop', 'Digital Word Work', 'Spelling practice for the technology center.', $shop . 'benchmark-digital-word-work' ); // phpcs:ignore
  ?></div></div>
-</div></section>
-
-<section class="s mint"><div class="w">
- <div class="top"><p class="min">Final 30 minutes</p><h2>Small group and centers happen together</h2><p class="lede">Meet with one group for the whole 30 minutes, or two groups for 15 minutes each. I like to wait until Unit 2 to start, so routines come first.</p></div>
- <div class="same" id="mxb-small">
-  <div><?php echo $img( 'reading-group-table-supplies.jpg', 'Reading passages and assessments set out at a teacher table', 1500, 1000 ); // phpcs:ignore ?><div class="in"><h3>With you at the teacher table</h3><p>Work on the skill this group is missing.</p><div class="reslist"><?php
-	echo $res( 'Comprehension Passages', 'One page passages to read and talk through together.', $shop . 'benchmark-comprehension-passages-questions' ); // phpcs:ignore
-	echo $res( 'Diagnostic Reading Assessments', 'Find out who needs what, then check for growth.', $lit . 'diagnostic-reading-assessments' ); // phpcs:ignore
-  ?></div></div></div>
-  <div><?php echo $img( 'center-builder-spelling-vocabulary-writing-centers.jpg', 'Printed spelling, vocabulary and writing centers', 1200, 1200 ); // phpcs:ignore ?><div class="in"><h3>Everyone else, on their own</h3><p>Centers they already know how to do without you.</p><div class="reslist"><?php
-	echo $res( 'Text Dependent Questions', 'Bookmarks for the independent reading center, all week.', $shop . 'benchmark-text-dependent-questions' ); // phpcs:ignore
-	echo $res( 'Center Builder', 'Print one center at three levels. It comes with the subscription.', home_url( '/subscription/' ) ); // phpcs:ignore
-	echo $res( 'Digital Word Work', 'Spelling practice for the technology center.', $shop . 'benchmark-digital-word-work' ); // phpcs:ignore
-  ?></div></div></div>
- </div>
 </div></section>
 
 <section class="s"><div class="w part flip" id="mxb-check">
@@ -446,7 +453,7 @@ html{scroll-behavior:smooth}
 </div></section>
 
 <section class="s sand"><div class="w skip">
- <div><h2>Running out of time?</h2><p class="lede" style="margin-top:12px">You&#8217;re the expert, and the curriculum is just a resource. You don&#8217;t have to teach all of it.</p></div>
+ <div><h2>Running out of time?</h2><p class="lede" style="margin-top:12px">You&#8217;re the expert, and the curriculum is just a resource. You don&#8217;t have to teach all of it.</p><?php echo $img( 'toluca-shared-writing-brainstorm.jpg', 'Toluca teaching a shared writing lesson at an anchor chart', 1017, 1200 ); // phpcs:ignore ?></div>
  <ul><li><b>Skip the first read strategy lessons</b>Asking questions and creating mental images come back all year, so they&#8217;re usually the easiest ones to let go.</li><li><b>Read the weekly assessment before you plan</b>Once you know what skill students will be asked to show, you can put your energy into those lessons.</li><li><b>Have more than 90 minutes?</b>Here&#8217;s <a href="<?php echo esc_url( home_url( '/daily-schedule-using-ufli-and-benchmark-advance/' ) ); ?>" style="color:var(--teal);font-weight:700;text-decoration:underline!important">a 120 minute schedule with UFLI and Benchmark</a>.</li></ul>
 </div></section>
 
