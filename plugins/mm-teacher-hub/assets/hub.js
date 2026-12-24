@@ -120,7 +120,7 @@
     var at = order.indexOf(key), next = order[(at + 1) % order.length], prev = order[(at + order.length - 1) % order.length];
     panel.innerHTML = '<button type="button" class="mmth-x" data-close aria-label="Close">&times;</button><div class="mmth-2"><div class="mmth-playbox"></div>' +
       '<div class="mmth-info"><div class="k">' + esc(r.k) + '</div><h2>' + esc(r.t) + '</h2>' + badge +
-      '<p style="margin:12px 0 0">' + esc(r.d) + '</p>' + (formFirst ? action + list : list + action) + '</div>' +
+      '<p style="margin:12px 0 0">' + esc(r.d) + '</p>' + (formFirst ? action + (r.form ? '' : list) : list + action) + '</div>' +
       (r.shelf ? shelfHtml(r.shelf) : '') +
       '<div class="mmth-turn"><button type="button" data-go="' + esc(prev) + '">&larr; ' + esc(rooms[prev].k) + '</button><button type="button" data-go="' + esc(next) + '">' + esc(rooms[next].k) + ' &rarr;</button></div></div>';
     window.mmthPlay.start(key, panel.querySelector('.mmth-playbox'), r, ctx);

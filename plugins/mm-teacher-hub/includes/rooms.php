@@ -99,7 +99,7 @@ function mmth_rooms() {
 			'sub'   => 'Free week, any unit',
 			'tier'  => 'free',
 			'title' => 'Try a free week of Daily Spiral Review',
-			'desc'  => 'Pick any grade, unit and week and play it with your class, free. Five quick questions a day that circle back to skills you have already taught.',
+			'desc'  => 'Pick any grade, unit and week and play it with your class. Five quick questions a day that circle back to skills you have already taught.',
 			'items' => array( 'Grades 1 to 5', 'Pick any unit and any week', 'Spelling, grammar, writing, comprehension and vocabulary' ),
 			'cta'   => 'Choose my free week',
 			'link'  => mmth_link( 'url_dsr' ),

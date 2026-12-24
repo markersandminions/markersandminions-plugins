@@ -39,7 +39,8 @@
 /* Inside a room */
 .mmth .mmth-modal .mmth-panel{width:min(1000px,100%);padding:0;border-width:2px}
 .mmth-2{display:grid;grid-template-columns:1.12fr 1fr}
-.mmth .mmth-playbox{background:#F2FAFA;padding:30px 28px;min-width:0;border-radius:18px 0 0 0}
+.mmth .mmth-playbox{background:#F2FAFA;padding:30px 28px;min-width:0;border-radius:18px 0 0 0;display:flex;flex-direction:column;justify-content:center}
+.mmth .mp-go,.mmth .mp-again,.mp-link{align-self:flex-start}.mmth .mp-allb{align-self:center}
 .mmth .mmth-info{padding:30px 30px 22px;min-width:0}
 .mmth .mmth-info .k{padding-right:44px;font-size:14px;letter-spacing:.02em;text-transform:none}.mmth .mmth-panel .mmth-info h2{font-size:27px !important;line-height:1.15 !important;font-weight:700 !important;color:#145252 !important;margin:3px 0 10px !important;padding-right:34px}
 .mmth .mmth-turn button,.mmth .mmth-turn button:hover{box-shadow:none !important}.mmth .mmth-form-h{text-transform:none !important;letter-spacing:0 !important;font-size:15px !important}
@@ -124,14 +125,15 @@
 .mmth .mp-qs button.on,.mmth .mp-qs button:hover{border-color:#397E83 !important;background:#EAF5F3 !important}
 .mmth .mp-gift{position:relative;display:block;width:240px;max-width:100%;height:270px;margin:0 auto;background:none !important;border:0 !important;cursor:pointer;padding:0 !important}
 .mp-boxb{position:absolute;left:30px;right:30px;bottom:0;height:118px;border-radius:0 0 12px 12px;background:linear-gradient(90deg,transparent 43%,#FBEA81 43%,#FBEA81 57%,transparent 57%),#ED758A}
-.mp-lidtop{position:absolute;left:18px;right:18px;bottom:112px;height:32px;border-radius:8px;background:linear-gradient(90deg,transparent 44%,#FBEA81 44%,#FBEA81 56%,transparent 56%),#D65F84;transition:transform .5s ease;transform-origin:0 100%;z-index:3}
+.mp-lidtop{position:absolute;left:18px;right:18px;bottom:112px;height:32px;border-radius:8px;background:linear-gradient(90deg,transparent 44%,#FBEA81 44%,#FBEA81 56%,transparent 56%),#D65F84;transition:transform .5s ease;transform-origin:0 100%;z-index:1}
 .mp-lidtop:before,.mp-lidtop:after{content:"";position:absolute;bottom:100%;width:34px;height:20px;border:7px solid #F6DC55;border-radius:50% 50% 0 50%;right:50%}.mp-lidtop:after{right:auto;left:50%;border-radius:50% 50% 50% 0}
 .mp-gift:not(.open):hover .mp-lidtop{transform:rotate(-5deg)}
-.mp-gift.open .mp-lidtop{transform:translate(-26px,-6px) rotate(-38deg)}
+.mp-gift.open .mp-lidtop{transform:translate(-12px,116px) rotate(-76deg)}
 .mp-prize{position:absolute;left:44px;right:44px;bottom:14px;min-height:96px;background:#fff;border:2px solid #397E83;border-radius:8px;display:grid;place-items:center;text-align:center;font:700 16px/1.25 Outfit,sans-serif;color:#145252;padding:10px;opacity:0;transition:transform .6s cubic-bezier(.3,1.4,.5,1),opacity .2s}
 .mp-gift.open .mp-prize{opacity:1;transform:translateY(-122px)}
 .mmth-playbox:has(.mp-gift) .mp-note{text-align:center}
 .mp-five{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.mmth-playbox button,.mmth-playbox button *{text-transform:none !important;letter-spacing:0 !important}
 .mmth .mp-day{grid-column:span 2;position:relative;height:178px;padding:0 !important;border:0 !important;background:none !important;cursor:pointer;perspective:700px;min-width:0}
 .mp-day:nth-child(4){grid-column:2/span 2 !important}
 .mp-day>span{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .45s ease;display:flex;flex-direction:column;align-items:center;overflow:hidden}
