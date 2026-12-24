@@ -52,9 +52,9 @@ function mmrd_css() {
 .mx h1{font-size:clamp(34px,4.7vw,56px)!important;line-height:1.07!important;font-weight:700!important}
 .mx h2{font-size:clamp(26px,3.2vw,38px)!important;line-height:1.15!important;font-weight:600!important}
 .mx h3{font-size:20px!important;line-height:1.25!important;font-weight:600!important}
-.mx a{text-decoration:none!important}
+.mx a,.mx button,.mx summary{font-family:Outfit,system-ui,sans-serif!important}.mx a{text-decoration:none!important}
 .mx .w{max-width:1180px;margin:0 auto;padding:0 24px}
-.mx .s{padding:68px 0}.mx .s.white{background:#fff}.mx .s.mint{background:var(--mint)}.mx .s.sand{background:var(--sand)}
+.mx .s{padding:58px 0}.mx .s.white{background:#fff}.mx .s.mint{background:var(--mint)}.mx .s.sand{background:var(--sand)}
 .mx .lede{font-size:19px;color:var(--soft);max-width:600px}
 .mx .top{margin-bottom:30px}.mx .top .lede{margin-top:10px}
 .mx .b{display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:16.5px;line-height:1.2;padding:15px 28px;border-radius:999px;border:2px solid var(--pink);background:var(--pink);color:#fff!important;transition:background .15s,border-color .15s;cursor:pointer}
@@ -135,7 +135,7 @@ function mmrd_home() {
 .mxh .ways{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:20px;align-items:stretch}
 .mxh .way{border-radius:22px;padding:30px 26px;background:#fff;display:flex;flex-direction:column;gap:12px}
 .mxh .way p{color:var(--soft)}.mxh .way .b{align-self:flex-start;margin-top:auto}
-.mxh .way.big{background:var(--teal)}.mxh .way.big h3{color:#fff!important;font-size:27px!important}.mxh .way.big p{color:#dcecea}.mxh .way.big .bs{margin-top:auto}
+.mxh .way.big{background:var(--teal)}.mxh .way.big h3{color:#fff!important;font-size:27px!important}.mxh .way.big p{color:#dcecea}.mxh .way.big .bs{margin-top:auto}.mxh .way.big .b{padding:14px 22px;font-size:16px}
 .mxh .way.big .b.o{border-color:#fff;color:#fff!important}.mxh .way.big .b.o:hover{background:#fff;color:var(--teal)!important}
 .mxh .two{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
 .mxh .two .ph{aspect-ratio:4/3}.mxh .two .lede{margin:12px 0 20px}
@@ -166,7 +166,7 @@ function mmrd_home() {
  <div><b>36K</b><span>teacher ratings, 4.9 average</span></div><div><b>26.5K</b><span>teachers following along</span></div><div><b>9,000+</b><span>teachers tried a resource in 2025</span></div><div><b>13 years</b><span>in education</span></div>
 </div></section>
 
-<?php if ( function_exists( 'mmmd_finder_html' ) ) : ?><section class="s mmf-home"><div class="w"><?php echo mmmd_finder_html(); // phpcs:ignore ?></div></section><?php endif; ?>
+<?php if ( function_exists( 'mmmd_finder_html' ) ) : ?><section class="s mmf-home" style="padding:6px 0"><div class="w"><?php echo mmmd_finder_html(); // phpcs:ignore ?></div></section><?php endif; ?>
 
 <section class="s white"><div class="w">
  <div class="top"><h2>New, and only on my website</h2><p class="lede">I&#8217;m still making new resources all the time, and these are only here.</p></div>
@@ -296,7 +296,6 @@ body.mm-try .mmth-door,body.mm-try [class*="mmth-door"]{display:none!important}
  <div class="top"><h2>Questions before you start</h2></div>
  <details open><summary>Will I be charged today?</summary><p>No. You&#8217;ll add a card at checkout, and it isn&#8217;t charged unless your trial turns into a monthly plan after <?php echo (int) MMMD_TRIAL_DAYS; ?> days.</p></details>
  <details><summary>How do I cancel?</summary><p>Go to My Account, open your subscription and press cancel. You don&#8217;t have to email me or give a reason.</p></details>
- <details><summary>Do I keep the resources I download?</summary><p>Yes, the files you download during your trial are yours to use with your class.</p></details>
  <details><summary>Which edition of Benchmark Advance does it work with?</summary><p>You pick your edition when you download. Most resources come with files for each edition, and each resource&#8217;s page lists the ones it has.</p></details>
 </div></section>
 
