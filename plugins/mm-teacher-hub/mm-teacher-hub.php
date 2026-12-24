@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: MM Teacher Hub
- * Description: The MM Teacher Hub, a school floor plan of every Markers and Minions teacher tool, plus a "My Tools" tab in My Account. Hidden from everyone but admins until "Go live" is ticked under WooCommerce > MM Teacher Hub.
+ * Description: The MM Teacher Hub, one illustrated room for every Markers and Minions teacher tool, plus a "My Tools" tab in My Account. Hidden from everyone but admins until "Go live" is ticked under WooCommerce > MM Teacher Hub.
  * Version: 0.2.0
  * Author: Markers and Minions
  * Requires Plugins: woocommerce
@@ -17,6 +17,7 @@ define( 'MMTH_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MMTH_URL', plugin_dir_url( __FILE__ ) );
 
 require_once MMTH_DIR . 'includes/rooms.php';
+require_once MMTH_DIR . 'includes/building.php';
 require_once MMTH_DIR . 'includes/render.php';
 require_once MMTH_DIR . 'includes/door.php';
 require_once MMTH_DIR . 'includes/signup.php';
@@ -50,7 +51,7 @@ function mmth_defaults() {
 		'freebie_3_title' => '',
 		'freebie_3_link'  => '',
 		'url_account'     => '/shop/my-account/',
-		'url_lounge'      => '',
+		'url_lounge'      => '/thinking-space/',
 		'url_trial'       => '/try/',
 		'demo_library'    => '',
 		'demo_copy'       => '',
@@ -92,6 +93,14 @@ function mmth_opt( $key = null ) {
 	$opts = wp_parse_args( (array) get_option( 'mmth_settings', array() ), mmth_defaults() );
 	return null === $key ? $opts : ( isset( $opts[ $key ] ) ? $opts[ $key ] : '' );
 }
+
+/** The Thinking Space room used to be switched off by leaving its link empty. It is always there now. */
+add_filter( 'option_mmth_settings', function ( $o ) {
+	if ( is_array( $o ) && empty( $o['url_lounge'] ) ) {
+		$o['url_lounge'] = '/thinking-space/';
+	}
+	return $o;
+} );
 
 /** Turns a site relative path like /center-builder/ into a full link. */
 function mmth_link( $key ) {

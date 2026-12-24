@@ -131,6 +131,18 @@ function mmth_rooms() {
 			'demo'  => mmth_link( 'demo_classroom' ),
 			'image' => mmth_img( 'classroom-display' ),
 		),
+		'lounge'    => array(
+			'label' => 'The Thinking Space',
+			'sub'   => 'Plan whole units alongside me',
+			'tier'  => 'ts',
+			'title' => 'Plan real units with me',
+			'desc'  => 'The Thinking Space is my planning membership for ELA teachers. We use the curriculum you already have, so your week fits the minutes you really have.',
+			'items' => array( 'Watch a full unit get planned', 'Print a strategy to use tomorrow', 'See where your week runs over' ),
+			'cta'   => 'Go to The Thinking Space',
+			'link'  => mmth_link( 'url_lounge' ),
+			'demo'  => '',
+			'image' => '',
+		),
 	);
 	return apply_filters( 'mmth_rooms', $rooms );
 }

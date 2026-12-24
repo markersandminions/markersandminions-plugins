@@ -1,4 +1,4 @@
-/* MM Teacher Hub: the something-to-do in each room, and the teacher who walks you there (v0.2.0). */
+/* MM Teacher Hub: something to do in each room (v0.2.0). */
 window.mmthPlay = (function () {
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var live = []; // timers to stop when a room closes
@@ -154,6 +154,19 @@ window.mmthPlay = (function () {
     });
   };
 
+  /* The Thinking Space: climb the five steps. */
+  play.lounge = function (el) {
+    var S = [['Understand', 'the big question the unit is building toward.'], ['Diagnose', 'what will keep your kids hooked.'], ['Curate', 'what stays, what shrinks and what goes.'], ['Design', 'the hands-on parts that bring it to life.'], ['Refine', 'it, and carry the best into the next unit.']];
+    el.innerHTML = head('Climb the five steps', 'You use the same five for every unit.') + '<div class="mp-stairs">' + S.map(function (s, i) { return '<button type="button" data-n="' + i + '" style="--i:' + i + '"><b>' + (i + 1) + '</b><span>' + s[0] + '</span></button>'; }).join('') + '</div><div class="mp-say2" aria-live="polite"></div>';
+    function go(b) {
+      var n = +b.getAttribute('data-n');
+      el.querySelectorAll('.mp-stairs button').forEach(function (x, i) { x.classList.toggle('on', i <= n); x.classList.toggle('now', i === n); });
+      el.querySelector('.mp-say2').innerHTML = '<b>' + S[n][0] + '</b> ' + S[n][1];
+    }
+    on(el, '.mp-stairs button', go);
+    go(el.querySelector('.mp-stairs button'));
+  };
+
   /* Front Office: ask at the desk. */
   play.office = function (el) {
     var Q = [
@@ -224,29 +237,5 @@ window.mmthPlay = (function () {
     start: function (key, el, r, ctx) { stop(); if (play[key]) play[key](el, r, ctx); else el.remove(); },
     stop: stop,
     calm: calm
-  };
-})();
-
-/* The teacher who walks to the room. */
-window.mmthWalk = (function () {
-  var D = { library: [262, 280, 262], copy: [562, 280, 262], planning: [827, 280, 262], office: [252, 280, 300], freebies: [552, 280, 300], classroom: [822, 280, 300], fivebm: [237, 530, 548], dsr: [502, 530, 548], fivemath: [757, 530, 548] };
-  var at = [92, 280], raf = 0, tok = 0;
-  function place(g, x, y, flip) { g.setAttribute('transform', 'translate(' + x + ' ' + y + ')' + (flip ? ' scale(-1 1)' : '')); }
-  return function (root, key, fast, done) {
-    var g = root.querySelector('.mmth-walker'), d = D[key];
-    root.querySelectorAll('.mmth-dr').forEach(function (x) { x.classList.toggle('open', x.getAttribute('data-door') === key); });
-    if (!g || !d || window.mmthPlay.calm || !g.getBoundingClientRect().width) { if (g && d) { at = [d[0], d[1]]; place(g, d[0], d[1]); } done(); return; }
-    cancelAnimationFrame(raf); var me = ++tok;
-    if (at[1] !== d[1]) { at = [92, d[1]]; }
-    var from = at.slice(), dist = Math.abs(d[0] - from[0]), ms = Math.min(fast ? 650 : 1500, Math.max(250, dist * (fast ? 1.1 : 2.6))), t0 = 0, flip = d[0] < from[0];
-    g.classList.add('go');
-    function step(t) {
-      if (me !== tok) return;
-      if (!t0) t0 = t;
-      var p = Math.min(1, (t - t0) / ms), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      at = [from[0] + (d[0] - from[0]) * e, d[1]]; place(g, at[0], at[1], flip);
-      if (p < 1) { raf = requestAnimationFrame(step); } else { g.classList.remove('go'); place(g, d[0], (d[1] + d[2]) / 2, flip); setTimeout(function () { if (me === tok) done(); }, 220); }
-    }
-    raf = requestAnimationFrame(step);
   };
 })();

@@ -21,7 +21,7 @@
     order.forEach(function (k) {
       var on = seen.indexOf(k) > -1; if (on) n++;
       root.querySelector('.mmth-pass [data-p="' + k + '"]').classList.toggle('on', on);
-      var g = root.querySelector('.mmth-room[data-room="' + k + '"]'); if (g) g.classList.toggle('seen', on);
+      var g = root.querySelector('.mmth-tile[data-open="' + k + '"]'); if (g) g.classList.toggle('seen', on);
     });
     var em = root.querySelector('.mmth-pass em'); if (em) em.textContent = n;
   }
@@ -90,7 +90,7 @@
   function show(key) {
     var r = rooms[key];
     if (!r) return;
-    var badge = r.tier === 'free'
+    var badge = r.tier === 'ts' ? '<span class="mmth-badge b-free">A separate membership</span>' : r.tier === 'free'
       ? '<span class="mmth-badge b-free">' + (r.form ? 'Opens with an account' : 'Open to you') + '</span>'
       : (r.locked ? '<span class="mmth-badge b-sub">Comes with the subscription</span>' : '<span class="mmth-badge b-free">Open to you</span>');
     var demo = r.demo ? ' <a class="mmth-btn line" href="' + esc(r.demo) + '" target="_blank" rel="noopener">Watch how</a>' : '';
@@ -126,9 +126,6 @@
     window.mmthPlay.start(key, panel.querySelector('.mmth-playbox'), r, ctx);
     pass(key);
     panel.querySelectorAll('.mmth-shelf-card[data-shelf]').forEach(syncShelfCard);
-    root.querySelectorAll('.mmth-room').forEach(function (g) {
-      g.classList.toggle('sel', g.getAttribute('data-room') === key);
-    });
     openModal();
   }
 
@@ -142,10 +139,8 @@
 
   function closeModal() {
     window.mmthPlay.stop();
-    root.querySelectorAll('.mmth-nb.on').forEach(function (b) { b.classList.remove('on'); });
     modal.hidden = true;
     document.documentElement.classList.remove('mmth-noscroll');
-    root.querySelectorAll('.mmth-room.sel').forEach(function (g) { g.classList.remove('sel'); });
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
   }
 
@@ -250,16 +245,6 @@
     if (e.key === 'Escape' && !modal.hidden) closeModal();
   });
 
-  root.querySelectorAll('.mmth-room').forEach(function (g) {
-    var key = g.getAttribute('data-room');
-    g.addEventListener('click', function () {
-      visit(key, true);
-    });
-    g.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); visit(key, true); }
-    });
-  });
-
   root.querySelectorAll('[data-open]').forEach(function (a) {
     a.addEventListener('click', function () {
       var k = a.getAttribute('data-open');
@@ -267,25 +252,9 @@
     });
   });
 
-  // Walk down the hall first, then open the room.
-  function visit(key, fast) {
-    var m = root.querySelector('.mmth-hint'); if (m) m.classList.remove('mmth-hint');
-    window.mmthWalk(root, key, fast, function () { show(key); });
-  }
-  root.querySelectorAll('[data-walk]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var k = b.getAttribute('data-walk');
-      if (!rooms[k]) return;
-      root.querySelectorAll('.mmth-nb.on').forEach(function (x) { x.classList.remove('on'); });
-      b.classList.add('on');
-      var g = root.querySelector('.mmth-room[data-room="' + k + '"]'), box = g ? g.getBoundingClientRect() : null, wait = 0, calm = window.mmthPlay.calm;
-      if (box && window.innerWidth > 700 && (box.bottom > window.innerHeight || box.top < 90)) { g.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); wait = calm ? 0 : 450; }
-      setTimeout(function () { visit(k, false); }, wait);
-    });
-  });
   panel.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-go]') : null, k = b ? b.getAttribute('data-go') : '';
-    if (rooms[k]) { window.mmthWalk(root, k, true, function () {}); show(k); }
+    if (rooms[k]) show(k);
   });
 
   // A promoted freebie can link straight to its room: /teacher-hub/?room=fivemath
