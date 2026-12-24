@@ -163,6 +163,7 @@
 @media (max-width:1080px){.mmth-rooms{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:860px){.mmth-rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.mmth-2{grid-template-columns:1fr}.mmth .mmth-playbox{border-radius:18px 18px 0 0;padding:56px 18px 22px}.mmth .mmth-info{padding:22px 20px 16px}.mmth-keys{grid-template-columns:1fr}}
 @media (max-width:700px){
+  .mmth:not(.mmth-tools){padding-left:16px;padding-right:16px}
   .mmth .mmth-hero h1{font-size:31px}.mmth .mmth-hero p{font-size:17px}
   .mmth-rooms{gap:12px}.mmth-tile .n{font-size:16px;padding:10px 11px 2px}.mmth-tile .s{font-size:13.5px;padding:0 11px}.mmth-tile .tag{padding:9px 11px 1px}
   .mmth .mmth-modal{padding:8px}.mmth .mmth-modal .mmth-panel{max-height:calc(100dvh - 16px)}
