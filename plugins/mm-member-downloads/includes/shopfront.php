@@ -1,0 +1,240 @@
+<?php
+/**
+ * The top of the shop and of every category page (Dec 24, 2026).
+ *
+ * The store header is a shortcode inside the Elementor shop template (promo.php swaps its banner). On these pages this
+ * module replaces that whole header: the shop opens with the unit finder, a category opens with its own name, a line
+ * about it, grade buttons and a photo. The big subscription banner becomes a strip after the first two rows of resources.
+ *
+ * Live pages: mmsf2_live(). Anything else only shows with ?mm_new=1 on the address.
+ */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** What is live. Add 'shop' and 'cats' here once Toluca says yes. */
+function mmsf2_live() {
+	return array();
+}
+
+function mmsf2_on() {
+	if ( ! function_exists( 'is_shop' ) || is_search() || is_admin() ) {
+		return '';
+	}
+	$which = is_product_category() ? 'cats' : ( is_shop() ? 'shop' : '' );
+	return $which && ( in_array( $which, mmsf2_live(), true ) || isset( $_GET['mm_new'] ) ) ? $which : ''; // phpcs:ignore
+}
+
+/** Words and pictures by category. A category that is not listed uses its own name and description. */
+function mmsf2_cats() {
+	return array(
+		'benchmark-advance-resources' => array(
+			'h'     => 'Benchmark Advance resources',
+			'p'     => 'Everything here goes with the units you already teach, from slides for your lessons to practice for your small groups and centers.',
+			'img'   => 'block-teaching-slides-close-reading.jpg',
+			'alt'   => 'Benchmark Advance Teaching Slides on a classroom screen',
+			'title' => 'Benchmark Advance Resources for Grades K to 6',
+			'desc'  => 'Teaching slides, close reading, word work, writing and small group resources that follow your Benchmark Advance units. Made by a former classroom teacher.',
+			'tiles' => array(
+				array( 'benchmark-teaching-slides', 'Teaching Slides', 'Your lessons, ready to put on the board', 'slides' ),
+				array( 'benchmark-close-reading-companions', 'Close Reading Companions', 'An organizer for every close reading lesson', 'crc' ),
+				array( 'benchmark-word-work-pamphlets', 'Word Work Pamphlets', 'Weekly spelling, vocabulary and grammar', 'pamphlets' ),
+				array( 'benchmark-comprehension-passages-questions', 'Comprehension Passages', 'Extra reading on the unit topic', 'passages' ),
+				array( 'benchmark-writing-booklets', 'Writing Booklets', 'A week of writing in one place', 'writing' ),
+				array( 'benchmark-hands-on-word-work', 'Hands-On Word Work', 'Sorts and word building for centers', 'handson' ),
+			),
+			'more'  => array( '/benchmark-90-minute-block/', 'See how they fit into a typical day of Benchmark' ),
+		),
+	);
+}
+
+function mmsf2_grades() {
+	return array(
+		'kindergarten'                       => 'K',
+		'first-grade'                        => '1',
+		'second-grade-shop-by-grade-level'   => '2',
+		'third-grade-shop-by-grade-level'    => '3',
+		'fourth-grade-shop-by-grade-level'   => '4',
+		'fifth-grade-shop-by-grade-level'    => '5',
+		'sixth-grade'                        => '6',
+	);
+}
+
+/** Only the grades this category really has something for. Kept for a day. */
+function mmsf2_cat_grades( $term ) {
+	$key = 'mmsf2_g_' . $term->term_id;
+	$out = get_transient( $key );
+	if ( is_array( $out ) ) {
+		return $out;
+	}
+	$out = array();
+	foreach ( mmsf2_grades() as $slug => $label ) {
+		$q = get_posts( array(
+			'post_type'        => 'product',
+			'post_status'      => 'publish',
+			'fields'           => 'ids',
+			'numberposts'      => 1,
+			'suppress_filters' => true,
+			'tax_query'        => array( // phpcs:ignore
+				'relation' => 'AND',
+				array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $term->term_id ),
+				array( 'taxonomy' => 'product_cat', 'field' => 'slug', 'terms' => $slug ),
+			),
+		) );
+		if ( $q ) {
+			$out[ $slug ] = $label;
+		}
+	}
+	set_transient( $key, $out, DAY_IN_SECONDS );
+	return $out;
+}
+
+function mmsf2_tiles( $tiles, $medium ) {
+	$h = '<div class="tiles">';
+	foreach ( $tiles as $t ) {
+		$link = 0 === strpos( $t[0], '/' ) ? home_url( $t[0] ) : get_term_link( $t[0], 'product_cat' );
+		if ( is_wp_error( $link ) ) {
+			continue;
+		}
+		if ( isset( $_GET['mm_new'] ) ) { // phpcs:ignore
+			$link = add_query_arg( 'mm_new', 1, $link );
+		}
+		$h .= '<a href="' . esc_url( $link ) . '"><img src="' . esc_url( plugins_url( 'assets/shop/' . $t[3] . '.jpg', __DIR__ ) . '?v=1' ) . '" alt="" width="240" height="180"><span><b>' . esc_html( $t[1] ) . '</b>' . esc_html( $t[2] ) . '</span></a>';
+	}
+	return $h . '</div>';
+}
+
+function mmsf2_rating( $old ) {
+	return preg_match( '#<span class="mm-hscore">.*?<strong>([\d.]+)</strong>.*?\(([^)]+)\)#s', $old, $m )
+		? '<p class="rate"><span aria-hidden="true">&#9733;</span> <b>' . esc_html( $m[1] ) . '</b> from ' . esc_html( $m[2] ) . ' teacher ratings</p>' : '';
+}
+
+function mmsf2_shop_html( $old ) {
+	$finder = function_exists( 'mmmd_finder_here' ) && mmmd_finder_here() ? mmmd_finder_html() : '';
+	$tiles  = array(
+		array( 'math-teaching-resources', 'Math', 'Leveled games, task cards and assessments', 'math' ),
+		array( 'literacy-teaching-resources', 'Reading and word study', 'Word of the Day, morphology and reading assessments', 'reading' ),
+		array( 'homeschool', 'Homeschool', 'Units and lessons to teach at home', 'home' ),
+		array( 'freebies', 'Freebies', 'Try something with your class first', 'free' ),
+	);
+	$h = '<section class="hero shop"><div class="w"><div><h1>' . ( $finder ? 'What are you teaching?' : 'Shop all resources' ) . '</h1><p class="lede">'
+		. ( $finder ? 'Pick your grade and Benchmark Advance unit, and I&#8217;ll pull together everything that goes with it.' : 'Use the filters to narrow it down by grade, subject or unit.' ) . '</p>' . mmsf2_rating( $old ) . '</div>' . $finder . '</div></section>';
+	return $h . '<section class="ways"><div class="w"><h2>Not teaching Benchmark? Start here</h2>' . mmsf2_tiles( $tiles, 'shop' ) . '</div></section>';
+}
+
+function mmsf2_cat_html() {
+	$term = get_queried_object();
+	$all  = mmsf2_cats();
+	$c    = isset( $all[ $term->slug ] ) ? $all[ $term->slug ] : array();
+	$text = isset( $c['p'] ) ? $c['p'] : wp_trim_words( wp_strip_all_tags( $term->description ), 34 );
+	$h    = '<section class="hero cat' . ( empty( $c['img'] ) ? ' plain' : '' ) . '"><div class="w"><div><nav class="crumb" aria-label="Breadcrumb"><a href="' . esc_url( home_url( '/shop/' ) ) . '">Shop</a>';
+	foreach ( array_reverse( get_ancestors( $term->term_id, 'product_cat' ) ) as $a ) {
+		$p = get_term( $a, 'product_cat' );
+		$h .= ' <i>/</i> <a href="' . esc_url( get_term_link( $p ) ) . '">' . esc_html( $p->name ) . '</a>';
+	}
+	$h .= '</nav><h1>' . esc_html( isset( $c['h'] ) ? $c['h'] : $term->name ) . '</h1>' . ( $text ? '<p class="lede">' . esc_html( $text ) . '</p>' : '' );
+	$gr = mmsf2_cat_grades( $term );
+	if ( count( $gr ) > 1 ) {
+		$h .= '<p class="q">What grade do you teach?</p><div class="g" role="group" aria-label="Show one grade">';
+		foreach ( $gr as $slug => $label ) {
+			$h .= '<a href="' . esc_url( add_query_arg( '_grade_dd', $slug ) ) . '" data-grade="' . esc_attr( $slug ) . '" aria-label="' . esc_attr( 'K' === $label ? 'Kindergarten' : 'Grade ' . $label ) . '">' . esc_html( $label ) . '</a>';
+		}
+		$h .= '</div>';
+	}
+	$h .= '</div>';
+	if ( ! empty( $c['img'] ) ) {
+		$h .= '<div class="ph"><img src="' . esc_url( mmrd_photo( $c['img'] ) ) . '" alt="' . esc_attr( $c['alt'] ) . '" width="1600" height="900" fetchpriority="high"></div>';
+	}
+	$h .= '</div></section>';
+	if ( ! empty( $c['tiles'] ) ) {
+		$h .= '<section class="ways"><div class="w">' . mmsf2_tiles( $c['tiles'], 'category' );
+		if ( ! empty( $c['more'] ) ) {
+			$h .= '<p class="more"><a href="' . mmrd_utm( $c['more'][0], 'category_page', 'typical_day' ) . '">' . esc_html( $c['more'][1] ) . ' &rarr;</a></p>';
+		}
+		$h .= '</div></section>';
+	}
+	return $h;
+}
+
+add_filter( 'do_shortcode_tag', function ( $out ) {
+	if ( ! is_string( $out ) || false === strpos( $out, 'class="mm-store' ) || false === strpos( $out, 'mm-store-row' ) || ! empty( $GLOBALS['mmsf2_done'] ) ) {
+		return $out;
+	}
+	$which = mmsf2_on();
+	if ( ! $which ) {
+		return $out;
+	}
+	$GLOBALS['mmsf2_done'] = $which;
+	return mmrd_css() . mmsf2_css() . '<div class="mx mxs">' . ( 'shop' === $which ? mmsf2_shop_html( $out ) : mmsf2_cat_html() ) . '</div>';
+}, 60 );
+
+function mmsf2_css() {
+	return '<style>
+.mxs{background:#fff}.mxs .hero{background:var(--paper);padding:34px 0 38px}.mxs .hero>.w{display:grid;grid-template-columns:1.1fr 1fr;gap:20px 56px;align-items:center}.mxs .hero.plain>.w{grid-template-columns:1fr}
+.mxs .hero h1{font-size:clamp(31px,3.7vw,46px)!important;text-wrap:balance}.mxs .hero .lede{margin-top:12px;font-size:18.5px}.mxs .hero .ph{aspect-ratio:16/8.6}
+.mxs .crumb{font-size:15px;margin-bottom:10px;color:var(--soft)}.mxs .crumb a{color:var(--mid)!important;font-weight:600}.mxs .crumb i{font-style:normal;opacity:.5;margin:0 3px}
+.mxs .q{font-weight:700;margin:20px 0 9px!important}.mxs .hero .g a.on{background:var(--teal);border-color:var(--teal);color:#fff!important}
+.mxs .rate{margin-top:16px!important;color:var(--soft);font-size:16px}.mxs .rate span{color:#c98a00}.mxs .rate b{color:var(--ink)}
+.mxs .ways{padding:28px 0 6px}.mxs .ways h2{font-size:24px!important;margin-bottom:14px!important}
+.mxs .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.mxs .shop~.ways .tiles{grid-template-columns:repeat(4,1fr)}
+.mxs .tiles a{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:9px;color:var(--soft)!important;font-size:15px;line-height:1.35;transition:border-color .15s}.mxs .tiles a:hover{border-color:var(--mid)}
+.mxs .tiles img{width:92px;height:70px;object-fit:cover;border-radius:10px;flex:none}.mxs .tiles b{display:block;color:var(--teal);font-size:16.5px;line-height:1.25;margin-bottom:2px}
+.mxs .shop~.ways .tiles a{display:block;padding:0 0 14px;overflow:hidden}.mxs .shop~.ways .tiles img{width:100%;height:auto;aspect-ratio:16/8;border-radius:0;margin-bottom:11px}.mxs .shop~.ways .tiles span{display:block;padding:0 14px}
+.mxs .more{margin-top:14px!important}.mxs .more a{color:var(--mid)!important;font-weight:700;text-decoration:underline!important;text-underline-offset:3px}
+.mxs .mmf{margin:0!important;padding:24px 24px 18px;width:100%}.mxs .mmf-head{display:none}.mxs .hero>.w:has(.mmf-out:not(:empty)){grid-template-columns:1fr}
+.mxs .shop>.w{grid-template-columns:1fr 1.05fr}.mxs .mmf-row{justify-content:flex-start}.mxs .mmf-lab{width:52px;text-align:left}.mxs .mmf-u button{min-width:0!important;width:58px}
+.mm-store-wrap .mm-store-name{display:none}.tax-product_cat .mm-store-wrap .mm-feat-h,.tax-product_cat .mm-store-wrap .mm-posts-container{display:none!important}
+.mmsf-strip{grid-column:1/-1!important;width:100%!important;max-width:none!important;float:none!important;list-style:none;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
+.mmsf-strip div{display:flex;align-items:center;justify-content:space-between;gap:14px 26px;flex-wrap:wrap;background:#E4F1EE;border-radius:18px;padding:20px 24px;font-family:Outfit,system-ui,sans-serif;color:#52605f;font-size:16.5px;line-height:1.45}
+.mmsf-strip b{display:block;color:#145252;font-size:20px;line-height:1.25;margin-bottom:3px}.mmsf-strip p{margin:0!important;max-width:470px}
+.mmsf-strip a{font-weight:700;display:inline-block;border-radius:999px;padding:12px 22px;text-decoration:none!important;background:#145252;color:#fff!important}.mmsf-strip a+a{background:none;color:#145252!important;text-decoration:underline!important;padding:12px 8px;text-underline-offset:3px}
+@media(max-width:1000px){.mxs .shop~.ways .tiles,.mxs .tiles{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.mxs .hero>.w,.mxs .shop>.w{grid-template-columns:1fr}.mxs .hero .ph{order:-1;aspect-ratio:16/7}}
+@media(max-width:600px){.mxs .hero{padding:20px 0 26px}.mxs .hero .ph{display:none}.mxs .hero .g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.mxs .hero .g a{min-width:0;padding:13px 0}.mxs .tiles{grid-template-columns:1fr;gap:9px}.mxs .tiles img{width:74px;height:56px}.mxs .tiles a{padding:7px}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}.mxs .shop~.ways .tiles span{padding:0 11px;font-size:14px}.mxs .mmf{padding:18px 14px}.mxs .mmf-row{align-items:stretch}.mxs .mmf-u button{width:auto}.mmsf-strip div{padding:18px}}
+</style>';
+}
+
+add_action( 'wp_footer', function () {
+	if ( empty( $GLOBALS['mmsf2_done'] ) ) {
+		return;
+	}
+	$strip = '';
+	if ( function_exists( 'mmmd_promo_sub_url' ) && mmmd_promo_live() ) {
+		$strip = '<div><p><b>Want everything for your grade?</b>The subscription starts at $' . esc_html( number_format( mmmd_promo_price( 'essentials' ) ) ) . ' a month and comes with the Weekly Planner, Center Builder and Classroom Display.</p><span><a href="' . esc_url( mmmd_promo_sub_url( 'shop_strip', $GLOBALS['mmsf2_done'] ) ) . '">See the subscription</a><a href="' . mmrd_utm( '/try/', 'shop_strip', 'free_trial' ) . '">Try it free</a></span></div>';
+	}
+	?>
+<script>(function(){
+var S=<?php echo wp_json_encode( $strip ); ?>;
+function strip(){if(!S)return;var u=document.querySelector('.facetwp-template ul.products');if(!u||u.querySelector('.mmsf-strip'))return;var k=[].slice.call(u.children),n=window.innerWidth>700?6:4;if(k.length<n)return;var l=document.createElement('li');l.className='mmsf-strip';l.innerHTML=S;u.insertBefore(l,k[n]||null)}
+function sel(){return document.querySelector('.facetwp-facet-grade_dd select')}
+function mark(){var s=sel(),v=s?s.value:(new URLSearchParams(location.search).get('_grade_dd')||'');document.querySelectorAll('.mxs [data-grade]').forEach(function(a){var on=!!v&&a.dataset.grade===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
+function go(){strip();mark()}
+document.addEventListener('facetwp-loaded',go);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+document.addEventListener('click',function(e){var a=e.target.closest('.mxs [data-grade]');if(!a)return;var s=sel();if(!s||![].some.call(s.options,function(o){return o.value===a.dataset.grade}))return;e.preventDefault();s.value=s.value===a.dataset.grade?'':a.dataset.grade;s.dispatchEvent(new Event('change',{bubbles:true}));if(window.jQuery)jQuery(s).trigger('change');mark();var t=document.querySelector('.mm-allhead-w')||document.querySelector('.facetwp-template');if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-110,behavior:'smooth'})});
+})();</script>
+	<?php
+}, 40 );
+
+/** Google title and description for the categories that have their own. */
+function mmsf2_seo( $k ) {
+	if ( 'cats' !== mmsf2_on() ) {
+		return '';
+	}
+	$all = mmsf2_cats();
+	$t   = get_queried_object();
+	return $t && isset( $all[ $t->slug ][ $k ] ) ? $all[ $t->slug ][ $k ] : '';
+}
+add_filter( 'wpseo_title', function ( $v ) {
+	$n = mmsf2_seo( 'title' );
+	return $n ? $n . ' | Markers and Minions' : $v;
+}, 99 );
+foreach ( array( 'wpseo_metadesc', 'wpseo_opengraph_desc' ) as $mmsf2_f ) {
+	add_filter( $mmsf2_f, function ( $v ) {
+		$n = mmsf2_seo( 'desc' );
+		return $n ? $n : $v;
+	}, 99 );
+}
+add_filter( 'wpseo_opengraph_title', function ( $v ) {
+	$n = mmsf2_seo( 'title' );
+	return $n ? $n : $v;
+}, 99 );
