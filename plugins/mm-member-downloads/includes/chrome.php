@@ -386,7 +386,7 @@ add_action( 'wp_footer', function () {
 				</select>
 				<button type="submit">Sign me up</button>
 			</form>
-			<p class="mmf-ok" id="mmf-ok">You're in! Check your inbox to confirm.</p>
+			<p class="mmf-ok" id="mmf-ok" role="status">You're in! Keep an eye on your inbox.</p>
 			<iframe name="mmf-kit" title="Sign up" style="display:none" tabindex="-1"></iframe>
 		</div>
 	</div>
@@ -477,7 +477,7 @@ add_action( 'wp_footer', function () {
  H.querySelector('.mmh-cart').addEventListener('click',function(e){if(window.innerWidth>0){e.preventDefault();openCart()}});
  if(window.jQuery){jQuery(document.body).on('added_to_cart',function(){openCart()})}
  /* newsletter */
- var fm=F.querySelector('.mmf-form');if(fm)fm.addEventListener('submit',function(){setTimeout(function(){fm.style.display='none';document.getElementById('mmf-ok').style.display='block'},400)});
+ var fm=F.querySelector('.mmf-form');if(fm)fm.addEventListener('submit',function(e){var o=document.getElementById('mmf-ok'),b=fm.querySelector('button'),v=function(n){return fm.elements[n].value.trim()},say=function(t){o.textContent=t;o.style.display='block'};if(!window.mmKitJoin)return;e.preventDefault();b.disabled=true;b.textContent='One moment...';window.mmKitJoin(898233,v('email_address'),v('fields[first_name]'),v('tags[]')).then(function(){fm.style.display='none';say("You're in! Keep an eye on your inbox.")},function(w){b.disabled=false;b.textContent='Sign me up';say(w==='email'?"That email doesn't look right. Can you check it?":"That didn't go through. Please try again.")})});
 })();
 </script>
 	<?php
