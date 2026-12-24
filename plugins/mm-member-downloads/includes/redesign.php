@@ -122,7 +122,7 @@ function mmrd_home() {
 		array( 'math-groups-table-supplies.jpg', 'Leveled math games laid out on a teacher table', 'Math Groups Made Easy', 'Small group math games by standard, for Grades 1 to 5.', home_url( '/math-groups-made-easy/' ) ),
 		array( 'reading-desks-supplies.jpg', 'Reading assessment passages on two student desks', 'Diagnostic Reading Assessments', 'See what a student needs before you teach it, then show the growth.', $shop . '?_literacy=diagnostic-reading-assessments' ),
 		array( 'block-comprehension-checkpoints.jpg', 'A Comprehension Checkpoint passage and questions on a desk', 'Comprehension Checkpoints', 'Sit down one-on-one after a skill and get a score for report cards.', $shop . '?_benchmark_advance=comprehension-checkpoints' ),
-		array( 'subscription-famous-inventor-white-table.jpg', 'Famous Inventor research project pages and cards', 'Famous Inventor Project', 'A research and presentation unit for Grades 2 to 5.', home_url( '/product/famous-inventor-research-project-presentation-unit-2nd-5th/' ) ),
+		array( 'block-famous-inventor-white-table.jpg', 'Famous Inventor research project pages and cards', 'Famous Inventor Project', 'A research and presentation unit for Grades 2 to 5.', home_url( '/product/famous-inventor-research-project-presentation-unit-2nd-5th/' ) ),
 	);
 	ob_start();
 	echo mmrd_css(); // phpcs:ignore
