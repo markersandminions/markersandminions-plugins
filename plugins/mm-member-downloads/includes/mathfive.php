@@ -3,7 +3,7 @@
  * Five Days of Math Freebies, on the website (Dec 24, 2026).
  *
  * [mm_math_five]  the sign up page. The email goes to Kit form 10128724 in the background, so nobody leaves the site.
- * [mm_math_files] the download page every email links to: ?day=1 to 5 and, if known, &grade=1 to 5.
+ * [mm_math_files] the download page every email links to: ?freebie=1 to 5 (WordPress keeps "day" for itself) and, if known, &grade=1 to 5.
  * The files are in assets/freebies/math. One skill per grade runs through all five days.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -75,7 +75,7 @@ body.mm-home .mmth-door{display:none!important}
 .mxf label{display:block;font-weight:700;margin-bottom:14px}.mxf input[type=text],.mxf input[type=email]{display:block;width:100%;margin-top:6px;border:2px solid #d9d0c1!important;border-radius:14px!important;background:#fff!important;padding:13px 15px!important;font:400 17px/1.3 Outfit,sans-serif!important;color:var(--ink)!important;height:auto!important;box-shadow:none!important}.mxf input:focus{border-color:var(--teal)!important;outline:3px solid #cfe6e3!important}
 .mxf .tip{font-weight:400;font-size:15px;color:var(--soft);display:block;margin-top:6px}.mxf form .b{width:100%}.mxf .need{min-height:22px;margin:0 0 8px!important;font-size:15.5px;color:#a3324f;font-weight:600}
 .mxf .fine{font-size:15px;color:var(--soft);margin-top:12px!important;text-align:center}.mxf .hp{position:absolute!important;left:-9999px!important}
-.mxf .done{text-align:left}.mxf .done p{margin:10px 0 18px!important;color:var(--soft)}
+.mxf .done{text-align:left;outline:0!important}.mxf .done p{margin:10px 0 18px!important;color:var(--soft)}
 .mxf .rowt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px 30px;margin-bottom:26px}.mxf .rowt .g button{flex:0 0 auto}.mxf .rowt .lede{margin-top:8px}
 .mxf .five{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}.mxf .day{grid-column:span 2;background:#fff;border-radius:20px;overflow:hidden;border:1px solid var(--line)}.mxf .day:nth-child(n+4){grid-column:span 3;display:grid;grid-template-columns:1.05fr 1fr;align-items:center}
 .mxf .day img{width:100%;aspect-ratio:7/5;object-fit:cover;object-position:top}.mxf .day:nth-child(n+4) img{height:100%}
@@ -138,7 +138,7 @@ f.addEventListener('submit',function(e){e.preventDefault();var em=f.elements.ema
  if(!g){need.textContent='Pick your grade first.';return}
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){need.textContent='That email doesn\'t look right. Can you check it?';f.elements.email.focus();return}
  var b=f.querySelector('.b');b.disabled=true;b.textContent='One moment...';need.textContent='';
- var ok=function(){try{localStorage.setItem('mmf5g',g)}catch(x){}done.querySelector('a').href=C.files+(C.files.indexOf('?')>-1?'&':'?')+'day=1&grade='+g;f.hidden=true;done.hidden=false;done.focus();if(window.fbq)fbq('track','Lead',{content_name:'Five Days of Math Freebies'});if(window.gtag)gtag('event','generate_lead',{method:'math_freebies'})};
+ var ok=function(){try{localStorage.setItem('mmf5g',g)}catch(x){}done.querySelector('a').href=C.files+(C.files.indexOf('?')>-1?'&':'?')+'freebie=1&grade='+g;f.hidden=true;done.hidden=false;done.focus();if(window.fbq)fbq('track','Lead',{content_name:'Five Days of Math Freebies'});if(window.gtag)gtag('event','generate_lead',{method:'math_freebies'})};
  if(f.elements.website.value||/^staging/.test(location.host)){ok();return}
  var d=new FormData();d.append('email_address',em);var n=f.elements.first.value.trim();if(n)d.append('fields[first_name]',n);
  fetch(C.kit,{method:'POST',body:d,mode:'no-cors'}).then(ok).catch(function(){b.disabled=false;b.textContent='Send me Day 1';need.textContent='That didn\'t go through. Please try again.'})});
@@ -162,7 +162,7 @@ add_shortcode( 'mm_math_files', function () {
 </div></section>
 <script>
 (function(){
-var C=<?php echo wp_json_encode( $cfg ); ?>,R=document.getElementById('mmf5d'),q=new URLSearchParams(location.search),g=q.get('grade'),d=q.get('day');
+var C=<?php echo wp_json_encode( $cfg ); ?>,R=document.getElementById('mmf5d'),q=new URLSearchParams(location.search),g=q.get('grade'),d=q.get('freebie');
 try{if(!C.d[g])g=localStorage.getItem('mmf5g')}catch(e){}
 var picked=!!C.d[g];if(!picked)g='3';if(!/^[1-5]$/.test(d||''))d='1';
 function draw(){R.querySelectorAll('[data-g]').forEach(function(b){var on=picked&&b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});R.querySelectorAll('[data-d]').forEach(function(b){var on=b.dataset.d===d;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
