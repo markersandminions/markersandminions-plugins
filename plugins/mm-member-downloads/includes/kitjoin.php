@@ -15,9 +15,9 @@ function mmmd_kit_join_forms() {
 	return array( 10128724, 898233, 1941644, 10036974 ); // Five Days of Math, footer, Five Days of Benchmark, general list.
 }
 
-/** The footer's grade tags. Kit already had these. */
+/** The footer's grade tags (BA teachers), then the general grade tags the math page uses. Kit already had all of these. */
 function mmmd_kit_join_tags() {
-	return array( 1087237, 1089179, 1091053, 1092110, 1100911, 1100915, 1101344, 1249236 );
+	return array( 1087237, 1089179, 1091053, 1092110, 1100911, 1100915, 1101344, 1249236, 1139816, 1139817, 1139819, 1139820, 1139822 );
 }
 
 function mmmd_kit_join() {
