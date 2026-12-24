@@ -126,26 +126,41 @@ function mmsf2_shop_html( $old ) {
 		}
 		return $h . '<section class="hero shop slim"><div class="w"><h1>Shop all resources</h1></div></section>';
 	}
-	$cards = array(
-		array( 'math-teaching-resources', 'math.jpg', 'Math', 'Leveled games, task cards and assessments' ),
-		array( 'literacy-teaching-resources', 'reading.jpg', 'Reading and word study', 'Word of the Day, morphology and more' ),
+	// Everything that isn't only for Benchmark (Toluca, Dec 24 2026). Photos show the real pages. The winter ones leave on March 1.
+	$winter = in_array( (int) current_time( 'n' ), array( 11, 12, 1, 2 ), true );
+	$cards  = array(
+		array( 'math-groups-made-easy', 'mathgroups', 'Math Groups Made Easy', 'Leveled games and task cards by standard' ),
+		array( 'word-of-the-day-slides', 'wotd', 'Word of the Day', 'Daily word study slides, Grades 2 to 5' ),
+		$winter ? array( '/product/mentor-texts-writing-prompts-theme-winter/', 'mentor', 'Winter Mentor Text Prompts', 'Writing prompts for snowy picture books' )
+			: array( 'mentor-text-writing-prompts', 'mentor', 'Mentor Text Writing Prompts', 'Writing prompts for picture books' ),
+		array( 'targeted-phonics-booklets', 'phonics', 'Targeted Phonics Booklets', 'Small group phonics for bigger kids' ),
+		array( '/product/multi-paragraph-graphic-organizers-self-editing-checklist-bookmark/', 'organizers', 'Writing Organizers', 'Three versions for multi paragraph writing' ),
+		array( 'diagnostic-reading-assessments', 'readingtests', 'Diagnostic Reading Assessments', 'Find out which skill to teach next' ),
+		array( 'interactive-math-practice-quizzes', 'mathslides', 'Interactive Math Practice', 'Digital slides and quizzes by standard' ),
+		$winter ? array( '/?s=winter+writing+workshop&post_type=product', 'winter', 'Winter Writing Workshop', 'Free five day writing units, K to 6' ) : null,
+		array( 'morpheme-workshop-morphology-routine', 'morpheme', 'Morpheme Workshop', 'Prefixes, suffixes and roots, step by step' ),
+		array( 'comprehension-checkpoints', 'checkpoints', 'Comprehension Checkpoints', 'Quick reading checks, one skill at a time' ),
+		array( 'fractured-fairytales-read-aloud-companion-packs', 'fairytales', 'Fractured Fairy Tales', 'Reading pages for eight funny read alouds' ),
+		array( 'writing-rubrics-publishing-pages', 'rubrics', 'Writing Rubrics', 'With publishing pages, Grades 1 to 5' ),
+		array( 'benchmark-comprehension-passages-questions', 'passages', 'Comprehension Passages', 'Print and go practice for any ELA curriculum' ),
+		array( 'digital-reading-response-notebooks', 'notebook', 'Reading Response Notebooks', 'Digital prompts for each reading standard' ),
+		array( 'benchmark-hands-on-word-work', 'handson', 'Hands-On Word Work', 'Sorts, riddles and word building for centers' ),
+		array( '/product/famous-inventor-research-project-presentation-unit-2nd-5th/', 'inventor', 'Famous Inventor Project', 'Research, build and present, Grades 2 to 5' ),
+		array( 'benchmark-word-work-pamphlets', 'pamphlets', 'Word Work Pamphlets', 'Weekly spelling, vocabulary and grammar' ),
 		array( '/homeschool/', 'https://markersandminions.com/wp-content/uploads/2026/12/support-your-reasons-pages.jpg', 'Homeschool', 'What I&#8217;m teaching at home with my girls' ),
-		array( '/math-freebies/', 'free.jpg', 'Free math resources', 'A new one in your inbox each day for five days' ),
-		array( 'comprehension-checkpoints', 'block-comprehension-checkpoints.jpg', 'Comprehension Checkpoints', 'Quick reading checks, one skill at a time' ),
-		array( 'benchmark-comprehension-passages-questions', 'passages.jpg', 'Comprehension Passages', 'Print and go practice for any ELA curriculum' ),
-		array( 'benchmark-hands-on-word-work', 'handson.jpg', 'Hands-On Word Work', 'Sorts, riddles and word building for centers' ),
+		array( '/math-freebies/', 'free', 'Free math resources', 'A new one in your inbox each day for five days' ),
 	);
 	$row = '';
-	foreach ( $cards as $c ) {
+	foreach ( array_filter( $cards ) as $c ) {
 		$u = '/' === $c[0][0] ? home_url( $c[0] ) : get_term_link( $c[0], 'product_cat' );
 		if ( is_wp_error( $u ) ) {
 			continue;
 		}
-		$pic  = 0 === strpos( $c[1], 'http' ) ? $c[1] : ( 0 === strpos( $c[1], 'block-' ) ? mmrd_photo( $c[1] ) : plugins_url( 'assets/shop/' . $c[1], __DIR__ ) );
-		$row .= '<li><a href="' . esc_url( $u ) . '"><img src="' . esc_url( $pic ) . '" alt="" width="200" height="133" loading="lazy"><span><b>' . $c[2] . '</b>' . $c[3] . '</span></a></li>';
+		$pic  = 0 === strpos( $c[1], 'http' ) ? $c[1] : plugins_url( 'assets/shop/' . ( 'free' === $c[1] ? 'free' : 'row-' . $c[1] ) . '.jpg', __DIR__ );
+		$row .= '<li><a href="' . esc_url( $u ) . '"><img src="' . esc_url( $pic ) . '" alt="" width="480" height="320" loading="lazy"><span><b>' . $c[2] . '</b>' . $c[3] . '</span></a></li>';
 	}
 	return $h . '<section class="hero shop slim"><div class="w"><h1>What are you teaching?</h1>' . $finder . '</div></section>'
-		. '<div class="w nb"><div class="nbh"><b>Not using Benchmark? Start here.</b><span class="nbq">Ordering for a school? <a href="' . mmrd_utm( '/school-orders/', 'shop', 'school_orders' ) . '">Request a quote</a></span><button type="button" class="nbp" aria-label="Pause the moving pictures" aria-pressed="false"></button></div><div class="nbv"><ul>' . $row . '</ul></div></div>'
+		. '<div class="w nb"><div class="nbh"><b>Not using Benchmark? Start here.</b><span class="nbq">Ordering for a school? <a href="' . mmrd_utm( '/school-orders/', 'shop', 'school_orders' ) . '">Request a quote</a></span><span class="nbb"><button type="button" class="nba" data-d="-1" aria-label="Earlier resources"></button><button type="button" class="nbp" aria-label="Pause the moving pictures" aria-pressed="false"></button><button type="button" class="nba" data-d="1" aria-label="More resources"></button></span></div><div class="nbv"><ul>' . $row . '</ul></div></div>'
 		. mmsf2_shop_js();
 }
 
@@ -171,11 +186,12 @@ var v=N.querySelector('.nbv'),u=v.firstElementChild,p=N.querySelector('.nbp'),st
 var c=u.cloneNode(true);c.setAttribute('aria-hidden','true');c.querySelectorAll('a').forEach(function(a){a.tabIndex=-1});
 if(still){p.hidden=true;return}
 v.appendChild(c);
-function step(n){if(t&&!off&&!hold){half=c.offsetLeft-u.offsetLeft;if(Math.abs(v.scrollLeft-x)>2)x=v.scrollLeft;x+=(n-t)*.028;if(x>=half)x-=half;v.scrollLeft=x}t=n;requestAnimationFrame(step)}
+function step(n){if(t&&!off&&!hold){half=c.offsetLeft-u.offsetLeft;if(Math.abs(v.scrollLeft-x)>2)x=v.scrollLeft;x+=Math.min(n-t,60)*.036;if(x>=half)x-=half;v.scrollLeft=x}t=n;requestAnimationFrame(step)}
 requestAnimationFrame(step);
 ['mouseenter','focusin','touchstart'].forEach(function(e){v.addEventListener(e,function(){hold=true},{passive:true})});
 ['mouseleave','focusout'].forEach(function(e){v.addEventListener(e,function(){hold=false;x=v.scrollLeft})});
 v.addEventListener('touchend',function(){setTimeout(function(){hold=false;x=v.scrollLeft},2500)},{passive:true});
+N.querySelectorAll('.nba').forEach(function(b){b.addEventListener('click',function(){half=c.offsetLeft-u.offsetLeft;var d=+b.dataset.d*(u.firstElementChild.offsetWidth+12)*(innerWidth>700?3:1);if(d<0&&v.scrollLeft+d<0)v.scrollLeft+=half;off=true;p.classList.add('off');p.setAttribute('aria-pressed',true);v.scrollTo({left:v.scrollLeft+d,behavior:'smooth'});setTimeout(function(){if(v.scrollLeft>=half)v.scrollLeft-=half;x=v.scrollLeft},700)})});
 p.addEventListener('click',function(){off=!off;x=v.scrollLeft;p.classList.toggle('off',off);p.setAttribute('aria-pressed',off)});
 });</script>
 JS;
@@ -245,8 +261,8 @@ function mmsf2_css() {
 .mmsf-strip a{font-weight:700;display:inline-block;border-radius:999px;padding:12px 22px;text-decoration:none!important;background:#145252;color:#fff!important}.mmsf-strip a+a{background:none;color:#145252!important;text-decoration:underline!important;padding:12px 8px;text-underline-offset:3px}
 .mxs .slim{padding:13px 0}.mxs .slim h1{font-size:clamp(22px,2.1vw,27px)!important;white-space:nowrap}.mxs .slim>.w{grid-template-columns:auto minmax(0,1fr);gap:10px 26px;align-items:center}
 .mxs .slim .mmf{background:none;border:0;box-shadow:none;padding:0;border-radius:0}.mxs .slim .mmf-g,.mxs .slim .mmf-u{display:none}.mxs .slim .mmf-row:has(.mmf-g),.mxs .slim .mmf-row:has(.mmf-u){display:none}html{overflow-x:clip}.mmf-dd{display:flex;gap:10px}.mxs .mmf-dd select{height:46px;width:200px;min-width:0;margin:0;padding:0 36px 0 18px;border:1.5px solid #cfe0dd;border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2714%27 height=%279%27 fill=%27none%27 stroke=%27%23145252%27 stroke-width=%272.2%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M1.5 1.5 7 7l5.5-5.5%27/%3E%3C/svg%3E") no-repeat right 17px center;-webkit-appearance:none;appearance:none;font:600 16.5px Outfit,system-ui,sans-serif;color:var(--ink);cursor:pointer}.mxs .mmf-dd select:disabled{opacity:.55;cursor:default}.mxs .mmf-dd select:focus-visible{outline:3px solid #9fd0ca;outline-offset:2px}.mxs .slim .mmf-out:not(:empty){background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
-.mxs .nb{padding-top:14px}.mxs .nbh{display:flex;align-items:center;gap:6px 18px;font-size:16px;color:var(--soft)}.mxs .nbh>b{color:var(--ink);margin-right:auto}.mxs .nbq{font-size:15.5px}.mxs .nbq a{color:var(--mid)!important;font-weight:600;text-decoration:underline!important;text-underline-offset:3px}.mxs .nbp{all:unset;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:1.5px solid #cfe0dd;cursor:pointer;display:grid;place-items:center;flex:none}.mxs .nbp[hidden]{display:none}.mxs .nbp:focus-visible{outline:3px solid #9fd0ca}.mxs .nbp:before{content:"";width:9px;height:10px;box-sizing:border-box;border:solid var(--mid);border-width:0 3px;}.mxs .nbp.off:before{width:0;height:0;border:solid transparent;border-width:5px 0 5px 9px;border-left-color:var(--mid);margin-left:2px}.mxs .nbv{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin-top:10px;border-radius:14px}.mxs .nbv::-webkit-scrollbar{display:none}.mxs .nbv ul{display:flex;gap:12px;margin:0!important;padding:0!important;list-style:none;flex:none}.mxs .nbv li{margin:0;padding:0;flex:none}.mxs .nbv a{display:flex;align-items:center;width:308px;height:92px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;text-decoration:none!important;color:var(--soft)!important;font-size:14.5px;line-height:1.3}.mxs .nbv a:hover{border-color:var(--mid)}.mxs .nbv img{width:122px;height:92px!important;object-fit:cover;flex:none;border-radius:0}.mxs .nbv span{padding:0 12px}.mxs .nbv b{display:block;color:var(--deep,#145252);font-size:16px;line-height:1.2;margin-bottom:3px}
-@media(max-width:600px){.mxs .slim{padding:12px 0!important}.mxs .slim>.w{grid-template-columns:1fr;gap:8px}.mxs .mmf-dd select{flex:1;width:auto}.mxs .nbh{flex-wrap:wrap}.mxs .nbq{order:3;width:100%;font-size:14.5px}.mxs .nbv a{width:264px;height:80px;font-size:13.5px}.mxs .nbv img{width:96px;height:80px!important}.mxs .nbv b{font-size:15px}}
+.mxs .nb{padding-top:14px}.mxs .nbh{display:flex;align-items:center;gap:6px 18px;font-size:16px;color:var(--soft)}.mxs .nbh>b{color:var(--ink);margin-right:auto}.mxs .nbq{font-size:15.5px}.mxs .nbq a{color:var(--mid)!important;font-weight:600;text-decoration:underline!important;text-underline-offset:3px}.mxs .nbb{display:flex;gap:6px}.mxs .nba{all:unset;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:1.5px solid #cfe0dd;cursor:pointer;display:grid;place-items:center}.mxs .nba:focus-visible{outline:3px solid #9fd0ca}.mxs .nba:hover,.mxs .nbp:hover{background:#E4F1EE}.mxs .nba:before{content:"";width:8px;height:8px;border:solid var(--mid);border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-left:-3px}.mxs .nba[data-d="-1"]:before{transform:rotate(-135deg);margin:0 -3px 0 0}.mxs .nbp{all:unset;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:1.5px solid #cfe0dd;cursor:pointer;display:grid;place-items:center;flex:none}.mxs .nbp[hidden]{display:none}.mxs .nbp:focus-visible{outline:3px solid #9fd0ca}.mxs .nbp:before{content:"";width:9px;height:10px;box-sizing:border-box;border:solid var(--mid);border-width:0 3px;}.mxs .nbp.off:before{width:0;height:0;border:solid transparent;border-width:5px 0 5px 9px;border-left-color:var(--mid);margin-left:2px}.mxs .nbv{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin-top:10px;border-radius:14px}.mxs .nbv::-webkit-scrollbar{display:none}.mxs .nbv ul{display:flex;gap:12px;margin:0!important;padding:0!important;list-style:none;flex:none}.mxs .nbv li{margin:0;padding:0;flex:none}.mxs .nbv a{display:flex;align-items:center;width:334px;height:106px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;text-decoration:none!important;color:var(--soft)!important;font-size:14.5px;line-height:1.3}.mxs .nbv a:hover{border-color:var(--mid)}.mxs .nbv img{width:159px;height:106px!important;object-fit:cover;flex:none;border-radius:0}.mxs .nbv span{padding:0 12px}.mxs .nbv b{display:block;color:var(--deep,#145252);font-size:16px;line-height:1.2;margin-bottom:3px}
+@media(max-width:600px){.mxs .slim{padding:12px 0!important}.mxs .slim>.w{grid-template-columns:1fr;gap:8px}.mxs .mmf-dd select{flex:1;width:auto}.mxs .nbh{flex-wrap:wrap}.mxs .nbq{order:3;width:100%;font-size:14.5px}.mxs .nbv a{width:286px;height:92px;font-size:13.5px}.mxs .nbv img{width:128px;height:92px!important}.mxs .nbv b{font-size:15px}}
 @media(max-width:1000px){.mxs .shop~.ways .tiles,.mxs .tiles{grid-template-columns:repeat(3,1fr)}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.mxs .hero>.w,.mxs .shop>.w{grid-template-columns:1fr}.mxs .hero .ph{order:-1;aspect-ratio:16/7}}
 @media(max-width:600px){.mxs{margin-top:0!important}.mxs .hero{padding:26px 0 28px}.mxs .hero .ph{display:none}.mxs .hero .g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.mxs .hero .g a{min-width:0;padding:13px 0}.mxs .tiles{gap:9px;grid-template-columns:repeat(3,1fr)}.mxs .tiles a{border-radius:12px}.mxs .tiles span{padding:7px 8px 9px}.mxs .cat~.ways .tiles b{font-size:12.6px;overflow-wrap:normal;word-break:normal;hyphens:none}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}.mxs .shop~.ways .tiles b{font-size:16px}.mxs .shop~.ways .tiles span{padding:9px 11px 12px;font-size:14px}.mxs .mmf{padding:18px 14px}.mxs .mmf-row{align-items:stretch}.mxs .mmf-u button{width:auto}.mmsf-strip div{padding:18px}}
