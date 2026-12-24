@@ -4,6 +4,7 @@
  *
  * [mm_math_five]  the sign up page. The site adds the email to Kit form 10128724 (kitjoin.php), so nobody leaves the site.
  * [mm_math_files] the download page every email links to: ?freebie=1 to 5 (WordPress keeps "day" for itself) and, if known, &grade=1 to 5.
+ * The grade is saved in Kit with the grade tags the footer form already uses.
  * The files are in assets/freebies/math. One skill per grade runs through all five days.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -97,7 +98,7 @@ function mmf5_grade_buttons( $label ) {
 }
 
 add_shortcode( 'mm_math_five', function () {
-	$cfg = array( 'd' => mmf5_data( 'math_freebies_page' ), 'files' => mmf5_page( 'your-math-freebies' ), 'form' => MMF5_FORM );
+	$cfg = array( 'd' => mmf5_data( 'math_freebies_page' ), 'files' => mmf5_page( 'your-math-freebies' ), 'form' => MMF5_FORM, 'tags' => array( '1' => 1089179, '2' => 1091053, '3' => 1092110, '4' => 1100911, '5' => 1100915 ) );
 	ob_start();
 	echo mmrd_css() . mmf5_css(); // phpcs:ignore
 	?>
@@ -141,7 +142,7 @@ f.addEventListener('submit',function(e){e.preventDefault();var em=f.elements.ema
  var ok=function(){try{localStorage.setItem('mmf5g',g)}catch(x){}done.querySelector('a').href=C.files+(C.files.indexOf('?')>-1?'&':'?')+'freebie=1&grade='+g;f.hidden=true;done.hidden=false;done.focus();if(window.fbq)fbq('track','Lead',{content_name:'Five Days of Math Freebies'});if(window.gtag)gtag('event','generate_lead',{method:'math_freebies'})};
  if(f.elements.website.value||/^staging/.test(location.host)){ok();return}
  var n=f.elements.first.value.trim(),bad=function(m){b.disabled=false;b.textContent='Send me Day 1';need.textContent=m||'That didn\'t go through. Please try again.'};
- window.mmKitJoin(C.form,em,n).then(ok,function(w){bad(w==='email'?'That email doesn\'t look right. Can you check it?':'')});
+ window.mmKitJoin(C.form,em,n,C.tags[g]).then(ok,function(w){bad(w==='email'?'That email doesn\'t look right. Can you check it?':'')});
 });
 })();
 </script>
