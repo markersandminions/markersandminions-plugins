@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Pages that use the new layout for everyone. Add 'home' or 'try' here to switch one on. */
 function mmrd_live() {
-	return array();
+	return array( 'home' );
 }
 
 function mmrd_on( $which ) {
@@ -339,13 +339,6 @@ body.mm-try .mmth-door,body.mm-try [class*="mmth-door"]{display:none!important}
 	<?php
 	return ob_get_clean();
 }
-
-// Staging copy only: makes the page for the preview.
-add_action( 'init', function () {
-	if ( isset( $_SERVER['HTTP_HOST'] ) && 0 === strpos( $_SERVER['HTTP_HOST'], 'staging' ) && ! get_page_by_path( 'benchmark-90-minute-block' ) ) { // phpcs:ignore
-		wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'benchmark-90-minute-block', 'post_title' => 'The Benchmark 90 Minute Block', 'post_content' => '[mm_block]' ) );
-	}
-}, 50 );
 
 /* ============================== The 90 minute Benchmark block ============================== */
 
