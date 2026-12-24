@@ -91,9 +91,10 @@ function mmth_render_hub( $view ) {
 		<section class="mmth-rooms" aria-label="Rooms">
 			<?php foreach ( $tiles as $rk => $t ) : if ( empty( $rooms[ $rk ] ) ) { continue; } $locked = $data[ $rk ]['locked']; ?>
 				<button type="button" class="mmth-tile<?php echo $locked ? ' is-locked' : ''; ?>" data-open="<?php echo esc_attr( $rk ); ?>">
-					<span class="art"><?php echo mmth_tile_svg( $rk, $t ); // phpcs:ignore -- static drawing. ?><span class="tag"><?php echo $locked ? 'Try a sample' : ( 'ts' === $rooms[ $rk ]['tier'] ? 'Membership' : 'Open' ); ?></span><span class="star" aria-hidden="true">&#9733;</span></span>
+					<span class="art"><?php echo mmth_tile_svg( $rk, $t ); // phpcs:ignore -- static drawing. ?><span class="star" aria-hidden="true">&#9733;</span></span>
 					<span class="n"><?php echo esc_html( $rooms[ $rk ]['label'] ); ?></span>
 					<span class="s"><?php echo $t[1]; // phpcs:ignore -- static text in building.php. ?></span>
+					<span class="tag"><?php echo $locked ? 'Try a sample' : ( 'ts' === $rooms[ $rk ]['tier'] ? 'Membership' : 'Open' ); ?></span>
 				</button>
 			<?php endforeach; ?>
 		</section>
