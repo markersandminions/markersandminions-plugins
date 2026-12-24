@@ -22,7 +22,7 @@ function mmrd_on( $which ) {
 function mmrd_photo( $file ) {
 	// Versions with classroom supplies on the tables come with the plugin.
 	if ( false !== strpos( $file, '-supplies.jpg' ) || 0 === strpos( $file, 'block-' ) ) {
-		return plugins_url( 'assets/redesign/' . $file, __DIR__ );
+		return plugins_url( 'assets/redesign/' . $file, __DIR__ ) . '?v=2';
 	}
 	return 'https://markersandminions.com/wp-content/uploads/2026/12/' . $file;
 }
@@ -121,7 +121,7 @@ function mmrd_home() {
 	$new    = array(
 		array( 'math-groups-table-supplies.jpg', 'Leveled math games laid out on a teacher table', 'Math Groups Made Easy', 'Small group math games by standard, for Grades 1 to 5.', home_url( '/math-groups-made-easy/' ) ),
 		array( 'reading-desks-supplies.jpg', 'Reading assessment passages on two student desks', 'Diagnostic Reading Assessments', 'See what a student needs before you teach it, then show the growth.', $shop . '?_literacy=diagnostic-reading-assessments' ),
-		array( 'subscription-comprehension-checkpoints-wood-desk.jpg', 'A Comprehension Checkpoint passage and questions on a desk', 'Comprehension Checkpoints', 'Sit down one-on-one after a skill and get a score for report cards.', $shop . '?_benchmark_advance=comprehension-checkpoints' ),
+		array( 'block-comprehension-checkpoints.jpg', 'A Comprehension Checkpoint passage and questions on a desk', 'Comprehension Checkpoints', 'Sit down one-on-one after a skill and get a score for report cards.', $shop . '?_benchmark_advance=comprehension-checkpoints' ),
 		array( 'subscription-famous-inventor-white-table.jpg', 'Famous Inventor research project pages and cards', 'Famous Inventor Project', 'A research and presentation unit for Grades 2 to 5.', home_url( '/product/famous-inventor-research-project-presentation-unit-2nd-5th/' ) ),
 	);
 	ob_start();
@@ -208,7 +208,7 @@ function mmrd_home() {
 </div></section>
 
 <section class="s sand"><div class="w two">
- <div class="ph"><img src="<?php echo esc_url( mmrd_photo( 'math-groups-area-bump-desks.jpg' ) ); ?>" alt="A math game with counters and task cards set out on two student desks" loading="lazy" width="1400" height="934"></div>
+ <div class="ph"><img src="<?php echo esc_url( mmrd_photo( 'block-math-groups-area-bump.jpg' ) ); ?>" alt="A math game with counters and task cards set out on two student desks" loading="lazy" width="1400" height="934"></div>
  <div><h2>Math small groups, already leveled</h2><p class="lede">Pick the standard, and each group gets a game at the level they&#8217;re ready for. Grades 1 to 5.</p><div class="bs"><a class="b" href="<?php echo mmrd_utm( '/math-groups-made-easy/', 'homepage', 'math_groups' ); // phpcs:ignore ?>">See the math games</a></div></div>
 </div></section>
 
@@ -448,7 +448,7 @@ html{scroll-behavior:smooth}
 </div></section>
 
 <section class="s"><div class="w part flip" id="mxb-check">
- <?php echo $img( 'subscription-comprehension-checkpoints-wood-desk.jpg', 'A Comprehension Checkpoint on a student desk', 1600, 900 ); // phpcs:ignore ?>
+ <?php echo $img( 'block-comprehension-checkpoints.jpg', 'A Comprehension Checkpoint on a student desk', 1600, 900 ); // phpcs:ignore ?>
  <div class="txt"><p class="min">After you&#8217;ve taught the skill</p><h2>Check in one-on-one</h2><p>When report cards are coming, sit down with one student for a few minutes and get a score you can use.</p><div class="reslist"><?php echo $res( 'Comprehension Checkpoints', 'A short passage and questions for one skill at a time.', $shop . 'comprehension-checkpoints' ); // phpcs:ignore ?></div></div>
 </div></section>
 
