@@ -22,7 +22,7 @@ function mmrd_on( $which ) {
 function mmrd_photo( $file ) {
 	// Versions with classroom supplies on the tables come with the plugin.
 	if ( false !== strpos( $file, '-supplies.jpg' ) || 0 === strpos( $file, 'block-' ) ) {
-		return plugins_url( 'assets/redesign/' . $file, __DIR__ ) . '?v=4';
+		return plugins_url( 'assets/redesign/' . $file, __DIR__ ) . '?v=5';
 	}
 	return 'https://markersandminions.com/wp-content/uploads/2026/12/' . $file;
 }
@@ -132,7 +132,7 @@ function mmrd_home() {
 .mxh .hero{padding:44px 0 56px}
 .mxh .hero .w{display:grid;grid-template-columns:1fr 1.05fr;gap:52px;align-items:center}
 .mxh .hero h1{font-size:clamp(32px,3.9vw,48px)!important}.mxh .hero .lede{margin:16px 0 24px}
-.mxh .done{display:grid;grid-template-columns:repeat(3,1fr);gap:0 44px}.mxh .done div{border-top:4px solid var(--teal);padding-top:18px}.mxh .done p{color:var(--soft);margin-top:6px}
+.mxh .done{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px}.mxh .done .ph{display:block;aspect-ratio:3/2;border-radius:20px;overflow:hidden;margin-bottom:18px}.mxh .done p{color:var(--soft);margin-top:6px}
 .mxh .ask{font-weight:700;margin:0 0 10px!important}
 .mxh .hero .ph{aspect-ratio:1.12/1}
 .mxh .hero .bs{margin-top:22px}
@@ -180,9 +180,9 @@ function mmrd_home() {
 <section class="s"><div class="w">
  <div class="top"><h2>Feel clear on what to teach, and confident teaching it</h2><p class="lede">You&#8217;re the expert on your kids, and the curriculum is just a resource. Here&#8217;s how I help you make it yours.</p></div>
  <div class="done">
-  <div><h3>You&#8217;ll know what to focus on</h3><p>My Benchmark Advance resources go unit by unit, so you can find what goes with this week. Everything else is sorted by grade and skill.</p></div>
-  <div><h3>Your students can really do it</h3><p>The math games come leveled, the reading assessments show you who needs what, and the word work gives kids something hands-on.</p></div>
-  <div><h3>Tomorrow is already planned</h3><p>There&#8217;s something ready for whole group, small group and centers, and the Weekly Planner puts it all in your week for you.</p></div>
+  <div><span class="ph"><img src="<?php echo esc_url( mmrd_photo( 'block-teaching-slides-close-reading.jpg' ) ); ?>" alt="A close reading lesson from Teaching Slides at the front of a classroom" loading="lazy" width="1200" height="800"></span><h3>You&#8217;ll know what to focus on</h3><p>My Benchmark Advance resources go unit by unit, so this week is easy to find.</p></div>
+  <div><span class="ph"><img src="<?php echo esc_url( mmrd_photo( 'block-hands-on-word-work.jpg' ) ); ?>" alt="Hands-On Word Work with cut out letters on a classroom table" loading="lazy" width="1200" height="800"></span><h3>Your students can really do it</h3><p>The word work is hands-on, and the math games come leveled.</p></div>
+  <div><span class="ph"><img src="<?php echo esc_url( mmrd_photo( 'block-weekly-planner-teacher-desk.jpg' ) ); ?>" alt="The Weekly Planner open on a laptop on a teacher&#8217;s desk" loading="lazy" width="1200" height="800"></span><h3>Tomorrow is already planned</h3><p>The Weekly Planner puts it all in your week for you.</p></div>
  </div>
 </div></section>
 
@@ -397,8 +397,8 @@ html{scroll-behavior:smooth}
 </style>
 <section class="hero"><div class="w">
  <div>
-  <h1>Your whole Benchmark block in 90 minutes</h1>
-  <p class="lede">Three short lessons, one small group, and a resource ready for each part. Here&#8217;s how I&#8217;d fit it all in.</p>
+  <h1>What does a typical day of Benchmark look like?</h1>
+  <p class="lede">Here&#8217;s how I&#8217;d fit it into 90 minutes, with three short lessons, small group and centers, and a resource ready for each part.</p>
   <div class="bs"><a class="b" href="#mxb-get">Find my grade</a><a class="b o" href="<?php echo mmrd_utm( '/five-days-of-ba-freebies/', 'block_page', 'freebies' ); // phpcs:ignore ?>">Get five free days</a></div>
  </div>
  <nav class="day" aria-label="Parts of the block">
@@ -412,7 +412,7 @@ html{scroll-behavior:smooth}
 <section class="s white"><div class="w step" id="mxb-word">
  <div class="top"><p class="min">First 20 minutes, whole group</p><h2>Word study</h2><p>Teach the week&#8217;s phonics or spelling skill, then let students practice it right away.</p></div>
  <div class="rcs two"><?php
-	echo $card( 'block-teaching-slides-phonics.jpg', 'A Teaching Slides phonics lesson sorting suffixes -er and -or on a classroom display', 'Teaching Slides', 'The week\'s phonics and spelling lessons, ready to project.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
+	echo $card( 'block-teaching-slides-phonics.jpg', 'A Teaching Slides word study lesson sorting long vowel words on a classroom display', 'Teaching Slides', 'The week\'s phonics and spelling lessons, ready to project.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
 	echo $card( 'block-word-work-pamphlets.jpg', 'The front and back of a Word Work Pamphlet on a student desk', 'Word Work Pamphlets', 'Introduce the skill together. The spelling, vocabulary and grammar for the week fit on one folded page.', $shop . 'benchmark-word-work-pamphlets' ); // phpcs:ignore
  ?></div>
 </div></section>
@@ -420,7 +420,7 @@ html{scroll-behavior:smooth}
 <section class="s"><div class="w step" id="mxb-read">
  <div class="top"><p class="min">Next 20 minutes, whole group</p><h2>Close reading</h2><p>Go back into the text for one skill. Students fill in their page while you work through it together, then answer a question on their own before they put it away.</p></div>
  <div class="rcs"><?php
-	echo $card( 'block-teaching-slides-close-reading.jpg', 'A Teaching Slides close reading lesson about characters\' actions at the front of a classroom', 'Teaching Slides', 'The close reading lesson, up where everyone can see it.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
+	echo $card( 'block-teaching-slides-close-reading.jpg', 'A Teaching Slides close reading lesson comparing points of view at the front of a classroom', 'Teaching Slides', 'The close reading lesson, up where everyone can see it.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
 	echo $card( 'close-reading-table-supplies.jpg', 'Close Reading Companion pages on a classroom table', 'Close Reading Companions', 'A student page for each close reading lesson.', $shop . 'benchmark-close-reading-companions' ); // phpcs:ignore
 	echo $card( 'block-comprehension-quizzes.jpg', 'Comprehension Quizzes on two student desks', 'Comprehension Quizzes', 'A quick exit ticket about that week\'s text.', $shop . 'apply-it-comprehension-questions' ); // phpcs:ignore
  ?></div>
