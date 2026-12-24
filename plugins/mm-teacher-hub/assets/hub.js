@@ -144,13 +144,14 @@
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
   }
 
-  /* Add the email to the Kit forms, the same way Kit's own embeds do. Fire and forget. */
+  /* Add the email to the Kit forms. The site does it itself (mm-member-downloads kitjoin.php), the old way is the backup. */
   function kitJoin(kit) {
     if (!kit || !kit.email || !kit.forms || !kit.forms.length) return Promise.resolve();
     return Promise.all(kit.forms.map(function (id) {
+      if (window.mmKitJoin) return window.mmKitJoin(id, kit.email, kit.first, '', true).catch(function () {});
       var fd = new FormData();
       fd.append('email_address', kit.email);
-      if (kit.first) fd.append('first_name', kit.first);
+      if (kit.first) fd.append('fields[first_name]', kit.first);
       return fetch('https://app.kit.com/forms/' + id + '/subscriptions', { method: 'POST', body: fd, mode: 'no-cors' }).catch(function () {});
     }));
   }
@@ -176,7 +177,7 @@
           return;
         }
         var d = res.data || {};
-        var wait = Promise.race([kitJoin(d.kit), new Promise(function (r) { setTimeout(r, 2500); })]);
+        var wait = Promise.race([kitJoin(d.kit), new Promise(function (r) { setTimeout(r, 8000); })]);
         wait.then(function () { done(d); });
       })
       .catch(function () {

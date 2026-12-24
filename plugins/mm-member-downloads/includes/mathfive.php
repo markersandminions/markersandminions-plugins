@@ -2,7 +2,7 @@
 /**
  * Five Days of Math Freebies, on the website (Dec 24, 2026).
  *
- * [mm_math_five]  the sign up page. The email goes to Kit form 10128724 in the background, so nobody leaves the site.
+ * [mm_math_five]  the sign up page. The site adds the email to Kit form 10128724 (kitjoin.php), so nobody leaves the site.
  * [mm_math_files] the download page every email links to: ?freebie=1 to 5 (WordPress keeps "day" for itself) and, if known, &grade=1 to 5.
  * The files are in assets/freebies/math. One skill per grade runs through all five days.
  */
@@ -97,7 +97,7 @@ function mmf5_grade_buttons( $label ) {
 }
 
 add_shortcode( 'mm_math_five', function () {
-	$cfg = array( 'd' => mmf5_data( 'math_freebies_page' ), 'files' => mmf5_page( 'your-math-freebies' ), 'kit' => 'https://app.kit.com/forms/' . MMF5_FORM . '/subscriptions' );
+	$cfg = array( 'd' => mmf5_data( 'math_freebies_page' ), 'files' => mmf5_page( 'your-math-freebies' ), 'form' => MMF5_FORM );
 	ob_start();
 	echo mmrd_css() . mmf5_css(); // phpcs:ignore
 	?>
@@ -140,8 +140,9 @@ f.addEventListener('submit',function(e){e.preventDefault();var em=f.elements.ema
  var b=f.querySelector('.b');b.disabled=true;b.textContent='One moment...';need.textContent='';
  var ok=function(){try{localStorage.setItem('mmf5g',g)}catch(x){}done.querySelector('a').href=C.files+(C.files.indexOf('?')>-1?'&':'?')+'freebie=1&grade='+g;f.hidden=true;done.hidden=false;done.focus();if(window.fbq)fbq('track','Lead',{content_name:'Five Days of Math Freebies'});if(window.gtag)gtag('event','generate_lead',{method:'math_freebies'})};
  if(f.elements.website.value||/^staging/.test(location.host)){ok();return}
- var d=new FormData();d.append('email_address',em);var n=f.elements.first.value.trim();if(n)d.append('fields[first_name]',n);
- fetch(C.kit,{method:'POST',body:d,mode:'no-cors'}).then(ok).catch(function(){b.disabled=false;b.textContent='Send me Day 1';need.textContent='That didn\'t go through. Please try again.'})});
+ var n=f.elements.first.value.trim(),bad=function(m){b.disabled=false;b.textContent='Send me Day 1';need.textContent=m||'That didn\'t go through. Please try again.'};
+ window.mmKitJoin(C.form,em,n).then(ok,function(w){bad(w==='email'?'That email doesn\'t look right. Can you check it?':'')});
+});
 })();
 </script>
 </div>
