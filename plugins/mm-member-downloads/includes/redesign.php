@@ -22,7 +22,7 @@ function mmrd_on( $which ) {
 function mmrd_photo( $file ) {
 	// Versions with classroom supplies on the tables come with the plugin.
 	if ( false !== strpos( $file, '-supplies.jpg' ) || 0 === strpos( $file, 'block-' ) ) {
-		return plugins_url( 'assets/redesign/' . $file, __DIR__ ) . '?v=3';
+		return plugins_url( 'assets/redesign/' . $file, __DIR__ ) . '?v=4';
 	}
 	return 'https://markersandminions.com/wp-content/uploads/2026/12/' . $file;
 }
@@ -410,7 +410,7 @@ html{scroll-behavior:smooth}
 </div></section>
 
 <section class="s white"><div class="w step" id="mxb-word">
- <div class="top"><p class="min">First 20 minutes, whole group</p><h2>Word study</h2><p>Teach the week&#8217;s phonics, spelling or vocabulary skill, then let students practice it right away.</p></div>
+ <div class="top"><p class="min">First 20 minutes, whole group</p><h2>Word study</h2><p>Teach the week&#8217;s phonics or spelling skill, then let students practice it right away.</p></div>
  <div class="rcs two"><?php
 	echo $card( 'block-teaching-slides-phonics.jpg', 'A Teaching Slides phonics lesson sorting suffixes -er and -or on a classroom display', 'Teaching Slides', 'The week\'s phonics and spelling lessons, ready to project.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
 	echo $card( 'block-word-work-pamphlets.jpg', 'The front and back of a Word Work Pamphlet on a student desk', 'Word Work Pamphlets', 'Introduce the skill together. The spelling, vocabulary and grammar for the week fit on one folded page.', $shop . 'benchmark-word-work-pamphlets' ); // phpcs:ignore
