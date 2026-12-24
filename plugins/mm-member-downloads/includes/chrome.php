@@ -251,12 +251,14 @@ function mmmd_chrome_menu() {
 	$shop = array(
 		array( 'All resources', 'Search and filter everything', $l['shop'] ),
 		array( 'Benchmark Advance', 'Slides, companions, word work and more', $l['shop'] . '?_subject_dd=benchmark-advance-resources' ),
+		function_exists( 'mmrd_block_url' ) && mmrd_block_url() ? array( 'A typical day of Benchmark', 'How it all fits in 90 minutes', mmrd_block_url() ) : null,
 		array( 'Literacy', 'Phonics, morphology, reading response', $l['shop'] . '?_subject_dd=literacy-teaching-resources' ),
 		array( 'Math games', 'Games for every standard, Grades 1 to 5', home_url( '/math-groups-made-easy/' ) ),
 		array( 'All math', 'Games, digital practice and diagnostics', $l['shop'] . '?_subject_dd=math-teaching-resources' ),
 		array( 'Bundles', 'Save with unit and grade bundles', $l['shop'] . '?_benchmark_advance=benchmark-bundles' ),
 		'grades',
 	);
+	$shop = array_values( array_filter( $shop ) );
 	$blog = array(
 		array( 'All posts', '', $l['blog'] ),
 		array( 'Benchmark Advance', '', home_url( '/category/benchmark-advance/' ) ),

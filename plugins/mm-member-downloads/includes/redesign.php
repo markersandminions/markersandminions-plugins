@@ -184,6 +184,7 @@ function mmrd_home() {
   <div><span class="ph"><img src="<?php echo esc_url( mmrd_photo( 'block-hands-on-word-work.jpg' ) ); ?>" alt="Hands-On Word Work with cut out letters on a classroom table" loading="lazy" width="1200" height="800"></span><h3>Your students can really do it</h3><p>The word work is hands-on, and the math games come leveled.</p></div>
   <div><span class="ph"><img src="<?php echo esc_url( mmrd_photo( 'block-weekly-planner-teacher-desk.jpg' ) ); ?>" alt="The Weekly Planner open on a laptop on a teacher&#8217;s desk" loading="lazy" width="1200" height="800"></span><h3>Tomorrow is already planned</h3><p>The Weekly Planner puts it all in your week for you.</p></div>
  </div>
+ <?php if ( mmrd_block_url() ) : ?><p class="po" style="margin:34px auto 0!important">Teaching Benchmark Advance? <a href="<?php echo esc_url( mmrd_block_url() ); ?>">See what a typical day looks like &rarr;</a></p><?php endif; ?>
 </div></section>
 
 <?php if ( function_exists( 'mmmd_finder_html' ) ) : ?><section class="s mmf-home" style="padding:6px 0"><div class="w"><?php echo mmmd_finder_html(); // phpcs:ignore ?></div></section><?php endif; ?>
@@ -341,6 +342,53 @@ body.mm-try .mmth-door,body.mm-try [class*="mmth-door"]{display:none!important}
 }
 
 /* ============================== The 90 minute Benchmark block ============================== */
+
+/** The live address of the block page, or an empty string while it is not published. */
+function mmrd_block_url() {
+	static $u = null;
+	if ( null === $u ) {
+		$p = get_page_by_path( 'benchmark-90-minute-block' );
+		$u = $p && 'publish' === $p->post_status ? get_permalink( $p ) : '';
+	}
+	return $u;
+}
+
+// Makes the page once. After that it is a normal page under Pages, and deleting it there keeps it deleted.
+add_action( 'init', function () {
+	if ( get_option( 'mmrd_block_page_made' ) || ! add_option( 'mmrd_block_page_made', time() ) ) {
+		return;
+	}
+	$old   = get_page_by_path( 'benchmark-90-minute-block' );
+	$admin = get_users( array( 'role' => 'administrator', 'number' => 1, 'orderby' => 'ID', 'fields' => 'ID' ) );
+	wp_insert_post( array(
+		'ID'           => $old ? $old->ID : 0,
+		'post_type'    => 'page',
+		'post_status'  => 'publish',
+		'post_author'  => $admin ? (int) $admin[0] : 0,
+		'post_name'    => 'benchmark-90-minute-block',
+		'post_title'   => 'What Does a Typical Day of Benchmark Look Like?',
+		'post_content' => '[mm_block]',
+		'meta_input'   => array(
+			'_yoast_wpseo_title'           => 'What Does a Typical Day of Benchmark Look Like?',
+			'_yoast_wpseo_metadesc'        => 'See how a Benchmark Advance day can fit into 90 minutes, with word study, close reading, writing, small group and centers, and a resource for each part.',
+			'_yoast_wpseo_opengraph-image' => plugins_url( 'assets/redesign/block-teaching-slides-close-reading.jpg', __DIR__ ),
+		),
+	) );
+}, 50 );
+
+// A line at the end of the introduction in four Benchmark posts that points to the block page.
+add_filter( 'the_content', function ( $html ) {
+	$posts = array( 'quick-guide-to-benchmark-advance-whole-vs-small-group-instruction', 'benchmark-advance-fitting-everything-in', 'three-ways-to-structure-small-group-time-for-ela', 'small-groups-with-benchmark-advance' );
+	if ( ! is_singular( 'post' ) || ! in_array( get_post_field( 'post_name', get_queried_object_id() ), $posts, true ) || get_the_ID() !== get_queried_object_id() || ! mmrd_block_url() || false !== strpos( $html, 'mmrd-day' ) ) {
+		return $html;
+	}
+	$h2 = stripos( $html, '<h2' );
+	$at = false === $h2 ? false : strripos( substr( $html, 0, $h2 ), '</p>' );
+	if ( false === $at ) {
+		return $html;
+	}
+	return substr_replace( $html, '</p><p class="mmrd-day">Want to see how it all fits together? Here&#8217;s <a href="' . esc_url( mmrd_block_url() ) . '">what a typical day of Benchmark looks like</a> in 90 minutes, with a resource for each part.</p>', $at, 4 );
+}, 110 );
 
 add_shortcode( 'mm_block', function () {
 	$shop = home_url( '/shop/?_benchmark_advance=' );
