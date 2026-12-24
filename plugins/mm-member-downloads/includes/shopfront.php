@@ -99,7 +99,7 @@ function mmsf2_tiles( $tiles, $medium ) {
 		if ( isset( $_GET['mm_new'] ) ) { // phpcs:ignore
 			$link = add_query_arg( 'mm_new', 1, $link );
 		}
-		$h .= '<a href="' . esc_url( $link ) . '"><img src="' . esc_url( plugins_url( 'assets/shop/' . $t[3] . '.jpg', __DIR__ ) . '?v=1' ) . '" alt="" width="240" height="180"><span><b>' . esc_html( $t[1] ) . '</b>' . esc_html( $t[2] ) . '</span></a>';
+		$h .= '<a href="' . esc_url( $link ) . '"><img src="' . esc_url( 0 === strpos( $t[3], 'http' ) ? $t[3] : plugins_url( 'assets/shop/' . $t[3] . '.jpg', __DIR__ ) . '?v=2' ) . '" alt="" width="240" height="180"><span><b>' . esc_html( $t[1] ) . '</b>' . ( $t[2] ? '<em>' . wp_kses_post( $t[2] ) . '</em>' : '' ) . '</span></a>';
 	}
 	return $h . '</div>';
 }
@@ -114,8 +114,8 @@ function mmsf2_shop_html( $old ) {
 	$tiles  = array(
 		array( 'math-teaching-resources', 'Math', 'Leveled games, task cards and assessments', 'math' ),
 		array( 'literacy-teaching-resources', 'Reading and word study', 'Word of the Day, morphology and reading assessments', 'reading' ),
-		array( 'homeschool', 'Homeschool', 'Units and lessons to teach at home', 'home' ),
-		array( 'freebies', 'Freebies', 'Try something with your class first', 'free' ),
+		array( '/homeschool/', 'Homeschool', 'What I&#8217;m teaching at home with my girls', 'https://markersandminions.com/wp-content/uploads/2026/12/support-your-reasons-pages.jpg' ),
+		array( '/math-freebies/', 'Free math resources', 'A new one in your inbox each day for five days', 'free' ),
 	);
 	$h = '<section class="hero shop"><div class="w"><div><h1>' . ( $finder ? 'What are you teaching?' : 'Shop all resources' ) . '</h1><p class="lede">'
 		. ( $finder ? 'Pick your grade and Benchmark Advance unit, and I&#8217;ll pull together everything that goes with it.' : 'Use the filters to narrow it down by grade, subject or unit.' ) . '</p>' . mmsf2_rating( $old ) . '</div>' . $finder . '</div></section>';
@@ -170,27 +170,27 @@ add_filter( 'do_shortcode_tag', function ( $out ) {
 
 function mmsf2_css() {
 	return '<style>
-.mxs{background:#fff}.mxs .hero{background:var(--paper);padding:34px 0 38px}.mxs .hero>.w{display:grid;grid-template-columns:1.1fr 1fr;gap:20px 56px;align-items:center}.mxs .hero.plain>.w{grid-template-columns:1fr}
-.mxs .hero h1{font-size:clamp(31px,3.7vw,46px)!important;text-wrap:balance}.mxs .hero .lede{margin-top:12px;font-size:18.5px}.mxs .hero .ph{aspect-ratio:16/8.6}
+.mxs{background:#fff;margin-top:-20px!important}.mxs .hero{background:var(--paper);padding:34px 0 38px}.mxs .hero>.w{display:grid;grid-template-columns:1.1fr 1fr;gap:20px 56px;align-items:center}.mxs .hero.plain>.w{grid-template-columns:1fr}
+.mxs .hero h1{font-size:clamp(31px,3.7vw,46px)!important;text-wrap:balance}.mxs .hero .lede{margin-top:12px;font-size:18.5px}.mxs .hero .ph{aspect-ratio:16/8.6}.mxs .hero .ph img{object-position:50% 8%}
 .mxs .crumb{font-size:15px;margin-bottom:10px;color:var(--soft)}.mxs .crumb a{color:var(--mid)!important;font-weight:600}.mxs .crumb i{font-style:normal;opacity:.5;margin:0 3px}
 .mxs .q{font-weight:700;margin:20px 0 9px!important}.mxs .hero .g a.on{background:var(--teal);border-color:var(--teal);color:#fff!important}
 .mxs .rate{margin-top:16px!important;color:var(--soft);font-size:16px}.mxs .rate span{color:#c98a00}.mxs .rate b{color:var(--ink)}
 .mxs .ways{padding:28px 0 6px}.mxs .ways h2{font-size:24px!important;margin-bottom:14px!important}
-.mxs .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.mxs .shop~.ways .tiles{grid-template-columns:repeat(4,1fr)}
-.mxs .tiles a{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:9px;color:var(--soft)!important;font-size:15px;line-height:1.35;transition:border-color .15s}.mxs .tiles a:hover{border-color:var(--mid)}
-.mxs .tiles img{width:92px;height:70px;object-fit:cover;border-radius:10px;flex:none}.mxs .tiles b{display:block;color:var(--teal);font-size:16.5px;line-height:1.25;margin-bottom:2px}
-.mxs .shop~.ways .tiles a{display:block;padding:0 0 14px;overflow:hidden}.mxs .shop~.ways .tiles img{width:100%;height:auto;aspect-ratio:16/8;border-radius:0;margin-bottom:11px}.mxs .shop~.ways .tiles span{display:block;padding:0 14px}
+.mxs .tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.mxs .shop~.ways .tiles{grid-template-columns:repeat(4,1fr)}
+.mxs .tiles a{display:block;overflow:hidden;background:#fff;border:1.5px solid var(--line);border-radius:16px;color:var(--soft)!important;font-size:15.5px;line-height:1.38;transition:border-color .15s}.mxs .tiles em{font-style:normal;display:block;margin-top:2px}.mxs .cat~.ways .tiles em{display:none}.mxs .tiles a:hover{border-color:var(--mid)}
+.mxs .tiles img{width:100%;height:auto;aspect-ratio:16/8.6;object-fit:cover}.mxs .tiles span{display:block;padding:9px 12px 11px}.mxs .tiles b{display:block;color:var(--teal);font-size:16px;line-height:1.25}
+.mxs .shop~.ways .tiles b{font-size:18px}.mxs .shop~.ways .tiles span{padding:11px 15px 14px}
 .mxs .more{margin-top:14px!important}.mxs .more a{color:var(--mid)!important;font-weight:700;text-decoration:underline!important;text-underline-offset:3px}
 .mxs .mmf{margin:0!important;padding:24px 24px 18px;width:100%}.mxs .mmf-head{display:none}.mxs .hero>.w:has(.mmf-out:not(:empty)){grid-template-columns:1fr}
-.mxs .shop>.w{grid-template-columns:1fr 1.05fr}.mxs .mmf-row{justify-content:flex-start}.mxs .mmf-lab{width:52px;text-align:left}.mxs .mmf-u button{min-width:0!important;width:58px}
+.mxs .shop>.w{grid-template-columns:1fr 1.05fr}.mxs .mmf-row{justify-content:flex-start}.mxs .mmf-lab{width:52px;text-align:left}.mxs .mmf-chips{display:grid;grid-template-columns:repeat(5,1fr);flex:1;gap:8px}.mxs .mmf-chips button{min-width:0!important;width:100%;height:48px!important;font-size:16.5px!important}.mxs .mmf-chips button:disabled{opacity:.55}.mxs .mmf-u{align-self:stretch}.mxs .mmf.ready .mmf-ed{max-width:none;flex:1}
 .mm-store-wrap .mm-store-name{display:none}.tax-product_cat .mm-store-wrap .mm-feat-h,.tax-product_cat .mm-store-wrap .mm-posts-container{display:none!important}
 .mmsf-strip{grid-column:1/-1!important;width:100%!important;max-width:none!important;float:none!important;list-style:none;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
 .mmsf-strip div{display:flex;align-items:center;justify-content:space-between;gap:14px 26px;flex-wrap:wrap;background:#E4F1EE;border-radius:18px;padding:20px 24px;font-family:Outfit,system-ui,sans-serif;color:#52605f;font-size:16.5px;line-height:1.45}
 .mmsf-strip b{display:block;color:#145252;font-size:20px;line-height:1.25;margin-bottom:3px}.mmsf-strip p{margin:0!important;max-width:470px}
 .mmsf-strip a{font-weight:700;display:inline-block;border-radius:999px;padding:12px 22px;text-decoration:none!important;background:#145252;color:#fff!important}.mmsf-strip a+a{background:none;color:#145252!important;text-decoration:underline!important;padding:12px 8px;text-underline-offset:3px}
-@media(max-width:1000px){.mxs .shop~.ways .tiles,.mxs .tiles{grid-template-columns:1fr 1fr}}
+@media(max-width:1000px){.mxs .shop~.ways .tiles,.mxs .tiles{grid-template-columns:repeat(3,1fr)}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.mxs .hero>.w,.mxs .shop>.w{grid-template-columns:1fr}.mxs .hero .ph{order:-1;aspect-ratio:16/7}}
-@media(max-width:600px){.mxs .hero{padding:20px 0 26px}.mxs .hero .ph{display:none}.mxs .hero .g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.mxs .hero .g a{min-width:0;padding:13px 0}.mxs .tiles{grid-template-columns:1fr;gap:9px}.mxs .tiles img{width:74px;height:56px}.mxs .tiles a{padding:7px}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}.mxs .shop~.ways .tiles span{padding:0 11px;font-size:14px}.mxs .mmf{padding:18px 14px}.mxs .mmf-row{align-items:stretch}.mxs .mmf-u button{width:auto}.mmsf-strip div{padding:18px}}
+@media(max-width:600px){.mxs .hero{padding:20px 0 26px}.mxs .hero .ph{display:none}.mxs .hero .g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.mxs .hero .g a{min-width:0;padding:13px 0}.mxs .tiles{gap:9px;grid-template-columns:repeat(3,1fr)}.mxs .tiles a{border-radius:12px}.mxs .tiles span{padding:7px 8px 9px}.mxs .tiles b{font-size:13.5px}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}.mxs .shop~.ways .tiles b{font-size:16px}.mxs .shop~.ways .tiles span{padding:9px 11px 12px;font-size:14px}.mxs .mmf{padding:18px 14px}.mxs .mmf-row{align-items:stretch}.mxs .mmf-u button{width:auto}.mmsf-strip div{padding:18px}}
 </style>';
 }
 
