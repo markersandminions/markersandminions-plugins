@@ -21,7 +21,7 @@ function mmrd_on( $which ) {
 
 function mmrd_photo( $file ) {
 	// Versions with classroom supplies on the tables come with the plugin.
-	if ( false !== strpos( $file, '-supplies.jpg' ) ) {
+	if ( false !== strpos( $file, '-supplies.jpg' ) || 0 === strpos( $file, 'block-' ) ) {
 		return plugins_url( 'assets/redesign/' . $file, __DIR__ );
 	}
 	return 'https://markersandminions.com/wp-content/uploads/2026/12/' . $file;
