@@ -20,6 +20,38 @@ function mmth_daily_products() {
 	) );
 }
 
+/** The three daily tools: product for each grade and the page they open on. */
+function mmth_daily_line() {
+	return apply_filters( 'mmth_daily_line', array(
+		'dsr'  => array( 'grades' => mmth_daily_products(), 'page' => '/daily-spiral-review/' ),
+		'math' => array( 'grades' => array( '1' => 48785, '2' => 48786, '3' => 48787, '4' => 48788, '5' => 48789 ), 'page' => '/math-daily-spiral-review/' ),
+		'edit' => array( 'grades' => array( '1' => 48779, '2' => 48780, '3' => 48781, '4' => 48782, '5' => 48784 ), 'page' => '/daily-editing/' ),
+	) );
+}
+
+/** Everything the shelf needs to sell one tool. A tool whose products are missing or unpublished says coming soon. */
+function mmth_daily_item( $key, $uid ) {
+	$line  = mmth_daily_line();
+	$carts = array();
+	$owned = array();
+	$image = 'dsr' === $key ? mmth_img( 'fd-dsr' ) : '';
+	$mine  = mmth_daily_default_grade( $uid );
+	foreach ( $line[ $key ]['grades'] as $grade => $pid ) {
+		$p = function_exists( 'wc_get_product' ) ? wc_get_product( $pid ) : null;
+		if ( ! $p || 'publish' !== $p->get_status() || ! $p->is_purchasable() ) {
+			continue;
+		}
+		$carts[ $grade ] = mmth_daily_cart_url( $pid );
+		if ( 'dsr' !== $key && $p->get_image_id() && ( ! $image || (string) $grade === $mine ) ) {
+			$image = wp_get_attachment_image_url( $p->get_image_id(), 'medium_large' );
+		}
+		if ( $uid && function_exists( 'wcs_user_has_subscription' ) && wcs_user_has_subscription( $uid, $pid, 'active' ) ) {
+			$owned[] = (string) $grade;
+		}
+	}
+	return array( 'state' => $carts ? 'ready' : 'soon', 'image' => $image, 'carts' => $carts, 'grade' => $mine, 'owned' => $owned, 'page' => home_url( $line[ $key ]['page'] ) );
+}
+
 /** Admins always see the shelf (for previewing); everyone else once it is switched on. */
 function mmth_daily_visible() {
 	return current_user_can( 'manage_woocommerce' ) || (bool) mmth_opt( 'daily_live' );
@@ -56,37 +88,14 @@ function mmth_daily_shelf() {
 	if ( ! mmth_daily_visible() || ! is_user_logged_in() ) {
 		return array();
 	}
-	$uid   = get_current_user_id();
-	$carts = array();
-	foreach ( mmth_daily_products() as $grade => $pid ) {
-		$carts[ $grade ] = mmth_daily_cart_url( $pid );
-	}
+	$uid = get_current_user_id();
 	return array(
 		'title' => 'Daily tools',
 		'intro' => 'Short daily practice you can add in one tap. Yours for the whole school year.',
 		'items' => array(
-			array(
-				'key'   => 'dsr',
-				'name'  => 'Daily Spiral Review',
-				'what'  => 'Five quick questions a day: phonics and spelling, grammar, writing and comprehension.',
-				'state' => 'ready',
-				'image' => mmth_img( 'fd-dsr' ),
-				'carts' => $carts,
-				'grade' => mmth_daily_default_grade( $uid ),
-				'owned' => mmth_daily_owned( $uid ),
-			),
-			array(
-				'key'   => 'math',
-				'name'  => 'Math Daily Spiral Review',
-				'what'  => 'The same daily rhythm for math, by grade.',
-				'state' => 'soon',
-			),
-			array(
-				'key'   => 'edit',
-				'name'  => 'Daily Editing',
-				'what'  => 'A quick grammar edit to start each day.',
-				'state' => 'soon',
-			),
+			array( 'key' => 'dsr', 'name' => 'Daily Spiral Review', 'what' => 'Five quick questions a day: phonics and spelling, grammar, writing and comprehension.' ) + mmth_daily_item( 'dsr', $uid ),
+			array( 'key' => 'math', 'name' => 'Math Daily Spiral Review', 'what' => 'The same daily rhythm for math, by grade.' ) + mmth_daily_item( 'math', $uid ),
+			array( 'key' => 'edit', 'name' => 'Daily Editing', 'what' => 'A quick grammar edit to start each day.' ) + mmth_daily_item( 'edit', $uid ),
 		),
 	);
 }

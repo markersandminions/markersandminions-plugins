@@ -99,7 +99,7 @@ function mmth_rooms() {
 			'sub'   => 'Free week, any unit',
 			'tier'  => 'free',
 			'title' => 'Try a free week of Daily Spiral Review',
-			'desc'  => 'Pick any grade, unit and week and play it with your class, free. Five quick questions a day that circle back to skills you have already taught.',
+			'desc'  => 'Pick any grade, unit and week and play it with your class. Five quick questions a day that circle back to skills you have already taught.',
 			'items' => array( 'Grades 1 to 5', 'Pick any unit and any week', 'Spelling, grammar, writing, comprehension and vocabulary' ),
 			'cta'   => 'Choose my free week',
 			'link'  => mmth_link( 'url_dsr' ),
@@ -130,6 +130,18 @@ function mmth_rooms() {
 			'link'  => mmth_link( 'url_classroom' ),
 			'demo'  => mmth_link( 'demo_classroom' ),
 			'image' => mmth_img( 'classroom-display' ),
+		),
+		'lounge'    => array(
+			'label' => 'The Thinking Space',
+			'sub'   => 'Plan whole units alongside me',
+			'tier'  => 'ts',
+			'title' => 'Plan real units with me',
+			'desc'  => 'The Thinking Space is my planning membership for ELA teachers. We use the curriculum you already have, so your week fits the minutes you really have.',
+			'items' => array( 'Watch a full unit get planned', 'Print a strategy to use tomorrow', 'See where your week runs over' ),
+			'cta'   => 'Go to The Thinking Space',
+			'link'  => mmth_link( 'url_lounge' ),
+			'demo'  => '',
+			'image' => '',
 		),
 	);
 	return apply_filters( 'mmth_rooms', $rooms );
