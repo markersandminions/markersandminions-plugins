@@ -448,7 +448,7 @@ add_action( 'wp_footer', function () {
 </div>
 <script>
 (function(){
- var H=document.getElementById('mmh'),M=document.getElementById('mmh-main'),F=document.getElementById('mmf');
+ var H=document.getElementById('mmh'),M=document.getElementById('mmh-main'),F=document.querySelector('footer#mmf');
  if(!H||!F)return;
  /* footer sits at the bottom on short pages */
  function fit(){var prev=F.previousElementSibling;while(prev&&(/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(prev.tagName)||prev.offsetHeight===0))prev=prev.previousElementSibling;
