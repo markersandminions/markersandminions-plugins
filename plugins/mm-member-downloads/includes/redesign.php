@@ -22,7 +22,7 @@ function mmrd_on( $which ) {
 function mmrd_photo( $file ) {
 	// Versions with classroom supplies on the tables come with the plugin.
 	if ( false !== strpos( $file, '-supplies.jpg' ) || 0 === strpos( $file, 'block-' ) ) {
-		return plugins_url( 'assets/redesign/' . $file, __DIR__ ) . '?v=2';
+		return plugins_url( 'assets/redesign/' . $file, __DIR__ ) . '?v=3';
 	}
 	return 'https://markersandminions.com/wp-content/uploads/2026/12/' . $file;
 }
@@ -385,13 +385,13 @@ html{scroll-behavior:smooth}
 .mxb .get{text-align:center}.mxb .get .g{justify-content:center;margin:22px 0 26px}.mxb .get .bs{justify-content:center}
 .mxb .posts{margin:0!important;padding:0!important;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.mxb .posts a{display:block;padding:15px 0;border-bottom:1px solid var(--line);color:var(--teal)!important;font-weight:600}
 .mxb .step{scroll-margin-top:110px}.mxb .step .top{max-width:760px}.mxb .step .top>p:not(.min){color:var(--soft);margin-top:10px}
-.mxb .rcs{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}.mxb .rcs.two{grid-template-columns:1fr 1fr}
+.mxb .rcs{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}.mxb .rcs.two{grid-template-columns:1fr 1fr}.mxb .rcs.five{grid-template-columns:repeat(6,1fr)}.mxb .five .rc{grid-column:span 2}.mxb .five .rc:nth-child(n+4){grid-column:span 3}
 .mxb .rc{display:block;color:var(--ink)!important}.mxb .rc .ph{display:block;aspect-ratio:3/2;border-radius:20px;overflow:hidden}.mxb .rc .ph img{transition:transform .35s}.mxb .rc:hover .ph img{transform:scale(1.03)}
 .mxb .rc b{display:block;color:var(--teal);font-size:19px;margin-top:14px}.mxb .rc:hover b{text-decoration:underline}.mxb .rc .d{display:block;color:var(--soft);font-size:16px;margin-top:2px}
 .mxb .grp{margin-top:44px}.mxb .grp>p{color:var(--soft);margin-top:4px}.mxb .grp .rcs{margin-top:20px}.mxb .skip .ph{aspect-ratio:4/3;margin-top:22px}.mxb .skip .ph img{object-position:50% 22%}
 @media(prefers-reduced-motion:reduce){.mxb .rc .ph img{transition:none}}
-@media(max-width:960px){.mxb .rcs{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.mxb .rcs,.mxb .rcs.two{grid-template-columns:1fr;gap:26px}}
+@media(max-width:960px){.mxb .rcs,.mxb .rcs.five{grid-template-columns:1fr 1fr}.mxb .five .rc,.mxb .five .rc:nth-child(n+4){grid-column:auto}}
+@media(max-width:600px){.mxb .rcs,.mxb .rcs.two,.mxb .rcs.five{grid-template-columns:1fr;gap:26px}}
 @media(max-width:960px){.mxb .hero .w,.mxb .part,.mxb .same,.mxb .skip{grid-template-columns:1fr;gap:28px}.mxb .part.flip>.ph{order:0}}
 @media(max-width:600px){.mxb .hero{padding:26px 0 40px}.mxb .posts{grid-template-columns:1fr}.mxb .day a{grid-template-columns:62px 1fr;gap:12px;padding:0 16px}}
 </style>
@@ -411,16 +411,16 @@ html{scroll-behavior:smooth}
 
 <section class="s white"><div class="w step" id="mxb-word">
  <div class="top"><p class="min">First 20 minutes, whole group</p><h2>Word study</h2><p>Teach the week&#8217;s phonics, spelling or vocabulary skill, then let students practice it right away.</p></div>
- <div class="rcs"><?php
-	echo $card( 'block-teaching-slides-vocabulary.jpg', 'A Teaching Slides vocabulary lesson on a classroom display', 'Teaching Slides', 'Project the lesson instead of teaching out of the manual.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
-	echo $card( 'block-hands-on-word-work.jpg', 'Hands-On Word Work with cut out letters spelling product and contact', 'Hands-On Word Work', 'Activities for the week\'s spelling pattern.', $shop . 'benchmark-hands-on-word-work' ); // phpcs:ignore
-	echo $card( 'block-word-work-pamphlets.jpg', 'The front and back of a Word Work Pamphlet on a desk', 'Word Work Pamphlets', 'One folded page with the week\'s spelling, vocabulary and grammar.', $shop . 'benchmark-word-work-pamphlets' ); // phpcs:ignore
- ?></div><p class="or">You only need one of the two word work resources. Pick whichever fits your class.</p>
+ <div class="rcs two"><?php
+	echo $card( 'block-teaching-slides-phonics.jpg', 'A Teaching Slides phonics lesson sorting suffixes -er and -or on a classroom display', 'Teaching Slides', 'The week\'s phonics and spelling lessons, ready to project.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
+	echo $card( 'block-word-work-pamphlets.jpg', 'The front and back of a Word Work Pamphlet on a student desk', 'Word Work Pamphlets', 'Introduce the skill together. The spelling, vocabulary and grammar for the week fit on one folded page.', $shop . 'benchmark-word-work-pamphlets' ); // phpcs:ignore
+ ?></div>
 </div></section>
 
 <section class="s"><div class="w step" id="mxb-read">
  <div class="top"><p class="min">Next 20 minutes, whole group</p><h2>Close reading</h2><p>Go back into the text for one skill. Students fill in their page while you work through it together, then answer a question on their own before they put it away.</p></div>
- <div class="rcs two"><?php
+ <div class="rcs"><?php
+	echo $card( 'block-teaching-slides-close-reading.jpg', 'A Teaching Slides close reading lesson about characters\' actions at the front of a classroom', 'Teaching Slides', 'The close reading lesson, up where everyone can see it.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
 	echo $card( 'close-reading-table-supplies.jpg', 'Close Reading Companion pages on a classroom table', 'Close Reading Companions', 'A student page for each close reading lesson.', $shop . 'benchmark-close-reading-companions' ); // phpcs:ignore
 	echo $card( 'block-comprehension-quizzes.jpg', 'Comprehension Quizzes on two student desks', 'Comprehension Quizzes', 'A quick exit ticket about that week\'s text.', $shop . 'apply-it-comprehension-questions' ); // phpcs:ignore
  ?></div>
@@ -430,7 +430,7 @@ html{scroll-behavior:smooth}
  <div class="top"><p class="min">Last 20 minutes of whole group</p><h2>Writing</h2><p>Model one step of the writing process and have students try that same step in their own piece.</p></div>
  <div class="rcs two"><?php
 	echo $card( 'block-teaching-slides-writing.jpg', 'A Teaching Slides writing lesson on a projector screen', 'Teaching Slides', 'The writing lessons are in here too.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
-	echo $card( 'block-writing-companions.jpg', 'Three Writing Companion pages on a classroom table', 'Writing Companions', 'A page for each step, from planning to the final draft.', $shop . 'benchmark-writing-booklets' ); // phpcs:ignore
+	echo $card( 'block-writing-companions.jpg', 'Writing Companion pages on a student desk with a pencil box, pencil and eraser', 'Writing Companions', 'A page for each step, from planning to the final draft.', $shop . 'benchmark-writing-booklets' ); // phpcs:ignore
  ?></div>
 </div></section>
 
@@ -440,10 +440,12 @@ html{scroll-behavior:smooth}
 	echo $card( 'block-comprehension-passages.jpg', 'Comprehension passages set out for a small group', 'Comprehension Passages', 'One page passages to read and talk through together.', $shop . 'benchmark-comprehension-passages-questions' ); // phpcs:ignore
 	echo $card( 'reading-group-table-supplies.jpg', 'Diagnostic Reading Assessments at a teacher table', 'Diagnostic Reading Assessments', 'Find out who needs what, then check for growth.', $lit . 'diagnostic-reading-assessments' ); // phpcs:ignore
  ?></div></div>
- <div class="grp"><h3>Everyone else, on their own</h3><p>Centers they already know how to do without you.</p><div class="rcs"><?php
-	echo $card( 'block-text-dependent-question-bookmarks.jpg', 'Text Dependent Question bookmarks on a reading corner rug', 'Text Dependent Questions', 'Bookmarks for the independent reading center, all week.', $shop . 'benchmark-text-dependent-questions' ); // phpcs:ignore
+ <div class="grp"><h3>Everyone else, on their own</h3><p>Centers they already know how to do without you.</p><div class="rcs five"><?php
+	echo $card( 'block-text-dependent-question-bookmarks.jpg', 'Text-Dependent Questions Bookmarks on a reading corner rug', 'Text-Dependent Questions Bookmarks', 'For the independent reading center, all week.', $shop . 'benchmark-text-dependent-questions' ); // phpcs:ignore
 	echo $card( 'center-builder-spelling-vocabulary-writing-centers.jpg', 'Printed spelling, vocabulary and writing centers', 'Center Builder', 'Print one center at three levels. It comes with the subscription.', home_url( '/subscription/' ) ); // phpcs:ignore
-	echo $card( 'block-digital-word-work.jpg', 'A Digital Word Work spelling sort on a student laptop', 'Digital Word Work', 'Spelling practice for the technology center.', $shop . 'benchmark-digital-word-work' ); // phpcs:ignore
+	echo $card( 'block-word-work-pamphlets-folded.jpg', 'Folded Word Work Pamphlets with student names at a center', 'Word Work Pamphlets', 'You started them together in word study, and students finish them on their own.', $shop . 'benchmark-word-work-pamphlets' ); // phpcs:ignore
+	echo $card( 'block-close-reading-companion-half-finished.jpg', 'A Close Reading Companion with one box left to finish', 'Close Reading Companions', 'Students go back and finish the last part of the graphic organizer.', $shop . 'benchmark-close-reading-companions' ); // phpcs:ignore
+	echo $card( 'block-hands-on-word-work.jpg', 'Hands-On Word Work with cut out letters spelling product and contact', 'Hands-On Word Work', 'Another way to practice the week\'s spelling pattern, if you\'d rather not use the pamphlets.', $shop . 'benchmark-hands-on-word-work' ); // phpcs:ignore
  ?></div></div>
 </div></section>
 
