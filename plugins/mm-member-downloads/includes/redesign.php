@@ -69,10 +69,11 @@ function mmrd_css() {
 .mx .stars{color:#c98a00;letter-spacing:2px}
 .mx .revs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .mx .rev{background:#fff;border-radius:20px;padding:26px 24px;display:flex;flex-direction:column;gap:12px}
-.mx .rev cite{font-style:normal;color:var(--soft);font-size:15.5px;margin-top:auto}.mx .rev cite b{color:var(--ink);display:block}
+.mx .rev p{color:var(--ink)!important}.mx .rev cite{font-style:normal;color:var(--soft);font-size:15.5px;margin-top:auto}.mx .rev cite b{color:var(--ink);display:block}
 .mx details{border-bottom:1px solid var(--line);padding:16px 0}.mx summary{cursor:pointer;font-weight:600;font-size:18px;color:var(--teal)}.mx details p{margin-top:8px;color:var(--soft)}
 .mx .tm{font-size:13.5px;color:#66716f;text-align:center;max-width:760px;margin:0 auto}
 @media(max-width:900px){.mx .revs{grid-template-columns:1fr}.mx .s{padding:48px 0}}
+.mx li.product h2,.mx li.product .woocommerce-loop-product__title{font-size:15px!important;line-height:1.35!important;color:var(--ink)!important}
 @media(max-width:600px){.mx .w{padding:0 18px}.mx .bs .b{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.mx *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>';
@@ -147,6 +148,7 @@ function mmrd_home() {
 .mxh .mmhm-scroll.mmhm-on ul.products{animation:mxdrift 90s linear infinite}.mxh .mmhm-scroll:hover ul.products,.mxh .mmhm-scroll:focus-within ul.products{animation-play-state:paused}@keyframes mxdrift{to{transform:translateX(-50%)}}
 .mxh .po{text-align:center;margin:0 auto 14px!important}.mxh .po a{color:var(--teal)!important;font-weight:700}
 @media(max-width:960px){.mxh .hero .w,.mxh .two{grid-template-columns:1fr;gap:28px}.mxh .ways{grid-template-columns:1fr}.mxh .way.big{order:-1}.mxh .new{grid-template-columns:repeat(2,1fr)}.mxh .hero .ph{aspect-ratio:3/2}}
+@media(max-width:600px){.mxh .hero .g,.mxb .get .g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.mxh .hero .g a,.mxb .get .g a{min-width:0;padding:13px 0}}
 @media(max-width:600px){.mxh .hero{padding:26px 0 36px}.mxh .nums{grid-template-columns:1fr 1fr;padding:22px 18px}.mxh .new{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 8px}.mxh .new a{flex:0 0 76%;scroll-snap-align:center}.mxh .me{grid-template-columns:1fr;gap:22px}.mxh .me .ph{max-width:240px}.mxh .free{grid-template-columns:1fr}.mxh .mmhm-scroll ul.products li.product{flex-basis:170px!important;width:170px!important}}
 @media(prefers-reduced-motion:reduce){.mxh .mmhm-scroll{overflow-x:auto}}
 </style>
@@ -352,6 +354,7 @@ html{scroll-behavior:smooth}
 .mxb .part{display:grid;grid-template-columns:1fr 1.02fr;gap:56px;align-items:center;scroll-margin-top:110px}
 .mxb .part.flip>.ph{order:2}
 .mxb .part .ph{aspect-ratio:4/3}
+.mxb .ph.page{display:flex;align-items:center;justify-content:center;padding:34px}.mxb .ph.page img{width:100%;height:auto;object-fit:contain;border-radius:6px;box-shadow:0 16px 34px rgba(40,50,40,.2);transform:rotate(-2deg)}
 .mxb .min{font-weight:700;color:var(--pink);margin:0 0 6px!important}
 .mxb .part .txt>p:not(.min){color:var(--soft);margin-top:12px}
 .mxb .res{display:block;padding:14px 0;border-top:1px solid var(--line);color:var(--ink)!important}.mxb .reslist{margin-top:20px;border-bottom:1px solid var(--line)}
@@ -381,7 +384,7 @@ html{scroll-behavior:smooth}
 </div></section>
 
 <section class="s white"><div class="w part" id="mxb-word">
- <?php echo $img( 'center-builder-spelling-vocabulary-writing-centers.jpg', 'Printed word work pages for spelling and vocabulary', 1200, 1200 ); // phpcs:ignore ?>
+ <div class="ph page"><img src="https://markersandminions.com/wp-content/uploads/2026/10/hero-paper-pamphlet.webp" alt="A Word Work Pamphlet page with spelling, vocabulary and grammar" loading="lazy" width="620" height="479"></div>
  <div class="txt"><p class="min">First 20 minutes, whole group</p><h2>Word study</h2><p>Teach the week&#8217;s phonics, spelling or vocabulary skill, then let students practice it right away.</p>
  <div class="reslist"><?php
 	echo $res( 'Teaching Slides', 'Project the lesson instead of teaching out of the manual.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
@@ -415,8 +418,9 @@ html{scroll-behavior:smooth}
 	echo $res( 'Comprehension Passages', 'One page passages to read and talk through together.', $shop . 'benchmark-comprehension-passages-questions' ); // phpcs:ignore
 	echo $res( 'Diagnostic Reading Assessments', 'Find out who needs what, then check for growth.', $lit . 'diagnostic-reading-assessments' ); // phpcs:ignore
   ?></div></div></div>
-  <div><?php echo $img( 'subscription-quizzes-checkpoints-student-desks.jpg', 'Student pages ready on two desks', 1500, 1000 ); // phpcs:ignore ?><div class="in"><h3>Everyone else, on their own</h3><p>Centers they already know how to do without you.</p><div class="reslist"><?php
+  <div><?php echo $img( 'center-builder-spelling-vocabulary-writing-centers.jpg', 'Printed spelling, vocabulary and writing centers', 1200, 1200 ); // phpcs:ignore ?><div class="in"><h3>Everyone else, on their own</h3><p>Centers they already know how to do without you.</p><div class="reslist"><?php
 	echo $res( 'Text Dependent Questions', 'Bookmarks for the independent reading center, all week.', $shop . 'benchmark-text-dependent-questions' ); // phpcs:ignore
+	echo $res( 'Center Builder', 'Print one center at three levels. It comes with the subscription.', home_url( '/subscription/' ) ); // phpcs:ignore
 	echo $res( 'Digital Word Work', 'Spelling practice for the technology center.', $shop . 'benchmark-digital-word-work' ); // phpcs:ignore
   ?></div></div></div>
  </div>
