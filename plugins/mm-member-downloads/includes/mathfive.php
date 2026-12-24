@@ -54,8 +54,8 @@ function mmf5_data( $medium ) {
 			$out[ $g ][ $d ] = array(
 				't'  => $swap( $w[0] ),
 				'p'  => $swap( $w[1] ),
-				'i'  => 5 === $d ? content_url( 'uploads/2026/12/math-daily-spiral-review-grade-' . $g . '.jpg' ) : $base . 'th-' . $d . '-' . $g . '.jpg?v=1',
-				'f'  => 5 === $d ? home_url( '/math-daily-spiral-review/?grade=' . $g ) : $base . 'math-freebie-day-' . $d . '-grade-' . $g . '.pdf?v=1',
+				'i'  => 5 === $d ? content_url( 'uploads/2026/12/math-daily-spiral-review-grade-' . $g . '.jpg' ) : $base . 'th-' . $d . '-' . $g . '.jpg?v=2',
+				'f'  => 5 === $d ? home_url( '/math-daily-spiral-review/?grade=' . $g ) : $base . 'math-freebie-day-' . $d . '-grade-' . $g . '.pdf?v=2',
 				'm'  => $more[0],
 				'mu' => add_query_arg( $utm + array( 'utm_content' => 'g' . $g . '-day' . $d ), home_url( $more[1] ) ),
 			);
