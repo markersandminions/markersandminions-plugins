@@ -38,7 +38,7 @@ function mmth_render_hub( $view ) {
 			'tier'   => $r['tier'],
 			'locked' => ! $is_sub && 'sub' === $r['tier'],
 			'days'   => isset( $r['days'] ) ? $r['days'] : array(),
-			'form'   => $visitor,
+			'form'   => $visitor && 'ts' !== $r['tier'],
 			'join'   => ( ! $visitor && in_array( $k, array( 'fivebm', 'fivemath' ), true ) ),
 			'joined' => ( ! $visitor && in_array( $k, $joined, true ) ),
 		);

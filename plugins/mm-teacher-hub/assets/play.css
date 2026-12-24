@@ -41,7 +41,8 @@
 .mmth-2{display:grid;grid-template-columns:1.12fr 1fr}
 .mmth .mmth-playbox{background:#F2FAFA;padding:30px 28px;min-width:0;border-radius:18px 0 0 0}
 .mmth .mmth-info{padding:30px 30px 22px;min-width:0}
-.mmth .mmth-info .k{padding-right:44px}
+.mmth .mmth-info .k{padding-right:44px;font-size:14px;letter-spacing:.02em;text-transform:none}.mmth .mmth-panel .mmth-info h2{font-size:27px !important;line-height:1.15 !important;font-weight:700 !important;color:#145252 !important;margin:3px 0 10px !important;padding-right:34px}
+.mmth .mmth-turn button,.mmth .mmth-turn button:hover{box-shadow:none !important}.mmth .mmth-form-h{text-transform:none !important;letter-spacing:0 !important;font-size:15px !important}
 .mmth-turn{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #E6EDED;padding:12px 22px;grid-column:1/-1}
 .mmth .mmth-turn button{background:none !important;border:0 !important;color:#397E83 !important;font:600 15px/1.2 Outfit,sans-serif;padding:10px 8px;cursor:pointer;text-transform:none;letter-spacing:0;min-height:44px}
 .mmth .mmth-turn button:hover{text-decoration:underline}
