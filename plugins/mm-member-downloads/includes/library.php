@@ -195,7 +195,7 @@ function mmmd_lib_tiles() {
 
 function mmmd_lib_page_html() {
 	if ( ! is_user_logged_in() ) {
-		return '<p>Please <a href="' . esc_url( add_query_arg( 'redirect_to', rawurlencode( mmmd_lib_page_url() ), wc_get_page_permalink( 'myaccount' ) ) ) . '">log in</a> to see your subscriber library.</p>';
+		return mmsf_gate( 'Every resource for your grade, in one library', 'My Library is where subscribers find and download everything for their grade.', 'member_library', (string) mmmd_lib_page_url() );
 	}
 	$uid   = get_current_user_id();
 	$owner = user_can( $uid, 'manage_woocommerce' );

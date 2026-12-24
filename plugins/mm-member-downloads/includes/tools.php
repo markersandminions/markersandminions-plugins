@@ -84,12 +84,12 @@ add_shortcode( 'mmmd_tools', function () {
 	<?php endif; ?>
 	<div class="mmt-grid">
 		<?php foreach ( mmmd_tools_list() as $t ) : ?>
-		<a class="mmt-card <?php echo esc_attr( $t['tone'] ); ?>" href="<?php echo esc_url( $can ? $t['url'] : ( $sub ? $sub : $t['url'] ) ); ?>">
+		<a class="mmt-card <?php echo esc_attr( $t['tone'] ); ?>" href="<?php echo esc_url( $can ? $t['url'] : ( $sub ? $sub : mmsf_try_url( 'teacher_tools' ) ) ); ?>">
 			<?php if ( ! $can ) : ?><span class="mmt-lock">Subscribers</span><?php endif; ?>
 			<span class="mmt-ic"><?php echo $t['icon']; // phpcs:ignore ?></span>
 			<b><?php echo esc_html( $t['name'] ); ?></b>
 			<span class="d"><?php echo esc_html( $t['desc'] ); ?></span>
-			<span class="mmt-go"><?php echo $can ? 'Open' : 'Learn more'; ?> &rarr;</span>
+			<span class="mmt-go"><?php echo $can ? 'Open' : ( $sub ? 'Learn more' : 'Try it free' ); ?> &rarr;</span>
 		</a>
 		<?php endforeach; ?>
 	</div>

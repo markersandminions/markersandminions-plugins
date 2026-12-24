@@ -368,7 +368,7 @@ add_action( 'wp_footer', function () {
 	$sub = $m['sub'];
 	?>
 <footer class="mmf" id="mmf">
-<?php if ( function_exists( 'mmmd_pages_which' ) && 'homeschool' === mmmd_pages_which() ) : echo mmhs_footer_card(); /* phpcs:ignore */ else : ?>
+<?php if ( function_exists( 'mmmd_pages_which' ) && 'homeschool' === mmmd_pages_which() ) : echo mmhs_footer_card(); /* phpcs:ignore */ elseif ( mmsf_is_math_page() ) : echo mmsf_math_footer_card(); /* phpcs:ignore */ else : ?>
 	<div class="mmf-news">
 		<div class="mmf-card">
 			<div>

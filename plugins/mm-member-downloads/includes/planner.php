@@ -538,7 +538,7 @@ add_action( 'wp_ajax_mmmd_plan_ai', function () {
 add_shortcode( 'mmmd_planner', function () {
 	$uid = get_current_user_id();
 	if ( ! $uid ) {
-		return '<p>Please <a href="' . esc_url( wc_get_page_permalink( 'myaccount' ) ) . '">log in</a> to use your Weekly Planner.</p>';
+		return mmsf_gate( 'Plan your whole week in minutes', 'The Weekly Planner fills your week with the resources for your grade and unit. It comes with the Markers and Minions subscription.', 'weekly_planner', (string) mmmd_planner_page_url() );
 	}
 	if ( ! mmmd_planner_can_use( $uid ) ) {
 		$url = mmmd_get( 'membership_url' );
