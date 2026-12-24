@@ -20,6 +20,10 @@ function mmrd_on( $which ) {
 }
 
 function mmrd_photo( $file ) {
+	// Versions with classroom supplies on the tables come with the plugin.
+	if ( false !== strpos( $file, '-supplies.jpg' ) ) {
+		return plugins_url( 'assets/redesign/' . $file, __DIR__ );
+	}
 	return 'https://markersandminions.com/wp-content/uploads/2026/12/' . $file;
 }
 
@@ -112,8 +116,8 @@ function mmrd_home() {
 	$sub    = mmrd_utm( '/subscription/', 'homepage', 'subscription' );
 	$try    = mmrd_utm( '/try/', 'homepage', 'free_trial' );
 	$new    = array(
-		array( 'subscription-math-groups-red-chairs-table.jpg', 'Leveled math games laid out on a teacher table', 'Math Groups Made Easy', 'Small group math games by standard, for Grades 1 to 5.', home_url( '/math-groups-made-easy/' ) ),
-		array( 'subscription-reading-assessments-student-desks.jpg', 'Reading assessment passages on two student desks', 'Diagnostic Reading Assessments', 'See what a student needs before you teach it, then show the growth.', $shop . '?_literacy=diagnostic-reading-assessments' ),
+		array( 'math-groups-table-supplies.jpg', 'Leveled math games laid out on a teacher table', 'Math Groups Made Easy', 'Small group math games by standard, for Grades 1 to 5.', home_url( '/math-groups-made-easy/' ) ),
+		array( 'reading-desks-supplies.jpg', 'Reading assessment passages on two student desks', 'Diagnostic Reading Assessments', 'See what a student needs before you teach it, then show the growth.', $shop . '?_literacy=diagnostic-reading-assessments' ),
 		array( 'subscription-comprehension-checkpoints-wood-desk.jpg', 'A Comprehension Checkpoint passage and questions on a desk', 'Comprehension Checkpoints', 'Sit down one-on-one after a skill and get a score for report cards.', $shop . '?_benchmark_advance=comprehension-checkpoints' ),
 		array( 'subscription-famous-inventor-white-table.jpg', 'Famous Inventor research project pages and cards', 'Famous Inventor Project', 'A research and presentation unit for Grades 2 to 5.', home_url( '/product/famous-inventor-research-project-presentation-unit-2nd-5th/' ) ),
 	);
@@ -124,7 +128,8 @@ function mmrd_home() {
 <style>
 .mxh .hero{padding:44px 0 56px}
 .mxh .hero .w{display:grid;grid-template-columns:1fr 1.05fr;gap:52px;align-items:center}
-.mxh .hero .lede{margin:16px 0 24px}
+.mxh .hero h1{font-size:clamp(32px,3.9vw,48px)!important}.mxh .hero .lede{margin:16px 0 24px}
+.mxh .done{display:grid;grid-template-columns:repeat(3,1fr);gap:0 44px}.mxh .done div{border-top:4px solid var(--teal);padding-top:18px}.mxh .done p{color:var(--soft);margin-top:6px}
 .mxh .ask{font-weight:700;margin:0 0 10px!important}
 .mxh .hero .ph{aspect-ratio:1.12/1}
 .mxh .hero .bs{margin-top:22px}
@@ -149,23 +154,33 @@ function mmrd_home() {
 .mxh .mmhm-scroll.mmhm-on ul.products{animation:mxdrift 90s linear infinite}.mxh .mmhm-scroll:hover ul.products,.mxh .mmhm-scroll:focus-within ul.products{animation-play-state:paused}@keyframes mxdrift{to{transform:translateX(-50%)}}
 .mxh .po{text-align:center;margin:0 auto 14px!important}.mxh .po a{color:var(--teal)!important;font-weight:700}
 @media(max-width:960px){.mxh .hero .w,.mxh .two{grid-template-columns:1fr;gap:28px}.mxh .ways{grid-template-columns:1fr}.mxh .way.big{order:-1}.mxh .new{grid-template-columns:repeat(2,1fr)}.mxh .hero .ph{aspect-ratio:3/2}}
+@media(max-width:900px){.mxh .done{grid-template-columns:1fr;gap:26px}}
 @media(max-width:600px){.mxh .hero{padding:26px 0 36px}.mxh .nums{grid-template-columns:1fr 1fr;padding:22px 18px}.mxh .new{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 8px}.mxh .new a{flex:0 0 76%;scroll-snap-align:center}.mxh .me{grid-template-columns:1fr;gap:22px}.mxh .me .ph{max-width:240px}.mxh .free{grid-template-columns:1fr}.mxh .mmhm-scroll ul.products li.product{flex-basis:170px!important;width:170px!important}}
 @media(prefers-reduced-motion:reduce){.mxh .mmhm-scroll{overflow-x:auto}}
 </style>
 <section class="hero"><div class="w">
  <div>
-  <h1>Your ELA block, without the overwhelm</h1>
-  <p class="lede">Close reading, word work, writing and small group math, made by a teacher and ready to print or project. A lot of it lines up with Benchmark Advance, unit by unit.</p>
+  <h1>Reading, writing and math resources you don&#8217;t have to fix first</h1>
+  <p class="lede">AI can make you a worksheet in seconds, but you still have to check it, level it and make it fit with the rest of your week. I&#8217;m a former 2nd and 3rd grade teacher, and I&#8217;ve already done that part for you.</p>
   <p class="ask" id="mxh-g">What grade do you teach?</p>
   <div class="g" role="group" aria-labelledby="mxh-g"><?php foreach ( $grades as $k => $v ) : ?><a href="<?php echo esc_url( $shop . '?_grade_dd=' . $v ); ?>" aria-label="<?php echo esc_attr( 'K' === $k ? 'Kindergarten' : 'Grade ' . $k ); ?>"><?php echo esc_html( $k ); ?></a><?php endforeach; ?></div>
   <div class="bs"><a class="b" href="<?php echo $try; // phpcs:ignore ?>">Try the subscription free</a><a class="b o" href="<?php echo esc_url( $shop ); ?>">Shop resources</a></div>
   <p class="trust"><span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> <b>4.9</b> from 36K teacher ratings</p>
  </div>
- <div class="ph"><img src="<?php echo esc_url( mmrd_photo( 'subscription-close-reading-companions-teacher-table.jpg' ) ); ?>" alt="Close Reading Companion pages laid out on a classroom teacher table" width="1500" height="1000" fetchpriority="high"></div>
+ <div class="ph"><img src="<?php echo esc_url( mmrd_photo( 'close-reading-table-supplies.jpg' ) ); ?>" alt="Close Reading Companion pages laid out on a classroom teacher table" width="1500" height="1000" fetchpriority="high"></div>
 </div></section>
 
 <section class="s white" style="padding:0"><div class="w nums">
  <div><b>36K</b><span>teacher ratings, 4.9 average</span></div><div><b>26.5K</b><span>teachers following along</span></div><div><b>9,000+</b><span>teachers tried a resource in 2025</span></div><div><b>13 years</b><span>in education</span></div>
+</div></section>
+
+<section class="s"><div class="w">
+ <div class="top"><h2>The part AI leaves for you</h2><p class="lede">Making a page is the easy part now. This is what takes up your Sunday, and it&#8217;s what I do before you ever download anything.</p></div>
+ <div class="done">
+  <div><h3>Making it match what you&#8217;re teaching</h3><p>My Benchmark Advance resources go unit by unit, and each one lists the editions it works with. Everything else is sorted by grade and skill.</p></div>
+  <div><h3>Making it work for every group</h3><p>The math games come leveled, the reading assessments show you who needs what, and the Center Builder prints one center at three levels.</p></div>
+  <div><h3>Making it fit your day</h3><p>There&#8217;s a resource for whole group, small group, centers and the exit ticket, and the Weekly Planner puts them in your week for you.</p></div>
+ </div>
 </div></section>
 
 <?php if ( function_exists( 'mmmd_finder_html' ) ) : ?><section class="s mmf-home" style="padding:6px 0"><div class="w"><?php echo mmmd_finder_html(); // phpcs:ignore ?></div></section><?php endif; ?>
@@ -254,6 +269,7 @@ body.mm-try .mmth-door,body.mm-try [class*="mmth-door"]{display:none!important}
 .mxt .fine{font-size:15px;color:var(--soft);margin-top:12px!important;text-align:center}
 .mxt .days{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:d}
 .mxt .days div{padding:0 22px 0 0;border-top:4px solid var(--teal);padding-top:18px}.mxt .days div:last-child{border-color:var(--pink)}.mxt .days p{color:var(--soft);font-size:16px;margin-top:5px}
+.mxt .days{grid-template-columns:1fr 1fr 1fr 1.7fr}.mxt .days div.open{border:0;background:var(--rose);border-radius:18px;padding:20px 22px;margin-top:-2px}.mxt .days div.open b{color:var(--ink)}.mxt .lims{color:var(--soft);font-size:16px;margin-top:26px!important;max-width:860px}
 .mxt .faq{max-width:780px}
 .mxt #mm-peek{margin:0!important}.mxt #mm-peek .pk-next{display:none!important}
 .mxt .end{text-align:center}.mxt .end .b{margin-top:20px}
@@ -264,7 +280,7 @@ body.mm-try .mmth-door,body.mm-try [class*="mmth-door"]{display:none!important}
  <div>
   <h1>Try the subscription free for <?php echo (int) MMMD_TRIAL_DAYS; ?> days</h1>
   <p class="lede">You get every teacher tool, plus <?php echo (int) MMMD_TRIAL_FILES; ?> resources for your grade to use with your class this week.</p>
-  <div class="ph"><img src="<?php echo esc_url( mmrd_photo( 'subscription-reading-assessments-teacher-table.jpg' ) ); ?>" alt="Reading resources laid out on a classroom teacher table" width="1500" height="1000" fetchpriority="high"></div>
+  <div class="ph"><img src="<?php echo esc_url( mmrd_photo( 'reading-group-table-supplies.jpg' ) ); ?>" alt="Reading resources laid out on a classroom teacher table" width="1500" height="1000" fetchpriority="high"></div>
  </div>
  <div class="card" id="start">
   <p class="q" id="mxt-g">What grade do you teach?</p>
@@ -286,8 +302,9 @@ body.mm-try .mmth-door,body.mm-try [class*="mmth-door"]{display:none!important}
   <div><h3>Day 1</h3><p>All the teacher tools open, and you pick your first resource.</p></div>
   <div><h3>Day 2</h3><p>Pick 2 more resources.</p></div>
   <div><h3>Day 3</h3><p>Pick your last 2. Not for you? Cancel before the trial ends and you won&#8217;t pay anything.</p></div>
-  <div><h3>After that</h3><p>Your monthly plan starts. You can cancel anytime and keep access through the month you paid for.</p></div>
+  <div class="open"><h3>Day 4 and after</h3><p><b>Your full plan opens up, and you&#8217;re not limited to 5 anymore.</b> You can download up to 40 files every 30 days, and new resources are added often.</p></div>
  </div>
+ <p class="lims">With ELA Essentials, every unit is open right away. With Benchmark Complete, you open 2 new units every 30 days, and they stay open while you subscribe. Cancel anytime, and you keep access through the month you paid for.</p>
 </div></section>
 
 <section class="s"><div class="w" id="mxt-peek"></div></section>
@@ -297,6 +314,7 @@ body.mm-try .mmth-door,body.mm-try [class*="mmth-door"]{display:none!important}
 <section class="s white"><div class="w faq">
  <div class="top"><h2>Questions before you start</h2></div>
  <details open><summary>Will I be charged today?</summary><p>No. You&#8217;ll add a card at checkout, and it isn&#8217;t charged unless your trial turns into a monthly plan after <?php echo (int) MMMD_TRIAL_DAYS; ?> days.</p></details>
+ <details><summary>Which 5 resources can I pick?</summary><p>Any resource for your grade that sells for up to $12 on its own. Bigger ones, like full year bundles, open once your plan starts.</p></details>
  <details><summary>How do I cancel?</summary><p>Go to My Account, open your subscription and press cancel. You don&#8217;t have to email me or give a reason.</p></details>
  <details><summary>Which edition of Benchmark Advance does it work with?</summary><p>You pick your edition when you download. Most resources come with files for each edition, and each resource&#8217;s page lists the ones it has.</p></details>
 </div></section>
@@ -394,7 +412,7 @@ html{scroll-behavior:smooth}
 </div></section>
 
 <section class="s"><div class="w part flip" id="mxb-read">
- <?php echo $img( 'subscription-close-reading-companions-teacher-table.jpg', 'Close Reading Companion pages on a classroom table', 1500, 1000 ); // phpcs:ignore ?>
+ <?php echo $img( 'close-reading-table-supplies.jpg', 'Close Reading Companion pages on a classroom table', 1500, 1000 ); // phpcs:ignore ?>
  <div class="txt"><p class="min">Next 20 minutes, whole group</p><h2>Close reading</h2><p>Go back into the text for one skill. Students fill in their page while you work through it together, then answer a question on their own before they put it away.</p>
  <div class="reslist"><?php
 	echo $res( 'Close Reading Companions', 'A student page for each close reading lesson.', $shop . 'benchmark-close-reading-companions' ); // phpcs:ignore
@@ -414,7 +432,7 @@ html{scroll-behavior:smooth}
 <section class="s mint"><div class="w">
  <div class="top"><p class="min">Final 30 minutes</p><h2>Small group and centers happen together</h2><p class="lede">Meet with one group for the whole 30 minutes, or two groups for 15 minutes each. I like to wait until Unit 2 to start, so routines come first.</p></div>
  <div class="same" id="mxb-small">
-  <div><?php echo $img( 'subscription-reading-assessments-teacher-table.jpg', 'Reading passages and assessments set out at a teacher table', 1500, 1000 ); // phpcs:ignore ?><div class="in"><h3>With you at the teacher table</h3><p>Work on the skill this group is missing.</p><div class="reslist"><?php
+  <div><?php echo $img( 'reading-group-table-supplies.jpg', 'Reading passages and assessments set out at a teacher table', 1500, 1000 ); // phpcs:ignore ?><div class="in"><h3>With you at the teacher table</h3><p>Work on the skill this group is missing.</p><div class="reslist"><?php
 	echo $res( 'Comprehension Passages', 'One page passages to read and talk through together.', $shop . 'benchmark-comprehension-passages-questions' ); // phpcs:ignore
 	echo $res( 'Diagnostic Reading Assessments', 'Find out who needs what, then check for growth.', $lit . 'diagnostic-reading-assessments' ); // phpcs:ignore
   ?></div></div></div>
