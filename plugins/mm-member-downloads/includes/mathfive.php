@@ -4,7 +4,7 @@
  *
  * [mm_math_five]  the sign up page. The site adds the email to Kit form 10128724 (kitjoin.php), so nobody leaves the site.
  * [mm_math_files] the download page every email links to: ?freebie=1 to 5 (WordPress keeps "day" for itself) and, if known, &grade=1 to 5.
- * The grade is saved in Kit with the grade tags the footer form already uses.
+ * The grade is saved in Kit with her general grade tags (First Grade Teachers and so on), not the BA ones, since these teachers may not use Benchmark.
  * The files are in assets/freebies/math. One skill per grade runs through all five days.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -98,7 +98,7 @@ function mmf5_grade_buttons( $label ) {
 }
 
 add_shortcode( 'mm_math_five', function () {
-	$cfg = array( 'd' => mmf5_data( 'math_freebies_page' ), 'files' => mmf5_page( 'your-math-freebies' ), 'form' => MMF5_FORM, 'tags' => array( '1' => 1089179, '2' => 1091053, '3' => 1092110, '4' => 1100911, '5' => 1100915 ) );
+	$cfg = array( 'd' => mmf5_data( 'math_freebies_page' ), 'files' => mmf5_page( 'your-math-freebies' ), 'form' => MMF5_FORM, 'tags' => array( '1' => 1139816, '2' => 1139817, '3' => 1139819, '4' => 1139820, '5' => 1139822 ) );
 	ob_start();
 	echo mmrd_css() . mmf5_css(); // phpcs:ignore
 	?>
