@@ -14,12 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** What is live: 'shop' and the slug of each category Toluca has said yes to. Use 'cats' for every category. */
 function mmsf2_live() {
-	return array_merge( array( 'shop' ), array_keys( mmsf2_cats() ) ); // Toluca's yes, Dec 24 2026.
+	return array_merge( array( 'shop' ), mmsf2_cats_live() ); // Toluca's yes, Dec 24 2026.
 }
 
 /** Categories whose "what's inside" and questions below the resources are live. */
 function mmsf2_words_live() {
-	return array_keys( mmsf2_cats() );
+	return mmsf2_cats_live();
 }
 
 function mmsf2_on() {
@@ -208,7 +208,19 @@ function mmsf2_cat_html( $term = null ) {
 		$h .= ' <i>/</i> <a href="' . esc_url( get_term_link( $p ) ) . '">' . esc_html( $p->name ) . '</a>';
 	}
 	$h .= '</nav><h1>' . ( isset( $c['h'] ) ? $c['h'] : esc_html( $term->name ) ) . '</h1>' . ( $text ? '<p class="lede">' . wp_kses_post( $text ) . '</p>' : '' );
-	$gr = mmsf2_cat_grades( $term );
+	$gr = empty( $c['grade'] ) ? mmsf2_cat_grades( $term ) : array();
+	if ( ! empty( $c['grade'] ) ) { // A grade page asks for the subject instead.
+		$now  = isset( $_GET['_subject_dd'] ) ? sanitize_title( wp_unslash( $_GET['_subject_dd'] ) ) : ''; // phpcs:ignore
+		$base = add_query_arg( array_intersect_key( $_GET, array( 'mm_new' => 1 ) ), get_term_link( $term ) ); // phpcs:ignore
+		$h   .= '<p class="q">What are you looking for?</p><div class="g subj">';
+		foreach ( array( 'Benchmark Advance', 'Literacy', 'Math', 'Writing' ) as $n ) {
+			$t = get_term_by( 'name', $n, 'product_cat' );
+			if ( $t ) {
+				$h .= '<a href="' . esc_url( add_query_arg( '_subject_dd', $t->slug, $base ) ) . '"' . ( $now === $t->slug ? ' class="on" aria-current="true"' : '' ) . '>' . esc_html( $n ) . '</a>';
+			}
+		}
+		$h .= '</div>';
+	}
 	if ( count( $gr ) > 1 ) {
 		$h .= '<p class="q">What grade do you teach?</p><div class="g" role="group" aria-label="Show one grade">';
 		foreach ( $gr as $slug => $label ) {
@@ -315,15 +327,15 @@ add_action( 'wp_footer', function () {
 	foreach ( $c['in'] as $li ) {
 		$h .= '<li>' . mmsf2_links( $li ) . '</li>';
 	}
-	$h .= '</ul><p class="me">I&#8217;m Toluca Rivers. I taught second and third grade, I&#8217;ve been in education for 13 years, and I make these for teachers. Markers and Minions isn&#8217;t affiliated with Benchmark Education Company.</p></div><div><h2>Questions teachers ask</h2>';
+	$h .= '</ul><p class="me">I&#8217;m Toluca Rivers. I taught second and third grade, I&#8217;ve been in education for 13 years, and I make these for teachers.' . ( preg_match( '/^(math|literacy|diagnostic|word-of|teacher-tools)/', $term->slug ) ? '' : ' Markers and Minions isn&#8217;t affiliated with Benchmark Education Company.' ) . '</p></div><div><h2>Questions teachers ask</h2>';
 	$ld = array();
 	foreach ( $c['faq'] as $k => $f ) {
-		$h   .= '<details' . ( $k ? '' : ' open' ) . '><summary>' . $f[0] . '</summary><p>' . $f[1] . '</p></details>';
-		$ld[] = array( '@type' => 'Question', 'name' => html_entity_decode( $f[0], ENT_QUOTES, 'UTF-8' ), 'acceptedAnswer' => array( '@type' => 'Answer', 'text' => html_entity_decode( $f[1], ENT_QUOTES, 'UTF-8' ) ) );
+		$h   .= '<details' . ( $k ? '' : ' open' ) . '><summary>' . $f[0] . '</summary><p>' . mmsf2_links( $f[1] ) . '</p></details>';
+		$ld[] = array( '@type' => 'Question', 'name' => html_entity_decode( $f[0], ENT_QUOTES, 'UTF-8' ), 'acceptedAnswer' => array( '@type' => 'Answer', 'text' => html_entity_decode( wp_strip_all_tags( $f[1] ), ENT_QUOTES, 'UTF-8' ) ) );
 	}
 	$h .= '</div></div></section></div>';
 	echo $h . '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $ld ) ) . '</script>'; // phpcs:ignore
-	echo '<style>.mxs-more{margin-top:44px!important}.mxs-more section{background:var(--paper);padding:46px 0 52px}.mxs-more .w{display:grid;grid-template-columns:1fr 1.15fr;gap:34px 64px;align-items:start}.mxs-more h2{font-size:28px!important;margin-bottom:12px!important}.mxs-more ul{margin:0;padding-left:20px}.mxs-more li{margin-bottom:9px}.mxs-more li a{color:var(--mid)!important;font-weight:600;text-decoration:underline!important;text-underline-offset:3px}.mxs-more .me{margin-top:20px!important;color:var(--soft);font-size:15.5px}.mxs-more details:first-of-type{padding-top:0}@media(max-width:860px){.mxs-more .w{grid-template-columns:1fr}}</style>';
+	echo '<style>.mxs-more{margin-top:44px!important}.mxs-more section{background:var(--paper);padding:46px 0 52px}.mxs-more .w{display:grid;grid-template-columns:1fr 1.15fr;gap:34px 64px;align-items:start}.mxs-more h2{font-size:28px!important;margin-bottom:12px!important}.mxs-more ul{margin:0;padding-left:20px}.mxs-more li{margin-bottom:9px}.mxs-more li a{color:var(--mid)!important;font-weight:600;text-decoration:underline!important;text-underline-offset:3px}.mxs-more details a{color:var(--mid)!important;font-weight:600;text-decoration:underline!important;text-underline-offset:3px}.mxs-more .me{margin-top:20px!important;color:var(--soft);font-size:15.5px}.mxs-more details:first-of-type{padding-top:0}@media(max-width:860px){.mxs-more .w{grid-template-columns:1fr}}</style>';
 }, 3 );
 
 /* ---- What Google shows ---- */
