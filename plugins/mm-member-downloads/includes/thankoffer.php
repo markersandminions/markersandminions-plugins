@@ -85,8 +85,11 @@ function mmto_for_order( $order ) {
 		}
 	}
 	// Checkout already asks what they teach. If exactly one of their grades fits, pick it for them.
-	$teach          = array_map( 'strval', (array) $order->get_meta( '_mm_teach_grades' ) );
+	$teach          = array_filter( array_map( 'strval', (array) $order->get_meta( '_mm_teach_grades' ) ), 'strlen' );
 	$fit            = array_values( array_intersect( array_map( 'strval', array_keys( $found['offer'] ) ), $teach ) );
+	if ( ! $fit && $teach && ! array_diff( $teach, array( 'k', '1', '2', '3', '4', '5', '6' ) ) ) {
+		$found['offer'] = array(); // They told us their grade and there are no rubrics for it, so just the trial link.
+	}
 	$found['pick']  = 1 === count( $fit ) ? $fit[0] : '';
 	$found['trial'] = ! ( $uid && function_exists( 'mmmd_has_had_subscription' ) && mmmd_has_had_subscription( $uid ) );
 	$memo[ $oid ]   = $found;
@@ -210,7 +213,7 @@ add_action( 'wp_footer', function () {
 .mmto .woocommerce-thankyou-order-received{margin:0 0 20px!important}
 .mmto-h{display:block;font-size:36px;line-height:1.15;font-weight:700;color:#17544f}
 .mmto-s{display:block;font-size:18px;line-height:1.5;color:#4d5a5a;margin-top:6px}
-.mmto-of{display:grid;grid-template-columns:1fr 1fr;margin:30px 0 0;background:#fbf7f0;border-radius:22px;overflow:hidden}
+.mmto-of{display:grid;grid-template-columns:1fr 1fr;margin:14px 0 0;background:#fbf7f0;border-radius:22px;overflow:hidden}
 .mmto-of img{width:100%;height:100%!important;min-height:380px;object-fit:cover;display:block;border-radius:0}
 .mmto-t{padding:32px 34px;align-self:center}
 .mmto .mmto-t h2{font-size:28px;line-height:1.2;margin:0 0 10px;color:#17544f;font-weight:700;text-align:left}
@@ -225,6 +228,7 @@ add_action( 'wp_footer', function () {
 .mmto-t .mmto-r{font-size:15px;margin:12px 0 0;color:#5b6766}
 .mmto-tr{margin:22px 0 0;text-align:center;font-size:17px;color:#3c4a49}
 .mmto .mmto-tr a{color:#17544f;font-weight:600;text-decoration:underline}
+.mmto .woocommerce-order-downloads{margin-bottom:0!important}
 .mmto-d{margin:24px 0 50px;border-top:1px solid #e6ecea;padding-top:14px}
 .mmto-d summary{cursor:pointer;font-size:16px;color:#4d5a5a;padding:6px 0}
 .mmto-d .woocommerce-order-details__title{display:none}
