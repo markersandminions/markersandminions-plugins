@@ -84,6 +84,10 @@ function mmto_for_order( $order ) {
 			unset( $found['offer'][ $g ] );
 		}
 	}
+	// Checkout already asks what they teach. If exactly one of their grades fits, pick it for them.
+	$teach          = array_map( 'strval', (array) $order->get_meta( '_mm_teach_grades' ) );
+	$fit            = array_values( array_intersect( array_map( 'strval', array_keys( $found['offer'] ) ), $teach ) );
+	$found['pick']  = 1 === count( $fit ) ? $fit[0] : '';
 	$found['trial'] = ! ( $uid && function_exists( 'mmmd_has_had_subscription' ) && mmmd_has_had_subscription( $uid ) );
 	$memo[ $oid ]   = $found;
 	return $found;
@@ -119,7 +123,7 @@ add_action( 'woocommerce_order_details_before_order_table', function ( $order ) 
 		if ( ! $one ) {
 			echo '<div class="mmto-q" id="mmto-q">What grade do you teach?</div><div class="mmto-g" role="group" aria-labelledby="mmto-q">';
 		}
-		$first = '';
+		$sel = null;
 		foreach ( $s['offer'] as $g => $pid ) {
 			$p     = wc_get_product( $pid );
 			$n     = (int) $p->get_review_count();
@@ -129,16 +133,17 @@ add_action( 'woocommerce_order_details_before_order_table', function ( $order ) 
 				't' => 'Get the Grade ' . $g . ' ' . $s['n'] . ', ' . $price,
 				'r' => $n >= 5 ? number_format( (float) $p->get_average_rating(), 1 ) . ' from ' . $n . ' teacher reviews' : '',
 			);
-			$first = $data;
+			$is    = $one || (string) $g === $s['pick'];
+			$sel   = $is ? $data : $sel;
 			if ( ! $one ) {
-				echo '<button type="button" aria-pressed="false" aria-label="Grade ' . esc_attr( $g ) . '" data-o="' . esc_attr( wp_json_encode( $data ) ) . '">' . esc_html( $g ) . '</button>';
+				echo '<button type="button" aria-pressed="' . ( $is ? 'true' : 'false' ) . '" aria-label="Grade ' . esc_attr( $g ) . '" data-o="' . esc_attr( wp_json_encode( $data ) ) . '">' . esc_html( $g ) . '</button>';
 			}
 		}
 		if ( ! $one ) {
 			echo '</div>';
 		}
-		echo '<a class="mmto-b' . ( $one ? '' : ' off' ) . '" rel="nofollow" ' . ( $one ? 'href="' . esc_url( $first['u'] ) . '"' : 'aria-disabled="true"' ) . '>' . esc_html( $one ? $first['t'] : 'Pick your grade' ) . '</a>';
-		echo '<p class="mmto-r"' . ( $one && $first['r'] ? '' : ' hidden' ) . '><span aria-hidden="true">&#9733;</span> <span class="x">' . esc_html( $one ? $first['r'] : '' ) . '</span></p>';
+		echo '<a class="mmto-b' . ( $sel ? '' : ' off' ) . '" rel="nofollow" ' . ( $sel ? 'href="' . esc_url( $sel['u'] ) . '"' : 'aria-disabled="true"' ) . '>' . esc_html( $sel ? $sel['t'] : 'Pick your grade' ) . '</a>';
+		echo '<p class="mmto-r"' . ( $sel && $sel['r'] ? '' : ' hidden' ) . '><span aria-hidden="true">&#9733;</span> <span class="x">' . esc_html( $sel ? $sel['r'] : '' ) . '</span></p>';
 		echo '</div></div>';
 		if ( ! $order->get_meta( '_mm_offer_shown' ) && ! current_user_can( 'manage_woocommerce' ) ) {
 			$order->update_meta_data( '_mm_offer_shown', implode( ',', $s['offer'] ) );
@@ -250,3 +255,30 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 	}
 	return $pre;
 }, 5, 3 );
+
+/* Test site only: ?mm_ty_test=48428&g=3 makes a free practice order and opens its thank-you page. */
+add_action( 'template_redirect', function () {
+	if ( empty( $_GET['mm_ty_test'] ) || false === strpos( (string) wp_parse_url( home_url(), PHP_URL_HOST ), 'staging' ) ) { // phpcs:ignore
+		return;
+	}
+	$pid = absint( $_GET['mm_ty_test'] ); // phpcs:ignore
+	$ok  = false;
+	foreach ( mmto_sets() as $s ) {
+		$ok = $ok || in_array( $pid, $s['for'], true );
+	}
+	if ( ! $ok ) {
+		return;
+	}
+	$o = wc_create_order();
+	$o->add_product( wc_get_product( $pid ) );
+	$o->set_billing_first_name( 'Practice' );
+	$o->set_billing_last_name( 'Order' );
+	$o->set_billing_email( 'practice-order@example.com' );
+	if ( ! empty( $_GET['g'] ) ) { // phpcs:ignore
+		$o->update_meta_data( '_mm_teach_grades', array_map( 'sanitize_text_field', explode( ',', wp_unslash( $_GET['g'] ) ) ) ); // phpcs:ignore
+	}
+	$o->calculate_totals();
+	$o->update_status( 'completed' );
+	wp_safe_redirect( $o->get_checkout_order_received_url() );
+	exit;
+}, 3 );
