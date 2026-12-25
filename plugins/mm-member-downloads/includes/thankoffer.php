@@ -4,13 +4,13 @@
  * Downloads first, then one small paid resource that goes with the freebie, then a small free trial link.
  * Added Dec 25 2026.
  *
- * mmto_live() stays false until Toluca says yes. Until then it only runs on the staging copy.
+ * LIVE since Dec 25 2026 on Toluca's yes. To switch it off, make mmto_live() return false and deploy.
  * To match another freebie, add a set to mmto_sets().
  */
 defined( 'ABSPATH' ) || exit;
 
 function mmto_live() {
-	return false;
+	return true;
 }
 
 function mmto_on() {
