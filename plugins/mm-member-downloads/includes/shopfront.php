@@ -160,8 +160,36 @@ function mmsf2_shop_html( $old ) {
 		$row .= '<li><a href="' . esc_url( $u ) . '"><img src="' . esc_url( $pic ) . '" alt="" width="480" height="320" loading="lazy"><span><b>' . $c[2] . '</b>' . $c[3] . '</span></a></li>';
 	}
 	return $h . '<section class="hero shop slim"><div class="w"><h1>What are you teaching?</h1>' . $finder . '</div></section>'
+		. mmsf2_sub_banner()
 		. '<div class="w nb"><div class="nbh"><b>Not using Benchmark? Start here.</b><span class="nbq">Ordering for a school? <a href="' . mmrd_utm( '/school-orders/', 'shop', 'school_orders' ) . '">Request a quote</a></span><span class="nbb"><button type="button" class="nba" data-d="-1" aria-label="Earlier resources"></button><button type="button" class="nbp" aria-label="Pause the moving pictures" aria-pressed="false"></button><button type="button" class="nba" data-d="1" aria-label="More resources"></button></span></div><div class="nbv"><ul>' . $row . '</ul></div></div>'
 		. mmsf2_shop_js();
+}
+
+/**
+ * Shorter version of the subscription banner, back near the top of the shop (Toluca, Dec 25 2026).
+ * The old one at the top brought in 17 paid subscribers and 1 trial from Oct 1 to Dec 24. Its clicks are tagged
+ * shop_banner; this one is shop_top. Compare the share of shop visitors who join around Feb 1.
+ * Anyone with a subscription running doesn't see it.
+ */
+function mmsf2_sub_banner() {
+	if ( ! function_exists( 'mmmd_promo_sub_url' ) || ! mmmd_promo_live()
+		|| ( is_user_logged_in() && function_exists( 'mmmd_user_memberships' ) && mmmd_user_memberships( get_current_user_id() ) ) ) {
+		return '';
+	}
+	$up = content_url( '/uploads/2026/10/' );
+	$t  = '';
+	foreach ( mmmd_promo_icons() as $name => $svg ) {
+		$t .= '<span>' . $svg . esc_html( $name ) . '</span>';
+	}
+	return '<style>.mxs .mmst a{display:grid;grid-template-columns:1fr 210px auto;gap:18px;align-items:center;margin:18px 0 0;padding:0 24px 0 26px;border-radius:18px;overflow:hidden;color:#fff!important;text-decoration:none!important;background:radial-gradient(circle at 85% 20%,rgba(242,151,174,.55),transparent 45%),linear-gradient(120deg,#1d6f6f,#2f8f94)}'
+		. '.mxs .mmst .t{padding:18px 0}.mxs .mmst h2{font-size:25px!important;line-height:1.2!important;font-weight:700!important;color:#fff!important;margin:0 0 4px!important;letter-spacing:-.01em;text-align:left}.mxs .mmst h2 em{font-style:normal;color:#ffe08a}.mxs .mmst p{font-size:15.5px;line-height:1.45;color:#fff;margin:0 0 10px!important;max-width:none}'
+		. '.mxs .mmst .k{display:flex;flex-wrap:wrap;gap:6px}.mxs .mmst .k span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 11px 5px 9px;font-size:13px;font-weight:600}.mxs .mmst svg{width:15px;height:15px;color:#ffe08a}'
+		. '.mxs .mmst .a{position:relative;align-self:stretch}.mxs .mmst .a img{position:absolute;width:104px!important;height:auto!important;max-width:none;border-radius:5px;background:#fff;box-shadow:0 10px 22px rgba(0,0,0,.22)}.mxs .mmst .a img:first-child{right:92px;top:16px;transform:rotate(-7deg)}.mxs .mmst .a img:last-child{right:4px;top:24px;transform:rotate(6deg)}'
+		. '.mxs .mmst .g{text-align:center;font-size:14px;font-weight:500}.mxs .mmst .g b{display:block;background:#fff;color:#1d6f6f;font-size:15px;font-weight:700;padding:12px 20px;margin:0 0 7px;border-radius:999px;white-space:nowrap}.mxs .mmst a:hover .g b{background:#ffe08a;color:#3a3410}.mxs .mmst a:focus-visible{outline:3px solid #ffe08a;outline-offset:3px}'
+		. '@media(max-width:1000px){.mxs .mmst a{grid-template-columns:1fr auto}.mxs .mmst .a{display:none}}@media(max-width:760px){.mxs .mmst a{grid-template-columns:1fr;gap:12px;margin-top:14px;padding:16px}.mxs .mmst .t{padding:0}.mxs .mmst h2{font-size:20px!important}.mxs .mmst p{font-size:14.5px;margin:0!important}.mxs .mmst .k{display:none}.mxs .mmst .g{display:flex;align-items:center;gap:12px}.mxs .mmst .g b{margin:0}}</style>'
+		. '<div class="w mmst"><a href="' . esc_url( mmmd_promo_sub_url( 'shop_top', 'shorter_banner' ) ) . '"><div class="t"><h2>Love it all? Get the <em>whole library</em> for your grade.</h2><p>Every resource for your grade, 1 to 5, plus tools to plan your week, build centers and run your day.</p><div class="k">' . $t . '</div></div>'
+		. '<div class="a" aria-hidden="true"><img src="' . esc_url( $up . 'hero-paper-passage.webp' ) . '" alt=""><img src="' . esc_url( $up . 'hero-paper-pamphlet.webp' ) . '" alt=""></div>'
+		. '<div class="g"><b>See the subscription</b>from $' . esc_html( number_format( mmmd_promo_price( 'essentials' ) ) ) . ' a month</div></a></div>';
 }
 
 /** Turns the grade and unit buttons into two dropdowns, and moves the picture row. */
