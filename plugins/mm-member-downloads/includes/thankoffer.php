@@ -266,6 +266,13 @@ add_action( 'template_redirect', function () {
 	if ( empty( $_GET['mm_ty_test'] ) || false === strpos( (string) wp_parse_url( home_url(), PHP_URL_HOST ), 'staging' ) ) { // phpcs:ignore
 		return;
 	}
+	if ( 'last' === $_GET['mm_ty_test'] ) { // phpcs:ignore
+		$had = wc_get_orders( array( 'billing_email' => 'practice-order@example.com', 'limit' => 1, 'orderby' => 'id', 'order' => 'DESC' ) );
+		if ( $had ) {
+			wp_safe_redirect( $had[0]->get_checkout_order_received_url() );
+			exit;
+		}
+	}
 	if ( ! get_option( 'mm_practice_orders' ) ) {
 		wp_die( 'Practice orders are off, because they can send alerts to the phone app.' );
 	}
