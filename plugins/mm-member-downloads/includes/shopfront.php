@@ -14,12 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** What is live: 'shop' and the slug of each category Toluca has said yes to. Use 'cats' for every category. */
 function mmsf2_live() {
-	return array_merge( array( 'shop' ), array_keys( mmsf2_cats() ) ); // Toluca's yes, Dec 24 2026.
+	return array_merge( array( 'shop' ), mmsf2_cats_live() ); // Toluca's yes, Dec 24 2026.
 }
 
 /** Categories whose "what's inside" and questions below the resources are live. */
 function mmsf2_words_live() {
-	return array_keys( mmsf2_cats() );
+	return mmsf2_cats_live();
 }
 
 function mmsf2_on() {
@@ -208,7 +208,19 @@ function mmsf2_cat_html( $term = null ) {
 		$h .= ' <i>/</i> <a href="' . esc_url( get_term_link( $p ) ) . '">' . esc_html( $p->name ) . '</a>';
 	}
 	$h .= '</nav><h1>' . ( isset( $c['h'] ) ? $c['h'] : esc_html( $term->name ) ) . '</h1>' . ( $text ? '<p class="lede">' . wp_kses_post( $text ) . '</p>' : '' );
-	$gr = mmsf2_cat_grades( $term );
+	$gr = empty( $c['grade'] ) ? mmsf2_cat_grades( $term ) : array();
+	if ( ! empty( $c['grade'] ) ) { // A grade page asks for the subject instead.
+		$now  = isset( $_GET['_subject_dd'] ) ? sanitize_title( wp_unslash( $_GET['_subject_dd'] ) ) : ''; // phpcs:ignore
+		$base = add_query_arg( array_intersect_key( $_GET, array( 'mm_new' => 1 ) ), get_term_link( $term ) ); // phpcs:ignore
+		$h   .= '<p class="q">What are you looking for?</p><div class="g subj">';
+		foreach ( array( 'Benchmark Advance', 'Literacy', 'Math', 'Writing' ) as $n ) {
+			$t = get_term_by( 'name', $n, 'product_cat' );
+			if ( $t ) {
+				$h .= '<a href="' . esc_url( add_query_arg( '_subject_dd', $t->slug, $base ) ) . '"' . ( $now === $t->slug ? ' class="on" aria-current="true"' : '' ) . '>' . esc_html( $n ) . '</a>';
+			}
+		}
+		$h .= '</div>';
+	}
 	if ( count( $gr ) > 1 ) {
 		$h .= '<p class="q">What grade do you teach?</p><div class="g" role="group" aria-label="Show one grade">';
 		foreach ( $gr as $slug => $label ) {
@@ -261,7 +273,7 @@ function mmsf2_css() {
 .mmsf-strip a{font-weight:700;display:inline-block;border-radius:999px;padding:12px 22px;text-decoration:none!important;background:#145252;color:#fff!important}.mmsf-strip a+a{background:none;color:#145252!important;text-decoration:underline!important;padding:12px 8px;text-underline-offset:3px}
 .mxs .slim{padding:13px 0}.mxs .slim h1{font-size:clamp(22px,2.1vw,27px)!important;white-space:nowrap}.mxs .slim>.w{grid-template-columns:auto minmax(0,1fr);gap:10px 26px;align-items:center}
 .mxs .slim .mmf{background:none;border:0;box-shadow:none;padding:0;border-radius:0}.mxs .slim .mmf-g,.mxs .slim .mmf-u{display:none}.mxs .slim .mmf-row:has(.mmf-g),.mxs .slim .mmf-row:has(.mmf-u){display:none}html{overflow-x:clip}.mmf-dd{display:flex;gap:10px}.mxs .mmf-dd select{height:46px;width:200px;min-width:0;margin:0;padding:0 36px 0 18px;border:1.5px solid #cfe0dd;border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2714%27 height=%279%27 fill=%27none%27 stroke=%27%23145252%27 stroke-width=%272.2%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M1.5 1.5 7 7l5.5-5.5%27/%3E%3C/svg%3E") no-repeat right 17px center;-webkit-appearance:none;appearance:none;font:600 16.5px Outfit,system-ui,sans-serif;color:var(--ink);cursor:pointer}.mxs .mmf-dd select:disabled{opacity:.55;cursor:default}.mxs .mmf-dd select:focus-visible{outline:3px solid #9fd0ca;outline-offset:2px}.mxs .slim .mmf-out:not(:empty){background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
-.mxs .nb{padding-top:14px}.mxs .nbh{display:flex;align-items:center;gap:6px 18px;font-size:16px;color:var(--soft)}.mxs .nbh>b{color:var(--ink);margin-right:auto}.mxs .nbq{font-size:15.5px}.mxs .nbq a{color:var(--mid)!important;font-weight:600;text-decoration:underline!important;text-underline-offset:3px}.mxs .nbb{display:flex;gap:6px}.mxs .nba{all:unset;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:1.5px solid #cfe0dd;cursor:pointer;display:grid;place-items:center}.mxs .nba:focus-visible{outline:3px solid #9fd0ca}.mxs .nba:hover,.mxs .nbp:hover{background:#E4F1EE}.mxs .nba:before{content:"";width:8px;height:8px;border:solid var(--mid);border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-left:-3px}.mxs .nba[data-d="-1"]:before{transform:rotate(-135deg);margin:0 -3px 0 0}.mxs .nbp{all:unset;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:1.5px solid #cfe0dd;cursor:pointer;display:grid;place-items:center;flex:none}.mxs .nbp[hidden]{display:none}.mxs .nbp:focus-visible{outline:3px solid #9fd0ca}.mxs .nbp:before{content:"";width:9px;height:10px;box-sizing:border-box;border:solid var(--mid);border-width:0 3px;}.mxs .nbp.off:before{width:0;height:0;border:solid transparent;border-width:5px 0 5px 9px;border-left-color:var(--mid);margin-left:2px}.mxs .nbv{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin-top:10px;border-radius:14px}.mxs .nbv::-webkit-scrollbar{display:none}.mxs .nbv ul{display:flex;gap:12px;margin:0!important;padding:0!important;list-style:none;flex:none}.mxs .nbv li{margin:0;padding:0;flex:none}.mxs .nbv a{display:flex;align-items:center;width:334px;height:106px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;text-decoration:none!important;color:var(--soft)!important;font-size:14.5px;line-height:1.3}.mxs .nbv a:hover{border-color:var(--mid)}.mxs .nbv img{width:159px;height:106px!important;object-fit:cover;flex:none;border-radius:0}.mxs .nbv span{padding:0 12px}.mxs .nbv b{display:block;color:var(--deep,#145252);font-size:16px;line-height:1.2;margin-bottom:3px}
+.mxs .hero .g.subj{display:flex!important;flex-wrap:wrap}.mxs .hero .g.subj a{flex:none!important;width:auto!important;white-space:nowrap;padding:10px 15px!important}.mxs .nb{padding-top:14px}.mxs .nbh{display:flex;align-items:center;gap:6px 18px;font-size:16px;color:var(--soft)}.mxs .nbh>b{color:var(--ink);margin-right:auto}.mxs .nbq{font-size:15.5px}.mxs .nbq a{color:var(--mid)!important;font-weight:600;text-decoration:underline!important;text-underline-offset:3px}.mxs .nbb{display:flex;gap:6px}.mxs .nba{all:unset;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:1.5px solid #cfe0dd;cursor:pointer;display:grid;place-items:center}.mxs .nba:focus-visible{outline:3px solid #9fd0ca}.mxs .nba:hover,.mxs .nbp:hover{background:#E4F1EE}.mxs .nba:before{content:"";width:8px;height:8px;border:solid var(--mid);border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-left:-3px}.mxs .nba[data-d="-1"]:before{transform:rotate(-135deg);margin:0 -3px 0 0}.mxs .nbp{all:unset;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:1.5px solid #cfe0dd;cursor:pointer;display:grid;place-items:center;flex:none}.mxs .nbp[hidden]{display:none}.mxs .nbp:focus-visible{outline:3px solid #9fd0ca}.mxs .nbp:before{content:"";width:9px;height:10px;box-sizing:border-box;border:solid var(--mid);border-width:0 3px;}.mxs .nbp.off:before{width:0;height:0;border:solid transparent;border-width:5px 0 5px 9px;border-left-color:var(--mid);margin-left:2px}.mxs .nbv{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin-top:10px;border-radius:14px}.mxs .nbv::-webkit-scrollbar{display:none}.mxs .nbv ul{display:flex;gap:12px;margin:0!important;padding:0!important;list-style:none;flex:none}.mxs .nbv li{margin:0;padding:0;flex:none}.mxs .nbv a{display:flex;align-items:center;width:334px;height:106px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;text-decoration:none!important;color:var(--soft)!important;font-size:14.5px;line-height:1.3}.mxs .nbv a:hover{border-color:var(--mid)}.mxs .nbv img{width:159px;height:106px!important;object-fit:cover;flex:none;border-radius:0}.mxs .nbv span{padding:0 12px}.mxs .nbv b{display:block;color:var(--deep,#145252);font-size:16px;line-height:1.2;margin-bottom:3px}
 @media(max-width:600px){.mxs .slim{padding:12px 0!important}.mxs .slim>.w{grid-template-columns:1fr;gap:8px}.mxs .mmf-dd select{flex:1;width:auto}.mxs .nbh{flex-wrap:wrap}.mxs .nbq{order:3;width:100%;font-size:14.5px}.mxs .nbv a{width:286px;height:92px;font-size:13.5px}.mxs .nbv img{width:128px;height:92px!important}.mxs .nbv b{font-size:15px}}
 @media(max-width:1000px){.mxs .shop~.ways .tiles,.mxs .tiles{grid-template-columns:repeat(3,1fr)}.mxs .shop~.ways .tiles{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.mxs .hero>.w,.mxs .shop>.w{grid-template-columns:1fr}.mxs .hero .ph{order:-1;aspect-ratio:16/7}}
@@ -311,19 +323,19 @@ add_action( 'wp_footer', function () {
 		return;
 	}
 	$c = $all[ $term->slug ];
-	$h = '<div class="mx mxs mxs-more"><section><div class="w"><div><h2>What you&#8217;ll get</h2><ul>';
+	$h = '<div class="mx mxs mxs-more"><section><div class="w"><div><h2>' . ( empty( $c['broad'] ) && empty( $c['grade'] ) ? 'What you&#8217;ll get' : 'What you&#8217;ll find here' ) . '</h2><ul>';
 	foreach ( $c['in'] as $li ) {
 		$h .= '<li>' . mmsf2_links( $li ) . '</li>';
 	}
-	$h .= '</ul><p class="me">I&#8217;m Toluca Rivers. I taught second and third grade, I&#8217;ve been in education for 13 years, and I make these for teachers. Markers and Minions isn&#8217;t affiliated with Benchmark Education Company.</p></div><div><h2>Questions teachers ask</h2>';
+	$h .= '</ul><p class="me">I&#8217;m Toluca Rivers. I taught second and third grade, I&#8217;ve been in education for 13 years, and I make these for teachers.' . ( preg_match( '/^(math|literacy|diagnostic|word-of|teacher-tools)/', $term->slug ) ? '' : ' Markers and Minions isn&#8217;t affiliated with Benchmark Education Company.' ) . '</p></div><div><h2>Questions teachers ask</h2>';
 	$ld = array();
 	foreach ( $c['faq'] as $k => $f ) {
-		$h   .= '<details' . ( $k ? '' : ' open' ) . '><summary>' . $f[0] . '</summary><p>' . $f[1] . '</p></details>';
-		$ld[] = array( '@type' => 'Question', 'name' => html_entity_decode( $f[0], ENT_QUOTES, 'UTF-8' ), 'acceptedAnswer' => array( '@type' => 'Answer', 'text' => html_entity_decode( $f[1], ENT_QUOTES, 'UTF-8' ) ) );
+		$h   .= '<details' . ( $k ? '' : ' open' ) . '><summary>' . $f[0] . '</summary><p>' . mmsf2_links( $f[1] ) . '</p></details>';
+		$ld[] = array( '@type' => 'Question', 'name' => html_entity_decode( $f[0], ENT_QUOTES, 'UTF-8' ), 'acceptedAnswer' => array( '@type' => 'Answer', 'text' => html_entity_decode( wp_strip_all_tags( $f[1] ), ENT_QUOTES, 'UTF-8' ) ) );
 	}
 	$h .= '</div></div></section></div>';
 	echo $h . '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $ld ) ) . '</script>'; // phpcs:ignore
-	echo '<style>.mxs-more{margin-top:44px!important}.mxs-more section{background:var(--paper);padding:46px 0 52px}.mxs-more .w{display:grid;grid-template-columns:1fr 1.15fr;gap:34px 64px;align-items:start}.mxs-more h2{font-size:28px!important;margin-bottom:12px!important}.mxs-more ul{margin:0;padding-left:20px}.mxs-more li{margin-bottom:9px}.mxs-more li a{color:var(--mid)!important;font-weight:600;text-decoration:underline!important;text-underline-offset:3px}.mxs-more .me{margin-top:20px!important;color:var(--soft);font-size:15.5px}.mxs-more details:first-of-type{padding-top:0}@media(max-width:860px){.mxs-more .w{grid-template-columns:1fr}}</style>';
+	echo '<style>.mxs-more{margin-top:44px!important}.mxs-more section{background:var(--paper);padding:46px 0 52px}.mxs-more .w{display:grid;grid-template-columns:1fr 1.15fr;gap:34px 64px;align-items:start}.mxs-more h2{font-size:28px!important;margin-bottom:12px!important}.mxs-more ul{margin:0;padding-left:20px}.mxs-more li{margin-bottom:9px}.mxs-more li a{color:var(--mid)!important;font-weight:600;text-decoration:underline!important;text-underline-offset:3px}.mxs-more details a{color:var(--mid)!important;font-weight:600;text-decoration:underline!important;text-underline-offset:3px}.mxs-more .me{margin-top:20px!important;color:var(--soft);font-size:15.5px}.mxs-more details:first-of-type{padding-top:0}@media(max-width:860px){.mxs-more .w{grid-template-columns:1fr}}</style>';
 }, 3 );
 
 /* ---- What Google shows ---- */

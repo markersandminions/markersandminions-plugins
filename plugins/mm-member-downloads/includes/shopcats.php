@@ -3,7 +3,7 @@
  * Words for each shop category page (Dec 24, 2026). Shown by shopfront.php.
  *
  * h = page title, p = the first line (it should answer "what is this?" by itself), title/desc = what Google shows
- * ({g} becomes the grades in stock, like "Grades 1 to 5"), in = what teachers get, faq = questions teachers ask,
+ * ('draft' => 1 hides a page until Toluca says yes. {g} becomes the grades in stock, like "Grades 1 to 5"), in = what teachers get, faq = questions teachers ask,
  * img/alt = a photo that really shows that resource. Every fact here comes from the product listings.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -300,5 +300,241 @@ function mmsf2_cats() {
 				array( 'Which editions are included?', 'The 2017 California, 2018 National, 2021, 2022, 2026, Florida 2022 and Florida 2026 editions.' ),
 			),
 		),
+
+		/* ---- Not only for Benchmark. 'draft' keeps a page hidden (?mm_new=1 shows it) until Toluca says yes. ---- */
+		'math-teaching-resources' => array(
+			'broad' => 1,
+			'h'     => 'Math resources for small groups and centers',
+			'p'     => 'Leveled games, task cards, digital practice and quick assessments that work with any math curriculum.',
+			'img'   => 'block-math-groups-area-bump.jpg',
+			'alt'   => 'The Area Bump math game with game cards and counters on student desks',
+			'title' => 'Math Centers, Games + Task Cards by Standard',
+			'desc'  => 'Leveled math games, task cards, digital practice and pretests for small groups and centers. Organized by standard for any elementary math curriculum.',
+			'in'    => array( '<a href="math-groups-made-easy">Math Groups Made Easy</a>: one game at three levels and 30 task cards for each standard', '<a href="interactive-math-practice-quizzes">Interactive Math Practice</a>: digital slides and quizzes by standard', '<a href="diagnostic-math-assessments">Diagnostic Math Assessments</a>: three question pretests and posttests for grouping', '<a href="math-daily-spiral-review">Math Daily Spiral Review</a>: five questions a day on your board' ),
+			'faq'   => array(
+				array( 'Do I need a certain math curriculum?', 'No. The games, task cards and digital practice are organized by standard, and the assessments go by concept, so you can match them to whatever you&#8217;re teaching.' ),
+				array( 'What should I use for math groups?', 'Start with Math Groups Made Easy. Every group plays the same game at the level they need, so you only teach the directions once, and you get task cards for the group at your table.' ),
+				array( 'How do I decide who goes in each group?', 'The Diagnostic Math Assessments have three questions for each concept, from the simplest to the hardest. Give one before you start a new concept, then use the grouping guide.' ),
+				array( 'Which grades are the math games for?', 'Math Groups Made Easy is for first through fifth grade, with a pack for each standard.' ),
+				array( 'Is there anything free to try?', 'Yes. You can get <a href="/math-freebies/">five days of free math resources</a> sent to your inbox.' ),
+			),
+		),
+		'literacy-teaching-resources' => array(
+			'broad' => 1,
+			'h'     => 'Reading and word study resources',
+			'p'     => 'Reading assessments, phonics, morphology and read aloud lessons you can use with the curriculum you already have.',
+			'img'   => 'block-targeted-phonics-booklets-blue-table.jpg',
+			'alt'   => 'Targeted Phonics Booklets for long vowels on a small group table',
+			'title' => 'Reading + Word Study Resources, {g}',
+			'desc'  => 'Diagnostic reading assessments, phonics booklets, Word of the Day slides, morphology and read aloud lessons that work with any ELA curriculum.',
+			'in'    => array( '<a href="diagnostic-reading-assessments">Diagnostic Reading Assessments</a>: a pretest, practice and a posttest for one skill at a time', '<a href="word-of-the-day-slides">Word of the Day</a>: a 10 minute word study routine for Grades 2 to 5', '<a href="targeted-phonics-booklets">Targeted Phonics Booklets</a>: small group phonics lessons for upper elementary', '<a href="morpheme-workshop-morphology-routine">Morpheme Workshop</a>: prefixes, suffixes and roots with the same four steps each time', '<a href="fractured-fairytales-read-aloud-companion-packs">Fractured Fairy Tale Companions</a>: close reading lessons for eight read alouds', '<a href="digital-reading-response-notebooks">Reading Response Notebooks</a>: digital prompts for each reading standard' ),
+			'faq'   => array(
+				array( 'Do these work without Benchmark Advance?', 'Yes. Most of what&#8217;s here isn&#8217;t tied to a curriculum. Daily Editing is the exception, since it follows the order of the Benchmark Advance units.' ),
+				array( 'What should I use for older students who still need phonics?', 'Look at the Targeted Phonics Booklets for small groups and Word of the Day for the whole class. Both were made for upper elementary, so they use longer words along with the shorter ones.' ),
+				array( 'How do I find out which reading skill to teach next?', 'Use a Diagnostic Reading Assessment. Each one checks a single skill and shows you what each wrong answer means, so you know what to work on in small groups.' ),
+				array( 'What&#8217;s the difference between Word of the Day and Morpheme Workshop?', 'Word of the Day looks at spelling patterns, syllables and word parts in one word a day. Morpheme Workshop stays on prefixes, suffixes and roots, and what they mean.' ),
+			),
+		),
+		'diagnostic-reading-assessments' => array(
+			'h'     => 'Diagnostic Reading Assessments',
+			'p'     => 'A pretest, three practice passages and a posttest for one reading skill at a time, so you know what to teach and can see if it worked.',
+			'img'   => 'block-diagnostic-reading-assessments-desks.jpg',
+			'alt'   => 'Diagnostic Reading Assessment passages on student desks',
+			'title' => 'Diagnostic Reading Assessments by Skill, {g}',
+			'desc'  => 'Reading pretests, practice passages and posttests for one skill at a time, with error analysis and grouping sheets. Kindergarten to sixth grade.',
+			'in'    => array( 'A pretest, three practice passages and a posttest for each skill', 'Error analysis pages that tell you what each wrong answer means', 'A class grouping sheet and a scoring guide', 'Answer keys for everything' ),
+			'faq'   => array(
+				array( 'How do I use a Diagnostic Reading Assessment?', 'Give the pretest before you teach the skill and use the scoring guide to group your students. Work through the practice passages in small groups, then give the posttest when they&#8217;re ready.' ),
+				array( 'Which skills can I assess?', 'You can choose from literature and informational skills like theme, main idea, text structure, point of view and making inferences. The skills change a little by grade to match what&#8217;s taught that year.' ),
+				array( 'How does it work in Kindergarten?', 'The Kindergarten set checks listening comprehension, so you read the passages out loud.' ),
+				array( 'Can I buy just one skill?', 'Yes. Skills are sold one at a time, or you can get all of them for your grade in a bundle.' ),
+				array( 'How are these different from Comprehension Checkpoints?', 'A <a href="comprehension-checkpoints">Checkpoint</a> is a quick check with one passage and four questions. A Diagnostic Reading Assessment also gives you the practice passages, the error analysis and a posttest.' ),
+			),
+		),
+		'word-of-the-day-slides' => array(
+			'h'     => 'Word of the Day word study slides',
+			'p'     => 'A 10 minute routine where your class takes one word apart each day and learns why it&#8217;s spelled that way.',
+			'img'   => 'block-word-of-the-day-classroom-board.jpg',
+			'alt'   => 'A Word of the Day slide for the word cycle on a classroom board',
+			'title' => 'Word of the Day Slides, Grades 2 to 5 | Word Study',
+			'desc'  => 'A 10 minute daily word study routine for Grades 2 to 5: Google Slides, a teacher guide and a recording sheet for syllables, vowels, prefixes and roots.',
+			'in'    => array( 'Google Slides for each word', 'A teacher guide that explains the syllables, spelling and word parts for you', 'A student recording sheet so everyone follows along', 'One topic at a time, or 30 topics in the full year bundle' ),
+			'faq'   => array(
+				array( 'What do students do each day?', 'You look at one word together. Students divide it into syllables, label the vowels, mark the blends and digraphs, and find any prefixes or suffixes.' ),
+				array( 'What if I don&#8217;t know the syllable rules myself?', 'The teacher guide goes through every word with you, including how to divide it and what to point out.' ),
+				array( 'Does it follow the science of reading?', 'Yes. Students learn the reasons behind the spelling, using sounds, syllables and word parts, instead of memorizing the word.' ),
+				array( 'Is it only for Benchmark Advance?', 'No. It works with any phonics or ELA curriculum.' ),
+				array( 'Can I try it first?', 'Yes. There&#8217;s a free sample for syllable division in this section.' ),
+			),
+		),
+		'teacher-tools' => array(
+			'broad' => 1,
+			'h'     => 'Teacher tools',
+			'p'     => 'Planners, small group timers, daily review and classroom forms that help you keep the day running.',
+			'title' => 'Teacher Tools: Planners, Timers + Classroom Forms',
+			'desc'  => 'Digital teacher planners, small group timers, daily review, classroom posters and editable forms for elementary teachers.',
+			'in'    => array( 'Digital teacher planners', 'Small group timers and grouping charts', '<a href="daily-spiral-review-games">Daily Spiral Review</a> and <a href="daily-editing">Daily Editing</a> for your board', 'Editable forms for check in, reading logs and parent surveys', 'Seasonal activities and classroom posters' ),
+			'faq'   => array(
+				array( 'Are the tools editable?', 'Many of them are, like the timers and the forms. Each listing tells you what you can change.' ),
+				array( 'Are any of these free?', 'Yes. There are free tools in here too, like the small group chart and the team posters. Use the Price filter and choose Free to see them.' ),
+				array( 'Is the Weekly Planner in here?', 'The Weekly Planner comes with the <a href="/subscription/">subscription</a>, so it isn&#8217;t sold by itself.' ),
+			),
+		),
+		'shop-by-grade-level' => array(
+			'broad' => 1,
+			'h'     => 'Shop by grade',
+			'p'     => 'Pick your grade to see everything I have for it, from reading and writing to math.',
+			'title' => 'Teaching Resources by Grade, Kindergarten to Sixth Grade',
+			'desc'  => 'Find reading, writing, word study and math resources for your grade, from Kindergarten through sixth grade, made by a former classroom teacher.',
+			'in'    => array( '<a href="kindergarten">Kindergarten</a> and <a href="first-grade">first grade</a>', '<a href="second-grade-shop-by-grade-level">Second grade</a> and <a href="third-grade-shop-by-grade-level">third grade</a>', '<a href="fourth-grade-shop-by-grade-level">Fourth grade</a> and <a href="fifth-grade-shop-by-grade-level">fifth grade</a>', '<a href="sixth-grade">Sixth grade</a>' ),
+			'faq'   => array(
+				array( 'Do I need Benchmark Advance to shop here?', 'No. Many of my resources are made for Benchmark Advance, but the math, reading assessments and word study work with any curriculum. Each listing tells you.' ),
+				array( 'What if I teach a combination class?', 'The math games, reading assessments and passages come in several grades, so you can use the same routine with both groups.' ),
+			),
+		),
+		'kindergarten' => array(
+			'grade' => 1,
+			'h'     => 'Kindergarten teaching resources',
+			'p'     => 'Listening comprehension, high frequency words, early math and Benchmark Advance resources for your Kindergarten class.',
+			'title' => 'Kindergarten Teaching Resources: Reading, Writing + Math',
+			'desc'  => 'Kindergarten listening comprehension assessments, high frequency word practice, writing booklets, math task cards and Benchmark Advance slides.',
+			'in'    => array(
+				'<b>For listening comprehension:</b> <a href="diagnostic-reading-assessments">Diagnostic Assessments</a> and <a href="comprehension-checkpoints">Comprehension Checkpoints</a> you read out loud',
+				'<b>For words:</b> <a href="benchmark-high-frequency-word-practice">High Frequency Word Practice</a>',
+				'<b>For Benchmark Advance:</b> <a href="benchmark-teaching-slides">Teaching Slides</a>, <a href="benchmark-writing-booklets">Writing Booklets</a> and <a href="benchmark-planned-for-me">lesson plans</a>',
+				'<b>For math:</b> task cards for adding within 10 and teen numbers',
+			),
+			'faq'   => array(
+				array( 'How do you assess comprehension if students can&#8217;t read yet?', 'You read the passage out loud and students answer out loud or by listening. The Kindergarten assessments and Checkpoints are both set up that way.' ),
+				array( 'Do I need Benchmark Advance?', 'No. The math, reading assessments and word study work with any curriculum. The resources with Benchmark Advance in the name are made for that program.' ),
+			),
+		),
+		'first-grade' => array(
+			'grade' => 1,
+			'h'     => 'First Grade teaching resources',
+			'p'     => 'Reading, writing, word work and math for first grade, including everything I have for Benchmark Advance.',
+			'title' => 'First Grade Teaching Resources: Reading, Writing + Math',
+			'desc'  => 'First grade reading assessments, comprehension passages, word work, writing booklets, leveled math games and Benchmark Advance resources.',
+			'in'    => array(
+				'<b>For Benchmark Advance:</b> <a href="benchmark-teaching-slides">Teaching Slides</a>, <a href="benchmark-close-reading-companions">Close Reading Companions</a>, <a href="benchmark-word-work-pamphlets">Word Work Pamphlets</a> and <a href="benchmark-writing-booklets">Writing Booklets</a>',
+				'<b>For reading:</b> <a href="diagnostic-reading-assessments">Diagnostic Reading Assessments</a> and <a href="comprehension-checkpoints">Comprehension Checkpoints</a>',
+				'<b>For word work:</b> <a href="benchmark-high-frequency-word-practice">High Frequency Word Practice</a> and <a href="benchmark-hands-on-word-work">Hands-On Word Work</a>',
+				'<b>For math:</b> <a href="math-groups-made-easy">Math Groups Made Easy</a>, <a href="interactive-math-practice-quizzes">digital practice</a> and <a href="diagnostic-math-assessments">Diagnostic Math Assessments</a>',
+			),
+			'faq'   => array(
+				array( 'Do I need Benchmark Advance?', 'No. The math, reading assessments and word study work with any curriculum. The resources with Benchmark Advance in the name are made for that program.' ),
+				array( 'Where should I start with first grade math groups?', 'Math Groups Made Easy has a pack for each first grade standard, with one game at three levels and 30 task cards. You can buy one standard or the full year.' ),
+				array( 'What do you have for first grade reading intervention?', 'The Diagnostic Reading Assessments cover 17 first grade skills. Each one has a pretest, practice passages for small groups and a posttest.' ),
+				array( 'Is there a way to get everything for my grade?', 'If you teach Benchmark Advance, the <a href="/subscription/">subscription</a> opens the resource library for your grade.' ),
+			),
+		),
+		'second-grade-shop-by-grade-level' => array(
+			'grade' => 1,
+			'h'     => 'Second Grade teaching resources',
+			'p'     => 'Reading, writing, word study and math for second grade, including everything I have for Benchmark Advance.',
+			'img'   => 'block-word-of-the-day-classroom-board.jpg',
+			'alt'   => 'A Word of the Day slide for Grades 2 to 5 on a classroom board',
+			'title' => 'Second Grade Teaching Resources: Reading, Writing + Math',
+			'desc'  => 'Second grade reading assessments, word study slides, comprehension passages, writing booklets, leveled math games and Benchmark Advance resources.',
+			'in'    => array(
+				'<b>For Benchmark Advance:</b> <a href="benchmark-teaching-slides">Teaching Slides</a>, <a href="benchmark-close-reading-companions">Close Reading Companions</a>, <a href="benchmark-word-work-pamphlets">Word Work Pamphlets</a> and <a href="benchmark-writing-booklets">Writing Booklets</a>',
+				'<b>For reading:</b> <a href="diagnostic-reading-assessments">Diagnostic Reading Assessments</a> and <a href="comprehension-checkpoints">Comprehension Checkpoints</a>',
+				'<b>For word study:</b> <a href="word-of-the-day-slides">Word of the Day</a>, <a href="targeted-phonics-booklets">Phonics Booklets</a> and <a href="morpheme-workshop-morphology-routine">Morpheme Workshop</a>',
+				'<b>For math:</b> <a href="math-groups-made-easy">Math Groups Made Easy</a>, <a href="interactive-math-practice-quizzes">digital practice</a> and <a href="diagnostic-math-assessments">Diagnostic Math Assessments</a>',
+			),
+			'faq'   => array(
+				array( 'Do I need Benchmark Advance?', 'No. The math, reading assessments and word study work with any curriculum. The resources with Benchmark Advance in the name are made for that program.' ),
+				array( 'Where should I start with second grade math groups?', 'Math Groups Made Easy has a pack for each second grade standard, with one game at three levels and 30 task cards. You can buy one standard or the full year.' ),
+				array( 'What do you have for second grade reading intervention?', 'The Diagnostic Reading Assessments cover 17 second grade skills. Each one has a pretest, practice passages for small groups and a posttest.' ),
+				array( 'Is there a way to get everything for my grade?', 'If you teach Benchmark Advance, the <a href="/subscription/">subscription</a> opens the resource library for your grade.' ),
+			),
+		),
+		'third-grade-shop-by-grade-level' => array(
+			'grade' => 1,
+			'h'     => 'Third Grade teaching resources',
+			'p'     => 'Reading, writing, word study and math for third grade, including everything I have for Benchmark Advance.',
+			'img'   => 'block-third-grade-writing-rubrics.jpg',
+			'alt'   => 'Third grade writing checklists on a classroom table',
+			'title' => 'Third Grade Teaching Resources: Reading, Writing + Math',
+			'desc'  => 'Third grade reading assessments, word study, writing rubrics, comprehension passages, leveled math games and Benchmark Advance resources.',
+			'in'    => array(
+				'<b>For Benchmark Advance:</b> <a href="benchmark-teaching-slides">Teaching Slides</a>, <a href="benchmark-close-reading-companions">Close Reading Companions</a>, <a href="benchmark-word-work-pamphlets">Word Work Pamphlets</a> and <a href="benchmark-writing-booklets">Writing Booklets</a>',
+				'<b>For reading:</b> <a href="diagnostic-reading-assessments">Diagnostic Reading Assessments</a> and <a href="comprehension-checkpoints">Comprehension Checkpoints</a>',
+				'<b>For word study:</b> <a href="word-of-the-day-slides">Word of the Day</a>, <a href="targeted-phonics-booklets">Phonics Booklets</a> and <a href="morpheme-workshop-morphology-routine">Morpheme Workshop</a>',
+				'<b>For math:</b> <a href="math-groups-made-easy">Math Groups Made Easy</a>, <a href="interactive-math-practice-quizzes">digital practice</a> and <a href="diagnostic-math-assessments">Diagnostic Math Assessments</a>',
+			),
+			'faq'   => array(
+				array( 'Do I need Benchmark Advance?', 'No. The math, reading assessments and word study work with any curriculum. The resources with Benchmark Advance in the name are made for that program.' ),
+				array( 'Where should I start with third grade math groups?', 'Math Groups Made Easy has a pack for each third grade standard, with one game at three levels and 30 task cards. You can buy one standard or the full year.' ),
+				array( 'What do you have for third grade reading intervention?', 'The Diagnostic Reading Assessments cover 17 third grade skills. Each one has a pretest, practice passages for small groups and a posttest.' ),
+				array( 'Is there a way to get everything for my grade?', 'If you teach Benchmark Advance, the <a href="/subscription/">subscription</a> opens the resource library for your grade.' ),
+			),
+		),
+		'fourth-grade-shop-by-grade-level' => array(
+			'grade' => 1,
+			'h'     => 'Fourth Grade teaching resources',
+			'p'     => 'Reading, writing, word study and math for fourth grade, including everything I have for Benchmark Advance.',
+			'img'   => 'block-close-reading-companion-half-finished.jpg',
+			'alt'   => 'A fourth grade Close Reading Companion partly filled in by a student',
+			'title' => 'Fourth Grade Teaching Resources: Reading, Writing + Math',
+			'desc'  => 'Fourth grade reading assessments, word study, comprehension passages, writing booklets, leveled math games and Benchmark Advance resources.',
+			'in'    => array(
+				'<b>For Benchmark Advance:</b> <a href="benchmark-teaching-slides">Teaching Slides</a>, <a href="benchmark-close-reading-companions">Close Reading Companions</a>, <a href="benchmark-word-work-pamphlets">Word Work Pamphlets</a> and <a href="benchmark-writing-booklets">Writing Booklets</a>',
+				'<b>For reading:</b> <a href="diagnostic-reading-assessments">Diagnostic Reading Assessments</a> and <a href="comprehension-checkpoints">Comprehension Checkpoints</a>',
+				'<b>For word study:</b> <a href="word-of-the-day-slides">Word of the Day</a>, <a href="targeted-phonics-booklets">Phonics Booklets</a> and <a href="morpheme-workshop-morphology-routine">Morpheme Workshop</a>',
+				'<b>For math:</b> <a href="math-groups-made-easy">Math Groups Made Easy</a>, <a href="interactive-math-practice-quizzes">digital practice</a> and <a href="diagnostic-math-assessments">Diagnostic Math Assessments</a>',
+			),
+			'faq'   => array(
+				array( 'Do I need Benchmark Advance?', 'No. The math, reading assessments and word study work with any curriculum. The resources with Benchmark Advance in the name are made for that program.' ),
+				array( 'Where should I start with fourth grade math groups?', 'Math Groups Made Easy has a pack for each fourth grade standard, with one game at three levels and 30 task cards. You can buy one standard or the full year.' ),
+				array( 'What do you have for fourth grade reading intervention?', 'The Diagnostic Reading Assessments cover 18 fourth grade skills. Each one has a pretest, practice passages for small groups and a posttest.' ),
+				array( 'Is there a way to get everything for my grade?', 'If you teach Benchmark Advance, the <a href="/subscription/">subscription</a> opens the resource library for your grade.' ),
+			),
+		),
+		'fifth-grade-shop-by-grade-level' => array(
+			'grade' => 1,
+			'h'     => 'Fifth Grade teaching resources',
+			'p'     => 'Reading, writing, word study and math for fifth grade, including everything I have for Benchmark Advance.',
+			'img'   => 'block-famous-inventor-white-table.jpg',
+			'alt'   => 'The Famous Inventor Research Project for Grades 2 to 5 on a classroom table',
+			'title' => 'Fifth Grade Teaching Resources: Reading, Writing + Math',
+			'desc'  => 'Fifth grade reading assessments, word study, research projects, writing booklets, leveled math games and Benchmark Advance resources.',
+			'in'    => array(
+				'<b>For Benchmark Advance:</b> <a href="benchmark-teaching-slides">Teaching Slides</a>, <a href="benchmark-close-reading-companions">Close Reading Companions</a>, <a href="benchmark-word-work-pamphlets">Word Work Pamphlets</a> and <a href="benchmark-writing-booklets">Writing Booklets</a>',
+				'<b>For reading:</b> <a href="diagnostic-reading-assessments">Diagnostic Reading Assessments</a> and <a href="comprehension-checkpoints">Comprehension Checkpoints</a>',
+				'<b>For word study:</b> <a href="word-of-the-day-slides">Word of the Day</a>, <a href="targeted-phonics-booklets">Phonics Booklets</a> and <a href="morpheme-workshop-morphology-routine">Morpheme Workshop</a>',
+				'<b>For math:</b> <a href="math-groups-made-easy">Math Groups Made Easy</a>, <a href="interactive-math-practice-quizzes">digital practice</a> and <a href="diagnostic-math-assessments">Diagnostic Math Assessments</a>',
+			),
+			'faq'   => array(
+				array( 'Do I need Benchmark Advance?', 'No. The math, reading assessments and word study work with any curriculum. The resources with Benchmark Advance in the name are made for that program.' ),
+				array( 'Where should I start with fifth grade math groups?', 'Math Groups Made Easy has a pack for each fifth grade standard, with one game at three levels and 30 task cards. You can buy one standard or the full year.' ),
+				array( 'What do you have for fifth grade reading intervention?', 'The Diagnostic Reading Assessments cover 18 fifth grade skills. Each one has a pretest, practice passages for small groups and a posttest.' ),
+				array( 'Is there a way to get everything for my grade?', 'If you teach Benchmark Advance, the <a href="/subscription/">subscription</a> opens the resource library for your grade.' ),
+			),
+		),
+		'sixth-grade' => array(
+			'grade' => 1,
+			'h'     => 'Sixth Grade teaching resources',
+			'p'     => 'Reading assessments, writing and Benchmark Advance resources for sixth grade.',
+			'title' => 'Sixth Grade Teaching Resources: Reading + Writing',
+			'desc'  => 'Sixth grade reading assessments for 18 skills, comprehension checks, writing organizers and Benchmark Advance slides, lesson plans and word work.',
+			'in'    => array(
+				'<b>For reading:</b> <a href="diagnostic-reading-assessments">Diagnostic Reading Assessments</a> and <a href="comprehension-checkpoints">Comprehension Checkpoints</a>',
+				'<b>For Benchmark Advance:</b> <a href="benchmark-teaching-slides">Teaching Slides</a>, <a href="benchmark-planned-for-me">lesson plans</a>, <a href="benchmark-focus-wall-posters">Focus Wall Posters</a> and <a href="benchmark-text-dependent-questions">Text-Dependent Questions</a>',
+				'<b>For writing:</b> multi paragraph organizers with an editing checklist',
+			),
+			'faq'   => array(
+				array( 'Do I need Benchmark Advance?', 'No. The math, reading assessments and word study work with any curriculum. The resources with Benchmark Advance in the name are made for that program.' ),
+				array( 'What do you have for sixth grade reading intervention?', 'The Diagnostic Reading Assessments cover 18 sixth grade skills. Each one has a pretest, practice passages for small groups and a posttest.' ),
+				array( 'Do you have sixth grade math?', 'Not yet. The math games go from first through fifth grade.' ),
+			),
+		),
 	);
+}
+
+/** Categories Toluca has said yes to. */
+function mmsf2_cats_live() {
+	return array_keys( array_filter( mmsf2_cats(), function ( $c ) {
+		return empty( $c['draft'] );
+	} ) );
 }
