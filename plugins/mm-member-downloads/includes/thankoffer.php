@@ -232,7 +232,7 @@ add_action( 'wp_footer', function () {
 .mmto-d{margin:24px 0 50px;border-top:1px solid #e6ecea;padding-top:14px}
 .mmto-d summary{cursor:pointer;font-size:16px;color:#4d5a5a;padding:6px 0}
 .mmto-d .woocommerce-order-details__title{display:none}
-@media(max-width:767px){.mmto .woocommerce-order{padding:0 16px;box-sizing:border-box}.mmto .woocommerce-order-downloads td{text-align:left!important}.mmto .woocommerce-order-downloads .woocommerce-MyAccount-downloads-file,.mmto .woocommerce-order-downloads a.button{text-align:center!important;justify-content:center!important}.mmto-h{font-size:29px}.mmto-of{grid-template-columns:1fr}.mmto-of img{min-height:0;height:210px!important}.mmto-t{padding:24px 20px}.mmto .mmto-t h2{font-size:25px}.mmto .mmto-b{display:block}}
+@media(max-width:767px){.mmto .woocommerce-order{padding:0 16px;box-sizing:border-box}.mmto td.download-product,.mmto td.download-product *{text-align:left!important}.mmto .mm-dl-btn{text-align:center!important;justify-content:center!important}.mmto-h{font-size:29px}.mmto-of{grid-template-columns:1fr}.mmto-of img{min-height:0;height:210px!important}.mmto-t{padding:24px 20px}.mmto .mmto-t h2{font-size:25px}.mmto .mmto-b{display:block}}
 </style>
 <script>
 (function(){
