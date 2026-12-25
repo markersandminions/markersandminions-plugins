@@ -303,7 +303,6 @@ function mmsf2_cats() {
 
 		/* ---- Not only for Benchmark. 'draft' keeps a page hidden (?mm_new=1 shows it) until Toluca says yes. ---- */
 		'math-teaching-resources' => array(
-			'draft' => 1,
 			'broad' => 1,
 			'h'     => 'Math resources for small groups and centers',
 			'p'     => 'Leveled games, task cards, digital practice and quick assessments that work with any math curriculum.',
@@ -321,7 +320,6 @@ function mmsf2_cats() {
 			),
 		),
 		'literacy-teaching-resources' => array(
-			'draft' => 1,
 			'broad' => 1,
 			'h'     => 'Reading and word study resources',
 			'p'     => 'Reading assessments, phonics, morphology and read aloud lessons you can use with the curriculum you already have.',
@@ -338,7 +336,6 @@ function mmsf2_cats() {
 			),
 		),
 		'diagnostic-reading-assessments' => array(
-			'draft' => 1,
 			'h'     => 'Diagnostic Reading Assessments',
 			'p'     => 'A pretest, three practice passages and a posttest for one reading skill at a time, so you know what to teach and can see if it worked.',
 			'img'   => 'block-diagnostic-reading-assessments-desks.jpg',
@@ -355,7 +352,6 @@ function mmsf2_cats() {
 			),
 		),
 		'word-of-the-day-slides' => array(
-			'draft' => 1,
 			'h'     => 'Word of the Day word study slides',
 			'p'     => 'A 10 minute routine where your class takes one word apart each day and learns why it&#8217;s spelled that way.',
 			'img'   => 'block-word-of-the-day-classroom-board.jpg',
@@ -372,7 +368,6 @@ function mmsf2_cats() {
 			),
 		),
 		'teacher-tools' => array(
-			'draft' => 1,
 			'broad' => 1,
 			'h'     => 'Teacher tools',
 			'p'     => 'Planners, small group timers, daily review and classroom forms that help you keep the day running.',
@@ -386,7 +381,6 @@ function mmsf2_cats() {
 			),
 		),
 		'shop-by-grade-level' => array(
-			'draft' => 1,
 			'broad' => 1,
 			'h'     => 'Shop by grade',
 			'p'     => 'Pick your grade to see everything I have for it, from reading and writing to math.',
@@ -399,7 +393,6 @@ function mmsf2_cats() {
 			),
 		),
 		'kindergarten' => array(
-			'draft' => 1,
 			'grade' => 1,
 			'h'     => 'Kindergarten teaching resources',
 			'p'     => 'Listening comprehension, high frequency words, early math and Benchmark Advance resources for your Kindergarten class.',
@@ -417,7 +410,6 @@ function mmsf2_cats() {
 			),
 		),
 		'first-grade' => array(
-			'draft' => 1,
 			'grade' => 1,
 			'h'     => 'First Grade teaching resources',
 			'p'     => 'Reading, writing, word work and math for first grade, including everything I have for Benchmark Advance.',
@@ -437,7 +429,6 @@ function mmsf2_cats() {
 			),
 		),
 		'second-grade-shop-by-grade-level' => array(
-			'draft' => 1,
 			'grade' => 1,
 			'h'     => 'Second Grade teaching resources',
 			'p'     => 'Reading, writing, word study and math for second grade, including everything I have for Benchmark Advance.',
@@ -459,7 +450,6 @@ function mmsf2_cats() {
 			),
 		),
 		'third-grade-shop-by-grade-level' => array(
-			'draft' => 1,
 			'grade' => 1,
 			'h'     => 'Third Grade teaching resources',
 			'p'     => 'Reading, writing, word study and math for third grade, including everything I have for Benchmark Advance.',
@@ -481,7 +471,6 @@ function mmsf2_cats() {
 			),
 		),
 		'fourth-grade-shop-by-grade-level' => array(
-			'draft' => 1,
 			'grade' => 1,
 			'h'     => 'Fourth Grade teaching resources',
 			'p'     => 'Reading, writing, word study and math for fourth grade, including everything I have for Benchmark Advance.',
@@ -503,7 +492,6 @@ function mmsf2_cats() {
 			),
 		),
 		'fifth-grade-shop-by-grade-level' => array(
-			'draft' => 1,
 			'grade' => 1,
 			'h'     => 'Fifth Grade teaching resources',
 			'p'     => 'Reading, writing, word study and math for fifth grade, including everything I have for Benchmark Advance.',
@@ -525,7 +513,6 @@ function mmsf2_cats() {
 			),
 		),
 		'sixth-grade' => array(
-			'draft' => 1,
 			'grade' => 1,
 			'h'     => 'Sixth Grade teaching resources',
 			'p'     => 'Reading assessments, writing and Benchmark Advance resources for sixth grade.',
