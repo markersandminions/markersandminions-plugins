@@ -232,7 +232,7 @@ add_action( 'wp_footer', function () {
 .mmto-d{margin:24px 0 50px;border-top:1px solid #e6ecea;padding-top:14px}
 .mmto-d summary{cursor:pointer;font-size:16px;color:#4d5a5a;padding:6px 0}
 .mmto-d .woocommerce-order-details__title{display:none}
-@media(max-width:767px){.mmto-h{font-size:29px}.mmto-of{grid-template-columns:1fr}.mmto-of img{min-height:0;height:210px!important}.mmto-t{padding:24px 20px}.mmto .mmto-t h2{font-size:25px}.mmto .mmto-b{display:block}}
+@media(max-width:767px){.mmto .woocommerce-order{padding:0 16px;box-sizing:border-box}.mmto .woocommerce-order-downloads td{text-align:left!important}.mmto .woocommerce-order-downloads .woocommerce-MyAccount-downloads-file,.mmto .woocommerce-order-downloads a.button{text-align:center!important;justify-content:center!important}.mmto-h{font-size:29px}.mmto-of{grid-template-columns:1fr}.mmto-of img{min-height:0;height:210px!important}.mmto-t{padding:24px 20px}.mmto .mmto-t h2{font-size:25px}.mmto .mmto-b{display:block}}
 </style>
 <script>
 (function(){
@@ -251,11 +251,12 @@ add_action( 'wp_footer', function () {
 	<?php
 }, 30 );
 
-/* Test site only: never let a test order reach Kit. */
+/* Test site only: never let a test order reach Kit, or Toluca's phone. The copy has the live store's app connection and
+ * order numbers, so on Dec 25 2026 practice orders buzzed her phone as if they were real orders from Dec 10. */
 add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 	$host = (string) wp_parse_url( $url, PHP_URL_HOST );
-	if ( false !== strpos( (string) wp_parse_url( home_url(), PHP_URL_HOST ), 'staging' ) && preg_match( '/(^|\.)(kit|convertkit)\.com$/i', $host ) ) {
-		return new WP_Error( 'mm_staging', 'Kit is blocked on the test site.' );
+	if ( false !== strpos( (string) wp_parse_url( home_url(), PHP_URL_HOST ), 'staging' ) && preg_match( '/(^|\.)(kit|convertkit|wordpress|jetpack|wp)\.com$/i', $host ) ) {
+		return new WP_Error( 'mm_staging', 'Blocked on the test site.' );
 	}
 	return $pre;
 }, 5, 3 );
@@ -264,6 +265,9 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 add_action( 'template_redirect', function () {
 	if ( empty( $_GET['mm_ty_test'] ) || false === strpos( (string) wp_parse_url( home_url(), PHP_URL_HOST ), 'staging' ) ) { // phpcs:ignore
 		return;
+	}
+	if ( ! get_option( 'mm_practice_orders' ) ) {
+		wp_die( 'Practice orders are off, because they can send alerts to the phone app.' );
 	}
 	$pid = absint( $_GET['mm_ty_test'] ); // phpcs:ignore
 	$ok  = false;
