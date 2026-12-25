@@ -304,15 +304,16 @@ function mmsf2_cats() {
 		/* ---- Not only for Benchmark. 'draft' keeps a page hidden (?mm_new=1 shows it) until Toluca says yes. ---- */
 		'math-teaching-resources' => array(
 			'draft' => 1,
+			'broad' => 1,
 			'h'     => 'Math resources for small groups and centers',
-			'p'     => 'Leveled games, task cards, digital practice and quick assessments, all organized by standard so they work with any math curriculum.',
-			'img'   => 'math-groups-table-supplies.jpg',
-			'alt'   => 'Leveled math games and task cards on a teacher table',
-			'title' => 'Math Centers, Games + Task Cards by Standard, {g}',
+			'p'     => 'Leveled games, task cards, digital practice and quick assessments that work with any math curriculum.',
+			'img'   => 'block-math-groups-area-bump.jpg',
+			'alt'   => 'The Area Bump math game with game cards and counters on student desks',
+			'title' => 'Math Centers, Games + Task Cards by Standard',
 			'desc'  => 'Leveled math games, task cards, digital practice and pretests for small groups and centers. Organized by standard for any elementary math curriculum.',
 			'in'    => array( '<a href="math-groups-made-easy">Math Groups Made Easy</a>: one game at three levels and 30 task cards for each standard', '<a href="interactive-math-practice-quizzes">Interactive Math Practice</a>: digital slides and quizzes by standard', '<a href="diagnostic-math-assessments">Diagnostic Math Assessments</a>: three question pretests and posttests for grouping', '<a href="math-daily-spiral-review">Math Daily Spiral Review</a>: five questions a day on your board' ),
 			'faq'   => array(
-				array( 'Do I need a certain math curriculum?', 'No. Everything is organized by standard or by concept, so you can match it to whatever you&#8217;re teaching.' ),
+				array( 'Do I need a certain math curriculum?', 'No. The games, task cards and digital practice are organized by standard, and the assessments go by concept, so you can match them to whatever you&#8217;re teaching.' ),
 				array( 'What should I use for math groups?', 'Start with Math Groups Made Easy. Every group plays the same game at the level they need, so you only teach the directions once, and you get task cards for the group at your table.' ),
 				array( 'How do I decide who goes in each group?', 'The Diagnostic Math Assessments have three questions for each concept, from the simplest to the hardest. Give one before you start a new concept, then use the grouping guide.' ),
 				array( 'Which grades are the math games for?', 'Math Groups Made Easy is for first through fifth grade, with a pack for each standard.' ),
@@ -321,6 +322,7 @@ function mmsf2_cats() {
 		),
 		'literacy-teaching-resources' => array(
 			'draft' => 1,
+			'broad' => 1,
 			'h'     => 'Reading and word study resources',
 			'p'     => 'Reading assessments, phonics, morphology and read aloud lessons you can use with the curriculum you already have.',
 			'img'   => 'targeted-phonics-booklets-blue-table.jpg',
@@ -371,6 +373,7 @@ function mmsf2_cats() {
 		),
 		'teacher-tools' => array(
 			'draft' => 1,
+			'broad' => 1,
 			'h'     => 'Teacher tools',
 			'p'     => 'Planners, small group timers, daily review and classroom forms that help you keep the day running.',
 			'title' => 'Teacher Tools: Planners, Timers + Classroom Forms',
@@ -384,6 +387,7 @@ function mmsf2_cats() {
 		),
 		'shop-by-grade-level' => array(
 			'draft' => 1,
+			'broad' => 1,
 			'h'     => 'Shop by grade',
 			'p'     => 'Pick your grade to see everything I have for it, from reading and writing to math.',
 			'title' => 'Teaching Resources by Grade, Kindergarten to Sixth Grade',
@@ -459,8 +463,8 @@ function mmsf2_cats() {
 			'grade' => 1,
 			'h'     => 'Third Grade teaching resources',
 			'p'     => 'Reading, writing, word study and math for third grade, including everything I have for Benchmark Advance.',
-			'img'   => 'block-math-groups-area-bump.jpg',
-			'alt'   => 'A third grade area game from Math Groups Made Easy',
+			'img'   => 'third-grade-writing-rubrics.jpg',
+			'alt'   => 'Third grade writing checklists on a classroom table',
 			'title' => 'Third Grade Teaching Resources: Reading, Writing + Math',
 			'desc'  => 'Third grade reading assessments, word study, writing rubrics, comprehension passages, leveled math games and Benchmark Advance resources.',
 			'in'    => array(

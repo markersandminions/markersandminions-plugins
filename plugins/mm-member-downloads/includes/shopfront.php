@@ -323,7 +323,7 @@ add_action( 'wp_footer', function () {
 		return;
 	}
 	$c = $all[ $term->slug ];
-	$h = '<div class="mx mxs mxs-more"><section><div class="w"><div><h2>What you&#8217;ll get</h2><ul>';
+	$h = '<div class="mx mxs mxs-more"><section><div class="w"><div><h2>' . ( empty( $c['broad'] ) && empty( $c['grade'] ) ? 'What you&#8217;ll get' : 'What you&#8217;ll find here' ) . '</h2><ul>';
 	foreach ( $c['in'] as $li ) {
 		$h .= '<li>' . mmsf2_links( $li ) . '</li>';
 	}

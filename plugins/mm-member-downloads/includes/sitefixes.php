@@ -106,7 +106,10 @@ add_action( 'wp_head', function () {
 /* ---- 5. Math games page footer ---------------------------------------------- */
 
 function mmsf_is_math_page() {
-	return is_page( 'math-groups-made-easy' );
+	if ( is_page( 'math-groups-made-easy' ) ) {
+		return true;
+	}
+	return function_exists( 'is_product_category' ) && is_product_category( 'math-teaching-resources' ) && mmsf2_term_on( get_queried_object() );
 }
 
 function mmsf_math_footer_card() {
