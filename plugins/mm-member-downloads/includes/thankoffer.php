@@ -241,3 +241,12 @@ add_action( 'wp_footer', function () {
 </script>
 	<?php
 }, 30 );
+
+/* Test site only: never let a test order reach Kit. */
+add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
+	$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+	if ( false !== strpos( (string) wp_parse_url( home_url(), PHP_URL_HOST ), 'staging' ) && preg_match( '/(^|\.)(kit|convertkit)\.com$/i', $host ) ) {
+		return new WP_Error( 'mm_staging', 'Kit is blocked on the test site.' );
+	}
+	return $pre;
+}, 5, 3 );
