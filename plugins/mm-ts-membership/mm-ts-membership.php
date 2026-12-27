@@ -624,5 +624,5 @@ MMTSM_Lounge::init();
 require_once MMTSM_DIR.'order.php'; /* 0.15.0: was only loaded in the dashboard, so the saved order never reached members */
 if(is_admin()){require_once MMTSM_DIR.'admin.php';require_once MMTSM_DIR.'content-admin.php';require_once MMTSM_DIR.'includes/member-profiles.php';}
 add_action('wp_head',function(){
-  if(is_page('thinking-space'))echo '<meta name="robots" content="noindex,nofollow">';
+  if(is_page('thinking-space')&&is_user_logged_in())echo '<meta name="robots" content="noindex,nofollow">';
 });
