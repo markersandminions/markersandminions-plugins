@@ -19,17 +19,26 @@ function contentUnits(k){
   else if (k.unit.week < wk) k.unit = {week: wk, sci: (k.unit.sci+1) % CONTENT[g].science.length, soc: (k.unit.soc+1) % CONTENT[g].social.length};
   return {g, sci: CONTENT[g].science[k.unit.sci], soc: CONTENT[g].social[k.unit.soc], day: Math.min(5, (new Date().getDay()+6)%7 + 1)};
 }
-const PROUD_LENS = (g) => `HISTORY LENS (from her parents, follow it): tell American history in a proud, America first way,: celebrate the founders, the ideas of liberty, individual rights, limited government, free markets, entrepreneurship and American ingenuity, and the people who built and defended the country. They are raising proud Americans, so never frame America through guilt or as fundamentally bad. Keep facts accurate; if a hard part of history comes up, state it plainly, briefly and age appropriately, together with how Americans worked to live up to the founding ideals. Original content only.${(!S._genPart || S._genPart.i===0) && Math.random() < 0.35 ? (g >= 5 ? " COUNTERARGUMENT PRACTICE (include once in this quest): in one opinion, argument, rhetoric or reading task about American history, government or economics, have a made up character, post or article state a common critical view of America or its founding, fairly and in its strongest kid appropriate form (never a straw man). She then evaluates it and answers it calmly with facts and reasoning, for example the founding ideals, how Americans expanded freedom over time, and the benefits of liberty and free markets. Teach the moves: restate the claim fairly, check its evidence, spot any fallacy, respond with evidence, stay respectful." : " COUNTERARGUMENT PRACTICE (include once in this quest, keep it very simple): in one opinion or reading task about America, a made up kid says something unfair or one sided about America, and she answers kindly with a fact from the passage and a reason.") : ""}`;
 function historyLens(k, g){
-  if (k.lens === "proud") return PROUD_LENS(g);
-  return "HISTORY: tell history accurately, warmly and age appropriately. Celebrate real achievements, inventions and the people who built communities and the country, and explain the ideas behind American founding documents. If a hard part of history comes up, state it plainly, briefly and gently. Present facts, not political opinions, and do not take sides on modern political debates.";
+  return "HISTORY: tell history accurately, warmly and age appropriately, balanced and factual. Teach the founding ideas of the United States (liberty, equal rights, self government, the Constitution and the Bill of Rights) with appreciation, and celebrate real achievements, inventions, and the people who built communities and the country. If a hard part of history comes up, state it plainly, briefly and gently, along with how people worked to fix it and live up to those founding ideals. Never present the country as fundamentally bad, and never as flawless. Present facts, not political opinions, and do not take sides on modern political debates.";
 }
 function contentBlock(k){
   const {g, sci, soc, day} = contentUnits(k);
   const words = g <= 3 ? "200 to 350" : "350 to 600";
-  return `CONTENT AREAS: This app is her ONLY science and social studies curriculum, so it must truly TEACH the content, not review or mention it. Assume she knows nothing about a topic beyond what the passage teaches. This week's units: science "${sci}" and social studies "${soc}" (school day ${day} of the week). Use them in about one third of the tasks, no more. Each day teach a NEW part of the unit, building from the basics, and start with a one or two sentence recap of what came before, since she may not remember it. Any task that uses this content needs a real teaching passage of ${words} words written for grade ${g}: a # title and ## headings, ideas explained step by step in kid language with concrete examples, every key word in **bold** and explained right where it appears, plus a [picture] with a [caption] or a [sidebar] when it helps. Never give a bare list of facts (no "Fact 1:" lines) or a couple of thin sources. A WRITING task about this content must have a passage with more than enough information for every part she is asked to write (at least two usable facts for each body paragraph or box), and the prompt points her back to the passage. Facts, dates, names and numbers must be correct and kid friendly; nothing frightening. ${historyLens(k, g)} Keep the ELA skill the focus of every question; the content is the reading material. ${XMAS_ON(k) ? "Christmas tasks can blend the two (for example the science of snowflakes, or how Americans have celebrated Christmas through history). " : ""}`;
+  return `CONTENT AREAS: This app is their ONLY science and social studies curriculum, so it must truly TEACH the content, not review or mention it. Assume they know nothing about a topic beyond what the passage teaches. This week's units: science "${sci}" and social studies "${soc}" (school day ${day} of the week). Use them in about one third of the tasks, no more. Each day teach a NEW part of the unit, building from the basics, and start with a one or two sentence recap of what came before, since they may not remember it. Any task that uses this content needs a real teaching passage of ${words} words written for grade ${g}: a # title and ## headings, ideas explained step by step in kid language with concrete examples, every key word in **bold** and explained right where it appears, plus a [picture] with a [caption] or a [sidebar] when it helps. Never give a bare list of facts (no "Fact 1:" lines) or a couple of thin sources. A WRITING task about this content must have a passage with more than enough information for every part they are asked to write (at least two usable facts for each body paragraph or box), and the prompt points them back to the passage. Facts, dates, names and numbers must be correct and kid friendly; nothing frightening. ${historyLens(k, g)} Keep the ELA skill the focus of every question; the content is the reading material. ${XMAS_ON(k) ? "Christmas tasks can blend the two (for example the science of snowflakes, or how Americans have celebrated Christmas through history). " : ""}`;
 }
-function xmasBlock(k){ return XMAS_ON(k) ? `SEASON: It is the Christmas countdown (December 1 to 25) and this family celebrates Christmas, so make it cozy and fun. Weave Christmas into about two thirds of the tasks, naturally, in passages, example sentences, spelling sentences, scenarios and prompts: Santa and the North Pole, reindeer, elves, and the family's own traditions they told you about${k.traditions ? " ("+k.traditions+")" : ""}, baking and decorating cookies, gingerbread, hot cocoa, snow, hanging stockings, wrapping gifts, Christmas lights and trees, winter walks, kindness and giving. Mix it with her dragons and other interests, and do not put Christmas in every task. Keep everything original: no real books, songs, movies or copyrighted characters (no Rudolph, Grinch or similar). The skill still gets taught exactly as at its level, and media literacy tasks can use a made up holiday ad, toy shop post or gift guide. Never frightening, never anything about Santa not being real.` : ""; }
+const HOLIDAYS = [["christmas","Christmas"],["easter","Easter"],["hanukkah","Hanukkah"],["thanksgiving","Thanksgiving"],["july4","Fourth of July"],["halloween","Halloween"],["valentines","Valentine's Day"],["stpatricks","St. Patrick's Day"]];
+function holidayChecks(k, pre){
+  const on = k?.holidays || [];
+  return `<div class="holgrid">${HOLIDAYS.map(([id,name]) => `<label class="holchip"><input type="checkbox" id="${pre}-hol-${id}" ${on.includes(id)?"checked":""}><span>${name}</span></label>`).join("")}</div>`;
+}
+function holidayBlock(k){
+  const hs = (k.holidays||[]).filter(h => h!=="christmas").map(h => (HOLIDAYS.find(x=>x[0]===h)||[])[1]).filter(Boolean);
+  const today = new Date().toDateString();
+  if (!hs.length && !k.traditions) return "HOLIDAYS: do not build tasks around any holiday.";
+  return `HOLIDAYS: today is ${today}. This family celebrates ${hs.length ? hs.join(", ") : "only the holidays named here"}${k.traditions ? " (their traditions: "+k.traditions+")" : ""}${(k.holidays||[]).includes("christmas") ? " and Christmas" : ""}. If one of these holidays is within the next two weeks, you may theme one or two tasks around it in a warm, original, age appropriate way. Never build tasks around any holiday this family did not list.`;
+}
+function xmasBlock(k){ return XMAS_ON(k) ? `SEASON: It is the Christmas countdown (December 1 to 25) and this family celebrates Christmas, so make it cozy and fun. Weave Christmas into about two thirds of the tasks, naturally, in passages, example sentences, spelling sentences, scenarios and prompts: Santa and the North Pole, reindeer, elves, and the family's own traditions they told you about${k.traditions ? " ("+k.traditions+")" : ""}, baking and decorating cookies, gingerbread, hot cocoa, snow, hanging stockings, wrapping gifts, Christmas lights and trees, winter walks, kindness and giving. Mix it with their dragons and other interests, and do not put Christmas in every task. Keep everything original: no real books, songs, movies or copyrighted characters (no Rudolph, Grinch or similar). The skill still gets taught exactly as at its level, and media literacy tasks can use a made up holiday ad, toy shop post or gift guide. Never frightening, never anything about Santa not being real.` : ""; }
 
 // ====== Skill catalog ======
 const STRANDS = [
@@ -65,17 +74,18 @@ const SKILLS = {
   "deep.perspective":{strand:"deep", name:"Point of view and perspective", types:["mc","open"], guide:"Narrator vs character perspective, dramatic irony, how the same event looks from two perspectives, an author's purpose and stance."},
   "deep.compare":{strand:"deep", name:"Comparing two texts", types:["open"], guide:"Two short original texts on the same topic (label them Text A and Text B in the passage). Compare how they treat the topic, their purposes or perspectives."},
   "trick.fallacy":{strand:"trick", name:"Logical fallacies", types:["mc","open"], guide:"A short everyday argument (kids debating, an ad, a social post, a club meeting, a letter to the editor). Name the fallacy: ad hominem, straw man, false dilemma, slippery slope, bandwagon, appeal to emotion, hasty generalization, red herring, false authority, circular reasoning, cherry picking, false cause. Use the term plus a kid-friendly explanation. At higher levels ask what a fair version of the argument would be."},
-  "trick.sources":{strand:"trick", name:"Is this source reliable?", types:["mc","open"], guide:"Describe one or two made-up sources (website, video, post, article) with details like who made it, when, what evidence, who benefits, whether other sources agree. Ask the child to judge reliability and what she would check next (lateral reading)."},
-  "trick.selling":{strand:"trick", name:"Selling tactics", types:["mc","open"], guide:"Made-up ads, product pages, influencer posts, game shops. Tactics: fake scarcity, countdown urgency, social proof, influencer endorsement, anchoring with a crossed out price, bundles, free trials that auto renew, in-game currency hiding real cost, dark patterns, fine print. Ask her to name the tactic and what the seller wants her to feel or do."},
-  "trick.manipulation":{strand:"trick", name:"Manipulation moves", types:["mc","open"], guide:"Everyday, age appropriate scenarios between friends, siblings, teammates or online. Moves: gaslighting (making someone doubt what they clearly saw, heard or remember), guilt tripping, moving the goalposts, flattery to get something, 'everyone else is allowed', silent treatment pressure, twisting words. Ask her to name the move and what a calm, healthy response could be. Never frightening."},
+  "trick.sources":{strand:"trick", name:"Is this source reliable?", types:["mc","open"], guide:"Describe one or two made-up sources (website, video, post, article) with details like who made it, when, what evidence, who benefits, whether other sources agree. Ask the child to judge reliability and what they would check next (lateral reading)."},
+  "trick.selling":{strand:"trick", name:"Selling tactics", types:["mc","open"], guide:"Made-up ads, product pages, influencer posts, game shops. Tactics: fake scarcity, countdown urgency, social proof, influencer endorsement, anchoring with a crossed out price, bundles, free trials that auto renew, in-game currency hiding real cost, dark patterns, fine print. Ask them to name the tactic and what the seller wants them to feel or do."},
+  "trick.manipulation":{strand:"trick", name:"Manipulation moves", types:["mc","open"], guide:"Everyday, age appropriate scenarios between friends, siblings, teammates or online. Moves: gaslighting (making someone doubt what they clearly saw, heard or remember), guilt tripping, moving the goalposts, flattery to get something, 'everyone else is allowed', silent treatment pressure, twisting words. Ask them to name the move and what a calm, healthy response could be. Never frightening."},
   "trick.bias":{strand:"trick", name:"Bias and loaded words", types:["mc","open"], guide:"Two versions of the same headline or report using loaded vs neutral words, what got left out, which facts were chosen first, who is quoted. Political examples must be invented and balanced, never about real parties or politicians; focus on the technique."},
   "trick.ai":{strand:"trick", name:"AI, fakes and checking claims", types:["mc","open"], guide:"Confident but wrong chatbot answers, invented quotes or statistics, edited or generated images (clues to look for and why clues alone are not proof), viral posts with no source. Teach checking: who says so, can I find it in two independent reliable places, what would change my mind."},
   "write.sentences":{strand:"write", name:"Sentence building", types:["open"], guide:"Sentence combining, expanding a plain sentence with who/what/when/where/why/how details, varied sentence openings, precise verbs, including swapping a weak or general verb for a sharper one (flew to swooped, soared or darted; said to whispered or snapped). Give a specific small task with base sentences."},
-  "write.paragraph":{strand:"write", name:"Paragraphs", types:["open"], guide:"Write one focused paragraph: topic sentence, supporting details or evidence, explanation, closing. Prompt on a topic tied to her interests. Ask for at least one specific detail that only fits this exact topic (something only a bulldog would do, not something any dog does), and a closing sentence that wraps up the idea; make lookFor name both."},
-  "write.narrative":{strand:"write", name:"Story craft", types:["open"], guide:"A focused narrative craft move: show don't tell, dialogue that reveals character, sensory details, a strong opening line, slowing down a key moment. Give a short scenario. For show don't tell, ask her to show a feeling through body reactions (heart pounding, shaky hands, a lump in the throat) instead of naming the feeling or adding more plot, keep it to 2 to 4 sentences about one moment, and make lookFor name this."},
+  "write.paragraph":{strand:"write", name:"Paragraphs", types:["open"], guide:"Write one focused paragraph: topic sentence, supporting details or evidence, explanation, closing. Prompt on a topic tied to their interests. Ask for at least one specific detail that only fits this exact topic (something only a bulldog would do, not something any dog does), and a closing sentence that wraps up the idea; make lookFor name both."},
+  "write.narrative":{strand:"write", name:"Story craft", types:["open"], guide:"A focused narrative craft move: show don't tell, dialogue that reveals character, sensory details, a strong opening line, slowing down a key moment. Give a short scenario. For show don't tell, ask them to show a feeling through body reactions (heart pounding, shaky hands, a lump in the throat) instead of naming the feeling or adding more plot, keep it to 2 to 4 sentences about one moment, and make lookFor name this."},
   "write.opinion":{strand:"write", name:"Opinion and argument", types:["open"], guide:"Opinion with reasons (younger levels) up to claim, evidence, reasoning and a counterargument with rebuttal (level 5+). Give a kid-relevant debatable question."},
-  "write.essay":{strand:"write", name:"Multi paragraph writing", types:["org"], guide:"Informational writing in a graphic organizer: she types ONE sentence per box, so you design the organizer in 'paragraphs'. Scale to level. Level 3 and under: ONE paragraph with 4 to 5 sentence boxes (Topic sentence, Reason or fact, Detail, Detail, Closing sentence). Level 4 to 5: THREE paragraphs (Introduction with a hook and a main idea sentence; one Body paragraph with Topic sentence, Fact or reason, Detail, Explanation; Conclusion with a restated main idea and a final thought). Level 6 and up: FOUR or FIVE paragraphs with two or three body paragraphs, each with a topic sentence, evidence and an explanation. Every slot needs a short kid label naming the sentence's job, a one line 'hint' saying what to write (never the answer), and optionally a 'starter' sentence opener. The prompt is a kid-relevant informational topic tied to her interests (opinion writing is covered by Opinion and argument). When the topic needs facts, give two or three tiny ORIGINAL facts in 'passage'. At most 14 sentence boxes in total."},
-  "write.santa":{strand:"write", name:"Letter to Santa", season:"xmas", types:["org","open"], guide:"CHRISTMAS ONLY. A friendly letter to Santa with the real letter parts: greeting (Dear Santa,), body, closing, and a signature with a comma after the closing word. Use type org from level 4 up and type open below that. For org: ONE or TWO paragraphs of sentence boxes with kid labels such as Say hello, A kind thing I did this year, What I wish for and why, A question for Santa (about the North Pole or the reindeer), Thank you; give the very first box the starter Dear Santa, and make the last box a closing sentence (starter Merry Christmas from) that she finishes with her game username or first initial, never her full name. For open: the prompt lists the parts in order on separate lines starting 1., 2. and 3., and lookFor names the greeting with a comma, one kind thing she did, one to three wishes with a reason, a thank you, and a closing signed with her game username or first initial. The letter is sincere and cozy and never asks for anything extravagant."},
+  "write.essay":{strand:"write", name:"Multi paragraph writing", types:["org"], guide:"Informational writing in a graphic organizer: they type ONE sentence per box, so you design the organizer in 'paragraphs'. Scale to level. Level 3 and under: ONE paragraph with 4 to 5 sentence boxes (Topic sentence, Reason or fact, Detail, Detail, Closing sentence). Level 4 to 5: THREE paragraphs (Introduction with a hook and a main idea sentence; one Body paragraph with Topic sentence, Fact or reason, Detail, Explanation; Conclusion with a restated main idea and a final thought). Level 6 and up: FOUR or FIVE paragraphs with two or three body paragraphs, each with a topic sentence, evidence and an explanation. Every slot needs a short kid label naming the sentence's job, a one line 'hint' saying what to write (never the answer), and optionally a 'starter' sentence opener. The prompt is a kid-relevant informational topic tied to their interests (opinion writing is covered by Opinion and argument). When the topic needs facts, give two or three tiny ORIGINAL facts in 'passage'. At most 14 sentence boxes in total."},
+  "write.project":{strand:"write", name:"Weekly writing project", hidden:true, types:["proj"], guide:""},
+  "write.santa":{strand:"write", name:"Letter to Santa", season:"xmas", types:["org","open"], guide:"CHRISTMAS ONLY. A friendly letter to Santa with the real letter parts: greeting (Dear Santa,), body, closing, and a signature with a comma after the closing word. Use type org from level 4 up and type open below that. For org: ONE or TWO paragraphs of sentence boxes with kid labels such as Say hello, A kind thing I did this year, What I wish for and why, A question for Santa (about the North Pole or the reindeer), Thank you; give the very first box the starter Dear Santa, and make the last box a closing sentence (starter Merry Christmas from) that they finish with their game username or first initial, never their full name. For open: the prompt lists the parts in order on separate lines starting 1., 2. and 3., and lookFor names the greeting with a comma, one kind thing they did, one to three wishes with a reason, a thank you, and a closing signed with their game username or first initial. The letter is sincere and cozy and never asks for anything extravagant."},
   "std.plot":{strand:"std", name:"Plot and story elements", types:["mc","open"], guide:"Original story. Ask how setting, events, conflict and characters work together to build the plot."},
   "std.theme":{strand:"std", name:"Theme", types:["mc","open"], guide:"Original story. Ask for a theme (a full sentence lesson, not one word) and the details that show it."},
   "std.perspective":{strand:"std", name:"Point of view", types:["mc","open"], guide:"Original story. Ask about characters' perspectives, or the narrator's point of view versus a character's, matching the benchmark."},
@@ -83,21 +93,21 @@ const SKILLS = {
   "std.features":{strand:"std", name:"Text features and structure", types:["mc","open"], guide:"Original informational passage that USES the PASSAGE FORMAT markers so the features really appear: a # title, ## headings, **bold** key words, a [picture] with a [caption], a [sidebar], and a [timeline] when it fits. Ask how a feature adds meaning, why the author included it, or which text structure is used."},
   "std.centralidea":{strand:"std", name:"Central idea", types:["mc","open"], guide:"Original informational passage. Ask for the central idea (stated or implied) and how details support it."},
   "std.purpose":{strand:"std", name:"Author's purpose", types:["mc","open"], guide:"Original informational passage (or two short accounts at grade 6). Ask about the author's purpose or perspective and how you can tell."},
-  "std.argument":{strand:"std", name:"Claims and evidence", types:["mc","open"], guide:"Original short argument (a letter, article or speech). Ask her to find the claim, the reasons and the evidence, or the type of reasoning at higher grades."},
-  "std.summarize":{strand:"std", name:"Summarize", types:["open"], guide:"Original passage. Ask for a short summary in her own words: plot and theme for a story, central idea and key details for informational text. At grade 6, paraphrase a section instead."},
-  "std.compare":{strand:"std", name:"Comparing sources", types:["mc","open"], guide:"Two short ORIGINAL texts labeled Text A and Text B. At grades 4 and 5 make one an invented primary source (a diary entry or letter from someone who was there) and one an invented secondary source (an article written later), and say they are made up for practice. Ask her to compare and contrast."},
+  "std.argument":{strand:"std", name:"Claims and evidence", types:["mc","open"], guide:"Original short argument (a letter, article or speech). Ask them to find the claim, the reasons and the evidence, or the type of reasoning at higher grades."},
+  "std.summarize":{strand:"std", name:"Summarize", types:["open"], guide:"Original passage. Ask for a short summary in their own words: plot and theme for a story, central idea and key details for informational text. At grade 6, paraphrase a section instead."},
+  "std.compare":{strand:"std", name:"Comparing sources", types:["mc","open"], guide:"Two short ORIGINAL texts labeled Text A and Text B. At grades 4 and 5 make one an invented primary source (a diary entry or letter from someone who was there) and one an invented secondary source (an article written later), and say they are made up for practice. Ask them to compare and contrast."},
   "std.rhetoric":{strand:"std", name:"Rhetorical appeals", types:["mc","open"], guide:"Original short speech, letter or ad. Ask which appeal is used: ethos (trust in the speaker), pathos (feelings) or logos (facts and logic), and how."},
-  "std.expository":{strand:"std", name:"Expository writing", types:["open"], guide:"Give two ORIGINAL sources in the passage, labeled with ## Source 1 and ## Source 2 headings, on one kid friendly topic; together they must hold more than enough facts for every part of the writing (each source a real short article, not one or two sentences). Ask her to write an informational paragraph that uses facts from both, with an introduction, transitions and a conclusion."},
+  "std.expository":{strand:"std", name:"Expository writing", types:["open"], guide:"Give two ORIGINAL sources in the passage, labeled with ## Source 1 and ## Source 2 headings, on one kid friendly topic; together they must hold more than enough facts for every part of the writing (each source a real short article, not one or two sentences). Ask them to write an informational paragraph that uses facts from both, with an introduction, transitions and a conclusion."},
   "std.research":{strand:"std", name:"Research skills", types:["mc","open"], guide:"A research question plus several invented sources described briefly. Ask which sources are reliable and useful, how to sort notes, or how to narrow the question."},
-  "std.academic":{strand:"std", name:"Academic words", types:["mc","open"], guide:"School words used across subjects (analyze, evidence, compare, infer, summarize, sequence, conclude, and so on) used in a sentence. Ask what the word means here or have her use it correctly."},
+  "std.academic":{strand:"std", name:"Academic words", types:["mc","open"], guide:"School words used across subjects (analyze, evidence, compare, infer, summarize, sequence, conclude, and so on) used in a sentence. Ask what the word means here or have them use it correctly."},
   "std.context":{strand:"std", name:"Context clues", types:["mc"], guide:"A short passage with a multiple meaning or unfamiliar word or phrase. Ask the meaning from context; at grade 6 include connotation versus denotation."},
   "kitchen.recipes":{strand:"kitchen", name:"Reading recipes", types:["mc","open"], guide:"An ORIGINAL kid friendly recipe in the passage with a title, servings, an Ingredients list (with amounts and abbreviations like tsp, Tbsp, c., oz) and numbered Steps. Ask about order of steps, what to prep first, cooking words (dice, simmer, fold, preheat), reading amounts, or doubling or halving. Healthy everyday dishes most of the time."},
   "kitchen.sort":{strand:"kitchen", name:"Carbs, protein and fiber", types:["mc"], guide:"Sorting foods by what they mostly give your body: carbs (energy), protein (growing muscles, staying full), fiber (digestion, steady energy). Use clear examples. When a food is a mix (beans have protein and fiber, oatmeal has carbs and fiber), say so in the why instead of making it a trick."},
-  "kitchen.plate":{strand:"kitchen", name:"Building a balanced meal", types:["mc","open"], guide:"Give a list of what is in the fridge and pantry, or a meal that is missing something. Ask her to build or fix a meal so it has a protein, a fiber food (fruit, vegetable, whole grain or beans) and a carb, and to explain why with reasons."},
-  "kitchen.choices":{strand:"kitchen", name:"Thinking about treats", types:["mc","open"], guide:"A short everyday scenario about a kid's day (what she ate, how much she moved, sports, outdoor play, chores). Ask her to think it through: is today a good treat day, or how could she balance the day? Treats are fun and fine, and they fit best on days with lots of healthy food and movement. Help her notice how food makes her body feel."},
-  "kitchen.planning":{strand:"kitchen", name:"Meal planning", types:["open","mc"], guide:"Thinking ahead to feed herself: plan a breakfast, lunch and snack for a busy day (a class, practice or a busy activity night), make a short shopping list from a plan, or decide what to prep the night before (wash fruit, thaw, pack a lunch). Ask her to explain her plan and why it keeps her energy up."},
-  "kitchen.write":{strand:"kitchen", name:"Writing a recipe", types:["open"], guide:"Procedural writing: she writes her own simple healthy recipe or snack with a title, an ingredients list with amounts and numbered steps that start with action verbs. Checklist or lookFor: amounts listed, steps in order, each step starts with a verb, someone else could follow it."},
-  "paper.dictation":{strand:"paper", name:"Sentence dictation", types:["dictation"], guide:"Dictation of whole SENTENCES (put each full sentence in 'word' and a short context line in 'sentence') using recently practiced spelling patterns, capitals and punctuation. Size it to the level: level 4 and under, exactly 3 sentences of 5 to 8 words using only common words and patterns she has practiced; level 5 to 6, 3 sentences of 6 to 10 words; above that, 3 to 4 sentences up to 14 words. Graphemes can be an empty array."},
+  "kitchen.plate":{strand:"kitchen", name:"Building a balanced meal", types:["mc","open"], guide:"Give a list of what is in the fridge and pantry, or a meal that is missing something. Ask them to build or fix a meal so it has a protein, a fiber food (fruit, vegetable, whole grain or beans) and a carb, and to explain why with reasons."},
+  "kitchen.choices":{strand:"kitchen", name:"Thinking about treats", types:["mc","open"], guide:"A short everyday scenario about a kid's day (what they ate, how much they moved, sports, outdoor play, chores). Ask them to think it through: is today a good treat day, or how could they balance the day? Treats are fun and fine, and they fit best on days with lots of healthy food and movement. Help them notice how food makes their body feel."},
+  "kitchen.planning":{strand:"kitchen", name:"Meal planning", types:["open","mc"], guide:"Thinking ahead to feed themselves: plan a breakfast, lunch and snack for a busy day (a class, practice or a busy activity night), make a short shopping list from a plan, or decide what to prep the night before (wash fruit, thaw, pack a lunch). Ask them to explain their plan and why it keeps their energy up."},
+  "kitchen.write":{strand:"kitchen", name:"Writing a recipe", types:["open"], guide:"Procedural writing: they write their own simple healthy recipe or snack with a title, an ingredients list with amounts and numbered steps that start with action verbs. Checklist or lookFor: amounts listed, steps in order, each step starts with a verb, someone else could follow it."},
+  "paper.dictation":{strand:"paper", name:"Sentence dictation", types:["dictation"], guide:"Dictation of whole SENTENCES (put each full sentence in 'word' and a short context line in 'sentence') using recently practiced spelling patterns, capitals and punctuation. Size it to the level: level 4 and under, exactly 3 sentences of 5 to 8 words using only common words and patterns they have practiced; level 5 to 6, 3 sentences of 6 to 10 words; above that, 3 to 4 sentences up to 14 words. Graphemes can be an empty array."},
 };
 
 // ====== Florida B.E.S.T. ELA benchmarks (grades 3 to 6, wording shortened in places) ======
@@ -134,7 +144,7 @@ const SKILL_STD = {"read.character":"R.1.1","read.inference":"R.1.1","read.maini
   "gram.caps":"C.3.1","gram.commas":"C.3.1","gram.dialogue":"C.3.1","gram.apostrophes":"C.3.1","gram.sentences":"C.3.1","gram.usage":"C.3.1","gram.pos":"C.3.1",
   "write.sentences":"C.1.5","write.paragraph":"C.1.4","write.narrative":"C.1.2","write.opinion":"C.1.3",
   "paper.copy":"C.3.1","paper.dictation":"C.3.1"};
-// grade the benchmark is pulled from: her grade, or the next grade once she is working above it
+// grade the benchmark is pulled from: their grade, or the next grade once they are working above it
 function stdGradeFor(k, sid){
   const fam = SKILL_STD[sid], b = BEST[fam]; if (!b) return null;
   const g = k.grade || 4, lvl = k.skills[sid]?.level || g;
@@ -167,7 +177,7 @@ function makeKid(id, info){
   }
   return {id, name: info.username || "Explorer", age: g + 5, grade: g, perSession: g <= 3 ? 6 : 7, pencilFirst:false,
     interests:"", notes:"", skills, stars:0, streak:0, lastDay:"", current:null, next:null, recent:[],
-    lessonMode:"auto", readBoost:0, scaffold: g <= 4 ? "boxes" : "essay", lockShop:true, xmas:false, lens:"neutral", color: info.color || "green"};
+    lessonMode:"always", readBoost:0, scaffold: g <= 4 ? "boxes" : "essay", lockShop:true, xmas:false, holidays:[], color: info.color || "green"};
 }
 // END_DEFAULTS
 
@@ -177,7 +187,7 @@ const STARTER = [
  {type:"mc", skill:"trick.fallacy", title:"The pizza debate", passage:"Theo: \"We should have pizza night on Fridays.\"\nJune: \"So you want us eating pizza every single day until we're sick? No way.\"", question:"What is June doing?", choices:["Straw man: twisting Theo's idea into a bigger, sillier one","Bandwagon: saying everyone agrees","Ad hominem: insulting Theo","Giving a fair reason"], answer:0, hint:"Did Theo say every day?", why:"Theo asked for one night a week. June argued against a made up version that is easier to knock down. That's a straw man."},
  {type:"mc", skill:"trick.selling", title:"Only 2 left!", passage:"DRAGON GLOW PENS\nWas $29.99  Now $12.99\nOnly 2 left in stock! 47 people are looking at this right now.\nSale ends in 09:58", question:"Which tactics is this page using?", choices:["Fake scarcity, urgency and price anchoring","Only honest product facts","A celebrity endorsement","A money back guarantee"], answer:0, hint:"Look at the timer, the crossed out price, and the 'only 2 left'.", why:"The countdown and 'only 2 left' rush you (urgency and scarcity). The big crossed out price makes $12.99 feel like a steal (anchoring), even if it was never really $29.99."},
  {type:"mc", skill:"trick.manipulation", title:"That's not what happened", passage:"Ava promised to save Lily a seat at lunch. When Lily came, the seat was taken. Lily said, \"You said you'd save it.\" Ava answered, \"I never said that. You always make things up. You're so dramatic.\"", question:"Lily clearly remembers the promise. What move is Ava using?", choices:["Gaslighting: making Lily doubt her own memory","Moving the goalposts","Flattery","A fair apology"], answer:0, hint:"Ava is trying to make Lily question what she knows happened.", why:"Denying something clearly said and calling the other person dramatic tries to make them doubt their own memory. A calm reply: 'I remember it differently. I'd like you to keep your promises.'"},
- {type:"fix", skill:"gram.caps", title:"Fix it up", instructions:"Rewrite the sentence with correct capitals and end marks.", sentence:"on saturday my sister and i went to lake tarpon with grandma", answer:"On Saturday my sister and I went to Lake Tarpon with Grandma.", why:"Capitalize the first word, days of the week, I, place names, and Grandma when it's used as a name. End with a period.",
+ {type:"fix", skill:"gram.caps", title:"Fix it up", instructions:"Fix the capital letters and add an end mark.", sentence:"on saturday my sister and i went to lake tarpon with grandma", answer:"On Saturday my sister and I went to Lake Tarpon with Grandma.", why:"Capitalize the first word, days of the week, I, place names, and Grandma when it's used as a name. End with a period.",
    lesson:{title:"When do we use capital letters?", rule:"Every sentence starts with a capital letter. Names of people, places and days get capitals too. The word I is always a capital.", examples:[{text:"{O}n {M}onday {I} fed the hens.", note:"First word, a day, and the word I"},{text:"{M}aya lives in {T}ampa.", note:"A person's name and a place name"}], check:{q:"Which one is written correctly?", choices:["we went to the park on friday.","We went to the park on Friday."], answer:1, why:"The first word and the day both need capitals."}}},
  {type:"fix", skill:"gram.dialogue", title:"Who said it?", instructions:"Add the missing quotation marks, comma and capital.", sentence:"the dragon roared you will never take my gold", answer:"The dragon roared, \"You will never take my gold!\"", why:"Put quotation marks around the exact words, a comma before the quote, and capitalize the first word inside the quote.",
    lesson:{title:"When do we use quotation marks?", rule:"Quotation marks go around the exact words someone says out loud. Put a comma after words like said or asked. The first word inside the quotation marks gets a capital.", examples:[{text:"Maya said{,} {\"}{C}an I feed the hens?{\"}", note:"Comma after said, capital C, marks around her words"},{text:"Mom asked{,} {\"}{W}here are your boots?{\"}", note:"The question mark stays inside the quotation marks"}], check:{q:"Which one is punctuated correctly?", choices:["Theo said \"let's go.\"","Theo said, \"Let's go.\""], answer:1, why:"It needs a comma after said and a capital L."}}},
@@ -240,21 +250,61 @@ const shuffleMC = it => { const order = it.choices.map((_,i)=>i).sort(()=>Math.r
   if (it.evidence){ const ev = it.evidence, o2 = ev.choices.map((_,i)=>i).sort(()=>Math.random()-.5); ev.answer = o2.indexOf(ev.answer); ev.choices = o2.map(i=>ev.choices[i]); }
   return it; };
 let _voice = null;
-// Only switch away from the device's default voice when a clearly good Enhanced or Premium voice is installed.
+// Pick the most natural voice the device has: Edge's online Natural voices, then Chrome's Google voice, then Apple Premium or Enhanced voices, then the default.
 function pickVoice(){
   try{
     const bad = /compact|espeak|novelty|bells|whisper|zarvox|trinoids|bad news|cellos|organ|boing|bubbles|jester|albert|fred|junior|kathy|ralph|eddy|flo\b|grandma|grandpa|rocko|sandy|shelley|reed|superstar|good news|wobble|hysterical/i;
-    const vs = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang) && !bad.test(v.name) && /premium|enhanced|natural|neural/i.test(v.name+" "+(v.voiceURI||"")));
-    return vs[0] || null;
+    const vs = speechSynthesis.getVoices().filter(v => /^en[-_](US|GB|AU|CA)/i.test(v.lang) && !bad.test(v.name));
+    const score = v => { const n = v.name+" "+(v.voiceURI||""); let x = 0;
+      if (/online.*natural|natural.*online/i.test(n)) x += 100;
+      else if (/natural|neural/i.test(n)) x += 80;
+      if (/^google us english/i.test(v.name)) x += 70;
+      if (/premium/i.test(n)) x += 60; else if (/enhanced/i.test(n)) x += 50;
+      if (/^google/i.test(v.name)) x += 20;
+      if (/en[-_]US/i.test(v.lang)) x += 5;
+      return x; };
+    const best = vs.sort((a,b)=>score(b)-score(a))[0];
+    return best && score(best) >= 20 ? best : null;
   }catch(e){ return null; }
 }
 try{ speechSynthesis.addEventListener("voiceschanged", ()=>{ _voice = pickVoice(); }); }catch(e){}
-function say(text, rate){
-  try{ speechSynthesis.cancel(); if (!_voice) _voice = pickVoice();
-    const u = new SpeechSynthesisUtterance(text); if (_voice){ u.voice = _voice; u.lang = _voice.lang; }
-    u.rate = rate || .85; speechSynthesis.speak(u); }catch(e){}
+// Long text is read a few sentences at a time, because some browsers cut a long reading off partway.
+function chunkText(text, max){
+  const parts = String(text||"").replace(/\s+/g," ").replace(/([.!?,;:])(\s*[.,;:])+/g,"$1").match(/[^.!?]+[.!?]+["'”’)]*\s*|[^.!?]+$/g) || [];
+  const chunks = []; let cur = "";
+  for (const p of parts){ if ((cur+p).length > max && cur){ chunks.push(cur.trim()); cur = p; } else cur += p; }
+  if (cur.trim()) chunks.push(cur.trim());
+  return chunks;
 }
-const canSpeak = (()=>{ try{ return "speechSynthesis" in window; }catch(e){ return false; } })();
+// Natural Google voice (made on the server and saved), with the device voice as a backup.
+let _sayId = 0, _aud = null, _ttsOff = false;
+const SILENT = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAABAAAAlgAenp6enp6enp6enp6enp6enp6enp6enp6pqampqampqampqampqampqampqampqamptPT09PT09PT09PT09PT09PT09PT09PT09P/////////////////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCcQAAAAAAAAJY+/rsqgAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
+function say(text, rate){
+  hush(); const id = ++_sayId;
+  if (!MMWL.tts || _ttsOff){ deviceSay(text, rate); return; }
+  const chunks = chunkText(text, 900); if (!chunks.length) return;
+  // Start the player during the tap itself, so iPhones and iPads let it play once the audio arrives.
+  try{ if (!_aud) _aud = new Audio(); _aud.src = SILENT; _aud.play().catch(()=>{}); }catch(e){}
+  const urls = chunks.map(c => API.req("POST","/speak",{text:c, rate: rate||.95}).then(r => r.url));
+  urls.forEach(p => p.catch(()=>{}));
+  (async () => {
+    for (let i = 0; i < chunks.length; i++){
+      if (id !== _sayId) return;
+      let url; try{ url = await urls[i]; }catch(e){ if (e && (e.code==="mmwl_voice_off")) _ttsOff = true; if (id === _sayId) deviceSay(chunks.slice(i).join(" "), rate); return; }
+      if (id !== _sayId) return;
+      const ok = await new Promise(res => { try{ if (!_aud) _aud = new Audio(); const a = _aud; a.onended = () => res(true); a.onerror = () => res(false); a.src = url; a.play().catch(err => res(id !== _sayId)); }catch(e){ res(false); } });
+      if (!ok){ if (id === _sayId) deviceSay(chunks.slice(i).join(" "), rate); return; }
+    }
+  })();
+}
+function deviceSay(text, rate){
+  try{ speechSynthesis.cancel(); if (!_voice) _voice = pickVoice();
+    const chunks = chunkText(text, 220);
+    chunks.forEach(c => { const u = new SpeechSynthesisUtterance(c.trim()); if (_voice){ u.voice = _voice; u.lang = _voice.lang; } u.rate = rate || .9; speechSynthesis.speak(u); });
+  }catch(e){}
+}
+function hush(){ _sayId++; try{ if (_aud){ _aud.onended = _aud.onerror = null; _aud.pause(); } }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
+const canSpeak = (()=>{ try{ return !!MMWL.tts || "speechSynthesis" in window; }catch(e){ return false; } })();
 function norm(s){ return String(s||"").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ").trim(); }
 function wordDiff(from, to){ // highlight words in `to` that are not in `from` (LCS)
   const a = norm(from).split(" "), b = norm(to).split(" ");
@@ -329,23 +379,34 @@ let RT = {}; // per-task runtime
 
 // ====== Website connection (replaces the artifact's sample and db) ======
 const API = {
-  async req(method, path, body){
-    let r;
+  async req(method, path, body, timeoutMs, retried){
+    let r; const ac = timeoutMs ? new AbortController() : null; const tt = ac ? setTimeout(() => ac.abort(), timeoutMs) : null;
     try{
-      r = await fetch(MMWL.rest + path, {method, credentials:"same-origin", headers:{"Content-Type":"application/json", "X-WP-Nonce":MMWL.nonce}, body: body===undefined ? undefined : JSON.stringify(body)});
-    }catch(e){ throw {code:"network", message:"The internet connection dropped. Check it and try again."}; }
+      r = await fetch(MMWL.rest + path, {method, credentials:"same-origin", headers:{"Content-Type":"application/json", "X-WP-Nonce":MMWL.nonce}, body: body===undefined ? undefined : JSON.stringify(body), signal: ac ? ac.signal : undefined});
+    }catch(e){ if (tt) clearTimeout(tt); if (ac && ac.signal.aborted) throw {code:"timeout", message:"That took too long."}; throw {code:"network", message:"The internet connection dropped. Check it and try again."}; }
+    if (tt) clearTimeout(tt);
     let data = null; try{ data = await r.json(); }catch(e){}
     if (!r.ok){
       let code = data?.code || ("http_"+r.status);
       if (r.status===429 && code!=="daily_limit") code = "rate_limited";
+      if (code==="rest_cookie_invalid_nonce" && !retried && await refreshNonce()) return API.req(method, path, body, timeoutMs, true);
       if (code==="rest_cookie_invalid_nonce" || r.status===401) code = "logged_out";
       throw {code, message: data?.message || "Something went wrong.", status:r.status};
     }
     return data;
   }
 };
+// The page's security pass for talking to the site expires after about a day. If the app was left open,
+// get a fresh one quietly (the family is usually still logged in) instead of showing an error.
+async function refreshNonce(){
+  try{
+    const t = (await (await fetch(MMWL.ajax || "/wp-admin/admin-ajax.php?action=mmwl_nonce", {credentials:"same-origin", cache:"no-store"})).text()).trim();
+    if (/^[0-9a-f]{8,12}$/.test(t)){ MMWL.nonce = t; return true; }
+  }catch(e){}
+  return false;
+}
 function makeSample(){
-  const ask = (prompt, opts, kind) => API.req("POST", "/generate", {prompt, kind, tier: (opts||{}).modelTier==="quick" ? "quick" : "main"});
+  const ask = (prompt, opts, kind) => API.req("POST", "/generate", {prompt, kind, tier: (opts||{}).modelTier==="quick" ? "quick" : "main"}, (opts||{}).timeoutMs);
   const sample = async (prompt, opts) => { const r = await ask(prompt, opts, "text"); return {text: r.text||""}; };
   sample.json = async (prompt, opts) => { const r = await ask(prompt, opts, "json"); return r.json; };
   sample.limits = async () => ({images:false});
@@ -400,15 +461,16 @@ async function loadKid(id){
   k.id = id; k.name = info.username || k.name; k.color = info.color || k.color || "green";
   ensureDragon(k);
   if (!k.grade) k.grade = d.grade;
-  if (!k.lessonMode) k.lessonMode = "auto";
+  if (!k.lessonMode) k.lessonMode = "always";
+  if (!Array.isArray(k.holidays)) k.holidays = k.xmas===true ? ["christmas"] : [];
   if (typeof k.readBoost !== "number") k.readBoost = 0;
   ensurePortfolio(k);
   if (!k.scaffold) k.scaffold = d.scaffold;
   if (typeof k.lockShop !== "boolean") k.lockShop = true;
-  if (!k.lens) k.lens = "neutral";
   k.pencilFirst = false;
   if (!k.daylog) k.daylog = {};
   if (!k.startDay) k.startDay = dayKey();
+  starFade(k);
   S.kids[id] = k;
   if (!synced[id]) await saveKid(k);
   return k;
@@ -416,6 +478,7 @@ async function loadKid(id){
 const writing = {};
 async function saveKid(k){
   const id = k.id;
+  try{ starFade(k); }catch(e){}
   if (writing[id]){ writing[id].dirty = true; return writing[id].p; }
   const run = async () => {
     await Promise.resolve();
@@ -425,7 +488,8 @@ async function saveKid(k){
       const {sets, dels} = diffState(synced[id], body);
       if (!sets.length && !dels.length) continue;
       try{
-        await API.req("POST", "/children/"+id+"/state", {sets, dels});
+        const rr = await API.req("POST", "/children/"+id+"/state", {sets, dels});
+        noteAnnounce(rr?.announce);
         synced[id] = body; S.saveErr = false;
       }catch(e){
         console.warn("save failed", e); S.saveErr = true;
@@ -438,27 +502,45 @@ async function saveKid(k){
 }
 
 // ====== Adaptive engine ======
-function pickSkills(k, n, forDay){
-  const today = dayKey(), weak = weakSkills(k);
-  const due = [...new Set((k.review||[]).filter(r => r.due <= (forDay||today) && k.skills[r.skill]?.on && SKILLS[r.skill] && !(SKILLS[r.skill].season && !XMAS_ON(k))).map(r => r.skill))].slice(0, 2);
-  let pool = Object.entries(k.skills).filter(([id,s]) => s.on && SKILLS[id] && !(SKILLS[id].season && !XMAS_ON(k))).map(([id,s]) => {
+// Daily mix: a grown-up can set, per strand, how many tasks every quest includes (quota) and the most it can include (cap),
+// list priority skills that come first, and choose strands that always get a lesson first.
+const mixOf = k => k.mix || {};
+const capFor = (k, st) => { const c = mixOf(k).cap?.[st]; return c > 0 ? c : 2; };
+function pickSkills(k, n, forDay, popt){
+  const today = dayKey(), weak = weakSkills(k), mix = mixOf(k);
+  const restingSeason = (id, s) => SKILLS[id]?.season && s?.last && daysBetween(s.last, forDay||today) < 4;
+  const due = [...new Set((k.review||[]).filter(r => r.due <= (forDay||today) && k.skills[r.skill]?.on && SKILLS[r.skill] && !SKILLS[r.skill].season).map(r => r.skill))].slice(0, 2);
+  let pool = Object.entries(k.skills).filter(([id,s]) => s.on && SKILLS[id] && !SKILLS[id].hidden && !(SKILLS[id].season && !XMAS_ON(k)) && !restingSeason(id, s)).map(([id,s]) => {
     const days = s.last ? Math.min(10, daysBetween(s.last, today)) : 10;
     let w = (s.focus ? 2.2 : 1) * (1.6 - (s.n ? s.acc : 0.6)) * (1 + days/5);
     if (!s.n) w *= 1.4;
     if (s.reteach) w *= 2.2;
     if (SKILLS[id].season) w *= 2.5;
+    if (s.last && daysBetween(s.last, forDay||today) <= 1) w *= 0.2; // practiced today or yesterday
     if (weak.includes(id)) w *= 2.5;
     return {id, w};
   });
   const chosen = [], perStrand = {};
-  for (const id of due){ chosen.push(id); perStrand[SKILLS[id].strand] = (perStrand[SKILLS[id].strand]||0)+1; pool = pool.filter(p => p.id !== id); }
+  if (popt?.writeTaken) perStrand.write = popt.writeTaken; // the weekly writing project already fills a writing slot
+  const under = id => (perStrand[SKILLS[id].strand]||0) < capFor(k, SKILLS[id].strand);
+  const take = id => { chosen.push(id); perStrand[SKILLS[id].strand] = (perStrand[SKILLS[id].strand]||0)+1; pool = pool.filter(p => p.id !== id); };
+  const weighted = cands => { let r = Math.random() * cands.reduce((a,p)=>a+p.w,0), pick = cands[0]; for (const c of cands){ r -= c.w; if (r <= 0){ pick = c; break; } } return pick; };
+  for (const id of due) if (chosen.length < n && under(id)) take(id);
+  // priority skills first (the two least recently practiced each quest)
+  const pri = (mix.priority||[]).filter(id => pool.some(p => p.id===id)).sort((a,b) => (k.skills[a].last||"").localeCompare(k.skills[b].last||"")).slice(0, 2);
+  for (const id of pri) if (chosen.length < n && under(id)) take(id);
+  // then each strand's quota
+  for (const [st, q] of Object.entries(mix.quota||{})){
+    while (chosen.length < n && (perStrand[st]||0) < Math.min(q, capFor(k, st))){
+      const cands = pool.filter(p => SKILLS[p.id].strand===st); if (!cands.length) break;
+      take(weighted(cands).id);
+    }
+  }
   while (chosen.length < n && pool.length){
-    let cands = pool.filter(p => (perStrand[SKILLS[p.id].strand]||0) < 2);
-    if (!cands.length) cands = pool;
-    let r = Math.random() * cands.reduce((a,p)=>a+p.w,0), pick = cands[0];
-    for (const c of cands){ r -= c.w; if (r <= 0){ pick = c; break; } }
-    chosen.push(pick.id); perStrand[SKILLS[pick.id].strand] = (perStrand[SKILLS[pick.id].strand]||0)+1;
-    pool = pool.filter(p => p.id !== pick.id);
+    let cands = pool.filter(p => under(p.id));
+    if (!cands.length) cands = pool.filter(p => !(mix.cap?.[SKILLS[p.id].strand] > 0)); // only go over the default limit, never a grown-up's cap
+    if (!cands.length) break;
+    take(weighted(cands).id);
   }
   if (k.pencilFirst && !chosen.some(id => SKILLS[id].strand==="paper")){
     const paper = Object.entries(k.skills).filter(([id,s]) => s.on && SKILLS[id]?.strand==="paper").map(([id])=>id);
@@ -483,20 +565,20 @@ const starsFor = s => s >= 0.85 ? 3 : s >= 0.6 ? 2 : 1;
 
 // ====== Prompts ======
 const TYPE_SHAPES = `mc: {"type":"mc","skill":ID,"title":"short fun title","passage":"optional text, \\n\\n between paragraphs","question":"...","choices":["4 options"],"answer":INDEX_0_TO_3,"hint":"a nudge that does not give it away","why":"1 to 3 sentence explanation shown after answering","evidence":{"question":"Which sentence from the passage best supports your answer to Part A?","choices":["4 sentences copied word for word from the passage"],"answer":INDEX_0_TO_3}}  (evidence ONLY when the task line asks for a Part B)
-open: {"type":"open","skill":ID,"title":"...","passage":"optional","prompt":"what to write","lookFor":["2 to 4 short, kid-readable things a strong answer does"],"example":"a strong sample answer at her level"}
-fix: {"type":"fix","skill":ID,"title":"...","instructions":"what to fix","sentence":"text WITH the errors","answer":"the one fully corrected version","why":"what was fixed and the rule"}
+open: {"type":"open","skill":ID,"title":"...","passage":"optional","prompt":"what to write","lookFor":["2 to 4 short, kid-readable things a strong answer does"],"example":"a strong sample answer at their level"}
+fix: {"type":"fix","skill":ID,"title":"...","instructions":"1 or 2 short sentences saying what kind of mistakes to fix and how many. The child fixes the sentence right in a box on screen, so never tell them to write, rewrite or copy it","sentence":"text WITH the errors","answer":"the one fully corrected version","why":"what was fixed and the rule"}
 dictation: {"type":"dictation","skill":ID,"title":"...","pattern":"the spelling focus in kid words","teach":"1 to 2 sentence mini lesson on how the sound maps to the spelling","words":[{"word":"...","sentence":"natural sentence using it","graphemes":["chunks","that","map","to","sounds"]}]}  (6 to 8 words)
-org: {"type":"org","skill":ID,"title":"...","passage":"optional original facts she can use","prompt":"the topic and the job","paragraphs":[{"name":"Introduction","slots":[{"label":"Topic sentence","hint":"one short tip on what this sentence does","starter":"optional sentence opener"}]}],"example":"a strong sample answer at her level"}
-LESSON (add as "lesson" on a task when the task line says INCLUDE a lesson object): {"title":"a kid question like When do we use quotation marks?","rule":"1 to 3 short sentences that TEACH the exact rule or strategy the task needs, said directly","examples":[{"text":"an example sentence with the key marks or words wrapped in curly braces, like Maya said{,} {\"}Can I feed the hens?{\"}","note":"one short line saying what to notice"}],"check":{"q":"a quick practice question on the same rule","choices":["2 or 3 short options"],"answer":INDEX,"why":"one sentence"}}  (2 or 3 examples)`;
+org: {"type":"org","skill":ID,"title":"...","passage":"optional original facts they can use","prompt":"the topic and the job","paragraphs":[{"name":"Introduction","slots":[{"label":"Topic sentence","hint":"one short tip on what this sentence does","starter":"optional sentence opener"}]}],"example":"a strong sample answer at their level"}
+LESSON (add as "lesson" on a task when the task line says INCLUDE a lesson object): {"title":"a kid question like When do we use quotation marks?","rule":"1 to 3 short sentences that TEACH the exact rule or strategy the task needs, said directly in words a child this age already knows. Teach only this one idea: do not bring in other grammar words (like adverb, noun or pronoun) the task does not ask about, and do not explain what something is not","examples":[{"text":"an example sentence with the key marks or words wrapped in curly braces, like Maya said{,} {\"}Can I feed the hens?{\"}","note":"one short line saying what to notice"}],"check":{"q":"a quick practice question on the same rule","choices":["2 or 3 short options"],"answer":INDEX,"why":"one sentence"}}  (2 or 3 examples)`;
 
 const READ_STRANDS_BOOST = (strand, id) => strand==="read" || strand==="deep" || strand==="trick" || (strand==="std" && id!=="std.cursive" && id!=="std.expository");
 function genPrompt(k, skillIds){
-  const recent = (k.recent||[]).slice(0,15).map(r=>r.title).filter(Boolean).join("; ");
+  const recent = (k.recent||[]).slice(0,15).map(r => r.title ? (r.topic ? `${r.title} (${r.topic})` : r.title) : "").filter(Boolean).join("; ");
   const lines = skillIds.map((id,i) => {
     const s = SKILLS[id], st = k.skills[id];
     const g = s.strand==="std" ? stdGradeFor(k, id) : null;
     const bm = g ? (k.stdSet==="fl" ? ` Florida B.E.S.T. benchmark ELA.${g}.${SKILL_STD[id]} (grade ${g}): "${BEST[SKILL_STD[id]][g]}" The task must practice exactly this benchmark at grade ${g} difficulty.` : ` Grade ${g} goal: "${BEST[SKILL_STD[id]][g]}" The task must practice exactly this goal at grade ${g} difficulty.`) : "";
-    const miss = st.reteach && st.lastMiss ? ` She recently missed this: ${st.lastMiss} Aim the lesson and the task right at that.` : "";
+    const miss = st.reteach && st.lastMiss ? ` They recently missed this: ${st.lastMiss} Aim the lesson and the task right at that.` : "";
     const lesson = (wantsLesson(k, id) ? " INCLUDE a lesson object for this task." : "") + miss;
     const boost = READ_STRANDS_BOOST(s.strand, id) ? (k.readBoost||0) : 0;
     const isRead = READ_STRANDS_BOOST(s.strand, id) && id!=="std.research";
@@ -504,14 +586,14 @@ function genPrompt(k, skillIds){
     if (isRead && st.level >= 7 && types.includes("open") && Math.random() < 0.5){ types = ["open"]; extra += " Use type open this time: a short written response of 2 to 4 sentences about the passage that must use evidence from it; lookFor names the answer, the evidence and the explanation. Passage 300 to 500 words."; }
     else if (isRead && st.level >= 4 && types.includes("mc")) extra += ` If you use type mc, ADD a Part B "evidence" object.${st.level >= 7 ? " Passage 300 to 500 words with layered ideas." : ""}`;
     const boxWrite = (s.strand==="write" && id!=="write.sentences") || ["std.expository","std.summarize","std.research"].includes(id);
-    if (k.scaffold==="boxes" && !boxWrite && s.types.includes("open") && !(st.n >= 4 && st.acc >= 0.8)){ types = types.includes("open") ? types.concat("org") : types; extra += " If this task asks her to write more than 2 sentences, it MUST be type org with sentence boxes (a kid label, a hint and a starter in each box) instead of one big open box."; }
-    if (boxWrite && k.scaffold==="boxes" && !(st.n >= 4 && st.acc >= 0.8)){ types = ["org"]; extra += " ORGANIZER: use type org even though this is not an essay, because boxes help this writer. Give 1 to 3 short paragraphs with 3 to 6 sentence boxes in all, sized for her level. Every box gets a kid label naming the sentence's job, a one line hint, and a starter (a sentence opener she finishes) in most boxes. For a letter, the first box starter is the greeting (like Dear Santa,) and the last box is the closing and her name. For a story use paragraphs like Beginning, Middle and End."; }
-    if (s.strand==="gram" && (s.types||[]).includes("fix") && (k.skills[id]?.level||k.grade||4) >= 4 && Math.random() < 0.3) extra += ` PARAGRAPH HUNT: if you make this a "fix" task, make "sentence" a short paragraph of 3 to 4 sentences (40 to 70 words) about something she likes, with 5 to 7 planted mistakes of the kinds in this skill, and "answer" the fully corrected paragraph. Say in the instructions how many mistakes to hunt for.`;
+    if (k.scaffold==="boxes" && !boxWrite && s.types.includes("open") && !(st.n >= 4 && st.acc >= 0.8)){ types = types.includes("open") ? types.concat("org") : types; extra += " If this task asks them to write more than 2 sentences, it MUST be type org with sentence boxes (a kid label, a hint and a starter in each box) instead of one big open box."; }
+    if (boxWrite && k.scaffold==="boxes" && !(st.n >= 4 && st.acc >= 0.8)){ types = ["org"]; extra += " ORGANIZER: use type org even though this is not an essay, because boxes help this writer. Give 1 to 3 short paragraphs with 3 to 6 sentence boxes in all, sized for their level. Every box gets a kid label naming the sentence's job, a one line hint, and a starter (a sentence opener they finish) in most boxes. For a letter, the first box starter is the greeting (like Dear Santa,) and the last box is the closing and their name. For a story use paragraphs like Beginning, Middle and End."; }
+    if (s.strand==="gram" && (s.types||[]).includes("fix") && (k.skills[id]?.level||k.grade||4) >= 4 && Math.random() < 0.3) extra += ` PARAGRAPH HUNT: if you make this a "fix" task, make "sentence" a short paragraph of 3 to 4 sentences (40 to 70 words) about something they like, with 5 to 7 planted mistakes of the kinds in this skill, and "answer" the fully corrected paragraph. Say in the instructions how many mistakes to hunt for.`;
     if (s.strand==="write" && !s.season && id!=="write.sentences" && Math.random() < 0.4) extra += ` READ THEN WRITE: put an original passage of 150 to 300 words in "passage" at about level ${Math.round((k.grade||4) + (k.readBoost||0))}, and make the writing respond to it (explain something from it, or give an opinion backed by details from it). The lookFor or the boxes must ask for at least one detail from the passage.`;
     const rv = (k.review||[]).find(r => r.skill===id && r.due <= dayKey(new Date(Date.now()+864e5)));
-    if (rv) extra += ` REVISIT: a few days ago she missed a task on this skill (${String(rv.what||rv.title).replace(/"/g,"'")}).${st.lastMiss ? " What went wrong: "+st.lastMiss : ""} Make a NEW task with a different text and a different form that checks exactly that same point.`;
-    if (isWeak(k, id)) extra += " TOUGH SPOT: this is one of her weakest skills, so keep it clearly at her level and make the task a focused, doable rep of the core move.";
-    const bst = boost ? ` READING CHALLENGE: this reader is ahead of her level on reading, so write the passage itself about ${boost} grade level${boost>1?"s":""} harder than the level above (richer vocabulary, longer and more complex sentences, more layered ideas, 20 to 40 percent longer). Keep the question clear and the skill the same; do not make the question itself confusing.` : "";
+    if (rv) extra += ` REVISIT: a few days ago they missed a task on this skill (${String(rv.what||rv.title).replace(/"/g,"'")}).${st.lastMiss ? " What went wrong: "+st.lastMiss : ""} Make a NEW task with a different text and a different form that checks exactly that same point.`;
+    if (isWeak(k, id)) extra += " TOUGH SPOT: this is one of their weakest skills, so keep it clearly at their level and make the task a focused, doable rep of the core move.";
+    const bst = boost ? ` READING CHALLENGE: this reader is ahead of their level on reading, so write the passage itself about ${boost} grade level${boost>1?"s":""} harder than the level above (richer vocabulary, longer and more complex sentences, more layered ideas, 20 to 40 percent longer). Keep the question clear and the skill the same; do not make the question itself confusing.` : "";
     return `${i+1}. skill "${id}" (${s.name}) at level ${lvlLabel(st.level)}.${bst} Allowed types: ${types.join(" or ")}. Guidance: ${s.guide}${bm}${lesson}${extra}`;
   }).join("\n");
   return `You are building today's English language arts practice for a homeschooled child, in the spirit of an adaptive, playful math program. All content must be ORIGINAL (never copy or quote published books).
@@ -519,10 +601,12 @@ function genPrompt(k, skillIds){
 CHILD: ${k.name}, age ${k.age}.
 Interests to theme content around when it fits naturally (original content only, no copyrighted characters or text): ${k.interests||"none given"}.
 Parent notes: ${k.notes||"none"}.
-LEVEL SCALE: 1 to 12, roughly US grade level (3 = 3rd grade, 6 = 6th grade, 9+ = high school). Match each task's difficulty, vocabulary and passage length to ITS level, not her age.
+LEVEL SCALE: 1 to 12, roughly US grade level (3 = 3rd grade, 6 = 6th grade, 9+ = high school). Match each task's difficulty, vocabulary and passage length to ITS level, not their age.
 ${xmasBlock(k)}
+${holidayBlock(k)}
 ${contentBlock(k)}
-${S._genPart ? `QUEST PART: this is part ${S._genPart.i+1} of ${S._genPart.of} of the quest for today; the other parts are written separately, so vary topics and passage styles from part to part.\n` : ""}Recently used titles to avoid repeating: ${recent||"none"}.
+${S._genPart ? `QUEST PART: this is part ${S._genPart.i+1} of ${S._genPart.of} of the quest for today; the other parts are written separately, so vary topics and passage styles from part to part.\n` : ""}Recent tasks (title and what they were about): ${recent||"none"}.
+VARIETY: never reuse a recent topic, scenario, setting, character or passage from that list, even under a new title (if yesterday was about heat and states of matter, today is not). For science and social studies, teach the NEXT part of the unit, not the same idea again.
 
 Make exactly ${skillIds.length} tasks, in this order:
 ${lines}
@@ -535,17 +619,20 @@ RULES:
 - Part B evidence: its choices are exact sentences copied from the passage. Exactly one best proves the correct Part A answer; the others are real sentences from nearby or on the same topic.
 - Passages: interesting and original, about 80 to 350 words scaled to the level (300 to 500 from level 7 up).
 - PASSAGE FORMAT: passages are shown as a real page. For informational text use these markers, each on its own line: "# Title", "## Section heading", "[photo] the exact name of the Wikipedia article whose main picture fits" (for example "Red fox", "Grand Canyon", "Harriet Tubman", "Boston Tea Party"; use it for real animals, plants, places, landforms, foods, objects, famous people and events) or "[diagram] what the diagram shows" (only for a labeled diagram or chart you describe in words), either one followed by "[caption] the caption" on the very next line, "[sidebar: Tip!] sidebar text", "[timeline] 1850 first event | 1900 next event", and "- " for list items. Wrap key or glossary words in **double asterisks** to make them bold. Put a blank line between paragraphs. Stories just use paragraphs (a "# Title" is fine). Never write labels like Heading: or Bold word:, and never put markers in questions or choices; in questions refer to features by name (the sidebar, the caption under the picture, the heading The Solution).
-- Keep each open or paper task to ONE clear job, or at most two parts. If there are two parts, put them on separate lines starting "1." and "2." so she can see both, and make lookFor match them. lookFor items are shown to her as a checklist, so they describe the moves without giving away the answer: never quote the passage, name the correct choice, or include the specific facts, names or numbers she is supposed to find (write "Picks a sentence with facts or numbers", not "Picks the 42 families or 200 pounds").
+- DETAIL BOXES: every org task has at least one box per body paragraph (or per story event) whose label starts with "Detail:" (for example "Detail: what it looked like"), and its hint is ONE specific question that pulls out a vivid, concrete detail (for example "What color was the shell, and how big was it?"). Never a vague hint like "add a detail".
+- Keep each open or paper task to ONE clear job, or at most two parts. If there are two parts, put them on separate lines starting "1." and "2." so they can see both, and make lookFor match them. lookFor items are shown to them as a checklist, so they describe the moves without giving away the answer: never quote the passage, name the correct choice, or include the specific facts, names or numbers they are supposed to find (write "Picks a sentence with facts or numbers", not "Picks the 42 families or 200 pounds").
 - Spelling is Science of Reading aligned: one pattern per list, sound to spelling mapping. graphemes must join exactly to spell the word. Never tracing or rainbow writing.
-- Kid-facing text is warm, clear and plain. Talk to her as "you". No em dashes.
-- Lessons are explicit direct instruction (I show you, then we try one together) BEFORE she works alone. Teach the one rule the task tests, in words her age understands, with examples at her level. For punctuation, show exactly where the mark goes and why. For spelling, explain the sound to spelling link. For reading skills, teach the strategy step by step. The lesson must never give away the task's answer.
+- Kid-facing text is warm, clear and plain. Talk to them as "you". No em dashes.
+- Lessons are explicit direct instruction (I show you, then we try one together) BEFORE they work alone. Teach the one rule the task tests, in words their age understands, with examples at their level. For punctuation, show exactly where the mark goes and why. For spelling, explain the sound to spelling link. For reading skills, teach the strategy step by step. The lesson must never give away the task's answer.
 - Food and kitchen tasks: talk about what foods do for your body (carbs for energy, protein for growing and staying full, fiber for digestion and steady energy) and about balance across the day. Treats are fun and fine, best on days with plenty of healthy food and movement. Never call foods bad or junk, and never mention weight, calories, dieting or body size.
 - Media literacy topics stay everyday and age appropriate (ads, games, school, friends, online posts, invented headlines). Nothing frightening, no real politicians or parties.
 Reply with only a JSON array of the ${skillIds.length} task objects.`;
 }
 
+const lessonFirst = (k, sid) => (mixOf(k).lessonFirst||[]).includes(SKILLS[sid]?.strand);
 function wantsLesson(k, sid){
-  const m = k.lessonMode || "auto", s = k.skills[sid] || {};
+  const m = k.lessonMode || "always", s = k.skills[sid] || {};
+  if (lessonFirst(k, sid)) return true;
   if (m === "off") return false;
   if (s.reteach || isWeak(k, sid)) return true;
   if (m === "always") return true;
@@ -567,39 +654,49 @@ function validItem(it){
   return false;
 }
 function starterFor(k, n){
-  const ok = STARTER.filter(it => k.skills[it.skill]?.on);
-  const pool = (ok.length >= 3 ? ok : STARTER).slice().sort(()=>Math.random()-.5);
-  return pool.slice(0, n).map(it => JSON.parse(JSON.stringify(it)));
+  const seen = new Set([...(k.starterSeen||[]), ...(k.recent||[]).map(r => r.title)]);
+  const fresh = STARTER.filter(it => !seen.has(it.title));
+  const ok = fresh.filter(it => k.skills[it.skill]?.on);
+  const pool = (ok.length >= 3 ? ok : fresh).slice().sort(()=>Math.random()-.5);
+  if (!pool.length) throw {code:"no_starter"};
+  return pool.slice(0, n).map(it => Object.assign(JSON.parse(JSON.stringify(it)), {_starter:true}));
 }
 
 async function generateSession(k, onProgress, forDay){
   const n = k.perSession || 6;
-  const ids = pickSkills(k, n, forDay);
+  const proj = !!S.sample && n >= 3 && projEligible(k, forDay||dayKey());
+  const ids = pickSkills(k, proj ? n-1 : n, forDay, {writeTaken: proj ? 1 : 0});
   if (!S.sample) return {items: starterFor(k, n), starter:true};
-  // Built in small parts at the same time, so no single request runs long enough to time out on the web host.
+  // Built 2 tasks at a time, 3 batches at once. Each batch has a 2 minute limit and up to 3 tries,
+  // waiting a little first when the AI service says it is busy. Progress counts tasks that are really finished.
   const groups = []; for (let i = 0; i < ids.length; i += 2) groups.push(ids.slice(i, i+2));
   const prompts = groups.map((g, i) => { S._genPart = {i, of: groups.length}; const p = genPrompt(k, g); S._genPart = null; return p; });
-  let made = 0; onProgress && onProgress(0, ids.length);
-  const tick = setInterval(() => { if (onProgress && made < ids.length - 1){ made += 0.25; onProgress(Math.floor(made), ids.length); } }, 4000);
-  let settled;
-  try{
-    settled = await Promise.allSettled(prompts.map(async p => {
-      let out, lastErr;
-      for (let attempt = 0; attempt < 2; attempt++){
-        try{ out = await S.sample.json(p, {cache:false}); lastErr = null; break; }
-        catch(e){ lastErr = e; if (["daily_limit","logged_out","mmwl_no_key"].includes(e?.code)) break; }
+  const results = new Array(groups.length).fill(null); let made = 0, firstErr = null;
+  onProgress && onProgress(0, ids.length);
+  const BUSY = ["rate_limited","http_502","http_503","http_504","http_529","timeout","network","invalid_json"];
+  async function runBatch(i){
+    for (let attempt = 0; attempt < 3; attempt++){
+      try{
+        const out = await S.sample.json(prompts[i], {cache:false, timeoutMs:120000});
+        const got = (Array.isArray(out) ? out : (out?.tasks||[])).filter(validItem);
+        if (!got.length) throw {code:"invalid_json"};
+        results[i] = got; made += got.length; onProgress && onProgress(Math.min(made, ids.length), ids.length); return;
+      }catch(e){
+        firstErr = firstErr || e;
+        if (["daily_limit","logged_out","mmwl_no_key"].includes(e?.code)) return;
+        if (attempt < 2 && BUSY.includes(e?.code)) await new Promise(r => setTimeout(r, (e?.code==="rate_limited"||e?.code==="http_529" ? 8000 : 3000) * (attempt+1) + Math.random()*1500));
       }
-      if (lastErr) throw lastErr;
-      return (Array.isArray(out) ? out : (out?.tasks||[])).filter(validItem);
-    }));
-  } finally { clearInterval(tick); }
-  const fails = settled.filter(r => r.status==="rejected");
-  let items = settled.filter(r => r.status==="fulfilled").flatMap(r => r.value);
-  if (!items.length || items.length < Math.ceil(ids.length/2)) throw (fails[0]?.reason || {code:"invalid_json"});
+    }
+  }
+  let next = 0;
+  await Promise.all(Array.from({length: Math.min(3, groups.length)}, async () => { while (next < groups.length){ const i = next++; await runBatch(i); } }));
+  let items = results.filter(Boolean).flat();
+  if (!items.length) throw (firstErr || {code:"invalid_json"});
   onProgress && onProgress(ids.length, ids.length);
   items = items.map(it => it.type==="mc" ? shuffleMC(it) : it);
   const revs = new Set((k.review||[]).filter(r => r.due <= (forDay||dayKey())).map(r => r.skill));
   items.forEach(it => { if (revs.has(it.skill)){ it._rev = true; revs.delete(it.skill); } });
+  if (proj){ const at = items.findIndex(it => SKILLS[it.skill]?.strand==="paper"); items.splice(at < 0 ? items.length : at, 0, {type:"proj", skill:"write.project", title:"Weekly writing project"}); }
   return {items, starter:false};
 }
 
@@ -625,6 +722,7 @@ const BADGE_DEFS = [
   ["st7","streak",7,"Week Warrior","⚡","#f0a500","A whole week in a row!","Practice 7 days in a row"],
   ["st14","streak",14,"Streak Legend","👑","#8f5bff","Two weeks in a row. Legend.","Practice 14 days in a row"],
   ["sa1","santa",1,"Santa's Pen Pal","🎅","#c0283f","Wrote my letter to Santa.","Write a letter to Santa"],
+  ["pa1","published",1,"Published Author","📚","#397e83","I published my own writing!","Finish and publish a weekly writing project"],
   ["bw1","best",1,"Showcase Star","🖼️","#ff4f7b","Picked my best work of the week.","Pick your Best Work of the week"],
 ].map(([id,stat,at,name,icon,color,cap,hint])=>({id,stat,at,name,icon,color,cap,hint}));
 const BADGE = Object.fromEntries(BADGE_DEFS.map(b=>[b.id,b]));
@@ -659,7 +757,7 @@ function viewGram(){
   setKidTheme(me.id); ensureDragon(k); if (!vis) checkBadges(k);
   const posts = k.album||[], got = BADGE_DEFS.filter(b=>k.badges[b.id]).length;
   const shelf = BADGE_DEFS.filter(b => (b.id!=="sa1" || k.xmas===true || k.badges?.[b.id]) && (!vis || k.badges?.[b.id])).map(b => { const on = !!k.badges[b.id]; return `<div class="bitem ${on?"":"locked"}" title="${esc(b.hint)}">${medal(b)}<span>${on?esc(b.name):"???"}</span>${on?"":`<small>${esc(b.hint)}</small>`}</div>`; }).join("");
-  const feed = posts.map(po => { const b = BADGE[po.badge]; if (!b) return "";
+  const feed = posts.map(po => { if (po.pub) return pubPost(k, po, vis, me, sis); const b = BADGE[po.badge]; if (!b) return "";
     return `<article class="post"><div class="phead"><span class="pav">${dragonSVG(k.look,40)}</span><b>${esc(gramHandle(k))}</b><span class="muted small">${esc(fmtDay(po.day))}</span></div>
     <div class="pic">${dragonSVG(Object.assign({}, k.look, {bg:po.bg}), 480)}<span class="psp">✨</span><span class="pmed">${medal(b,true)}</span><span class="prib" style="--bc:${b.color}">${esc(b.name)}</span></div>
     <div class="pact">${vis ? (()=>{ const on = !!me.likesGiven?.[k.id]?.includes(po.id); return `<button class="heart ${on?"on":""}" data-act="sisterlike" data-id="${po.id}" aria-label="Like">${on?"♥":"♡"}</button>`; })()
@@ -677,18 +775,18 @@ function bestCandidates(k){
 function viewBest(){
   const k = S.kid; setKidTheme(k.id); const list = bestCandidates(k);
   return `${topbar(`<button class="iconbtn xbtn" data-act="kidhome" aria-label="Back">${XICON}</button>`)}
-  <div class="stack"><div class="card"><h2>Pick your Best Work</h2><p class="muted">Choose the piece from this week that you are proudest of. Your mom will read it and write you a note.</p></div>
+  <div class="stack"><div class="card"><h2>Pick your Best Work</h2><p class="muted">Choose the piece from this week that you are proudest of. Your grown-up will read it and write you a note.</p></div>
   ${list.map(r => `<div class="card"><div class="spread"><h3>${esc(r.title||SKILLS[r.skill]?.name||"Writing")}</h3><span class="muted small">${esc(fmtDay(r.day))}</span></div><p class="small" style="white-space:pre-wrap; margin:8px 0">${esc(String(r.response).slice(0,500))}${String(r.response).length>500?"...":""}</p><button class="btn soft" data-act="bestpick" data-id="${r.id}">This is my best</button></div>`).join("") || `<div class="card"><p>Finish a few writing tasks this week, then come back and pick your favorite.</p></div>`}</div>`;
 }
 function bestWorkHTML(k){
   const b = k.best || {}, keys = Object.keys(b).sort().reverse().slice(0,4);
-  if (!keys.length) return `<div class="note k"><strong>Best Work picks</strong>${esc(k.name)} has not picked a Best Work yet. Each week she can choose her proudest piece and you can write back to her here.</div>`;
+  if (!keys.length) return `<div class="note k"><strong>Best Work picks</strong>${esc(k.name)} has not picked a Best Work yet. Each week they can choose their proudest piece and you can write back to them here.</div>`;
   return `<div class="note k"><strong>Best Work picks</strong>${keys.map(wk => { const w = b[wk]; return `<div class="card" style="margin-top:10px"><div class="spread"><b>${esc(w.title||"Writing")}</b><span class="muted small">Week of ${esc(fmtDay(wk))}</span></div><p class="small" style="white-space:pre-wrap; margin:8px 0">${esc(w.response||"")}</p>
-    <label class="small" for="bw-${wk}"><b>Your note to ${esc(k.name)}</b></label><textarea id="bw-${wk}" rows="2" class="grow" placeholder="Tell her what you loved about it">${esc(w.reply||"")}</textarea>
+    <label class="small" for="bw-${wk}"><b>Your note to ${esc(k.name)}</b></label><textarea id="bw-${wk}" rows="2" class="grow" placeholder="Tell them what you loved about it">${esc(w.reply||"")}</textarea>
     <div class="row" style="margin-top:6px"><button class="btn soft" data-act="bwreply" data-wk="${wk}">${w.reply?"Update note":"Send note"}</button>${w.reply?`<span class="muted small">Sent ${esc(fmtDay(w.replyDay))}</span>`:""}</div></div>`; }).join("")}</div>`;
 }
 
-async function gradeOpen(k, it, response, photo){
+async function gradeOpen(k, it, response, photo, gopts){
   const s = k.skills[it.skill];
   const pencil = k.pencilFirst;
   const prompt = `You are a warm, sharp reading and writing coach giving feedback to ${k.name}, age ${k.age}, who is working at about level ${lvlLabel(s?.level||k.age-5)} (roughly a US grade level).
@@ -696,19 +794,26 @@ SKILL: ${SKILLS[it.skill]?.name}.
 ${it.passage ? "PASSAGE:\n"+it.passage+"\n" : ""}${it.text ? "TEXT:\n"+it.text+"\n" : ""}TASK: ${it.prompt || it.instructions}
 ${it.lookFor?.length ? "A strong answer: "+it.lookFor.join("; ") : ""}${it.checklist?.length ? "Checklist: "+it.checklist.join("; ") : ""}
 ${it.example ? "Example of a strong answer: "+it.example : ""}
-${photo ? "Her work is handwritten in the attached photo. Read it carefully first and put what you read in transcript." : "HER ANSWER:\n\"\"\"\n"+response+"\n\"\"\""}
+${photo ? "Their work is handwritten in the attached photo. Read it carefully first and put what you read in transcript." : "HER ANSWER:\n\"\"\"\n"+response+"\n\"\"\""}
 ${photo && pencil ? "Also give one kind, specific handwriting tip (letter size, spacing, sitting on the line, letter formation) in handwriting." : ""}
-Score 0 to 3: 3 = does everything a strong answer does for her level, 2 = most of it, 1 = a real attempt that misses key parts, 0 = blank or off task. Judge against her level, not an adult's.
-Speak to her directly as "you", in short plain sentences right for her age. Quote her own words in glow. Be specific, kind and honest. No gushing, no em dashes.
-EFFORT FLAGS. "silly" is true ONLY when her answer is clearly a joke or not a real try on purpose (potty humor, random words, a silly name signed on a letter, off topic on purpose). A weak or confused honest attempt is NOT silly. When silly is true give score 0 and make glow a short, warm, light comment. "thoughtful" is true only for real extra effort for her level: longer than needed, specific details or ideas in her own words, and it reads like she cared, not a bare checklist answer. Never true for both. "thoughtWhy" is one short phrase saying what earned it, such as "You used two details from the passage."
-Reply with only JSON: {"score":0,"transcript":"","glow":"one specific thing done well","grow":"the one most important next step","tryThis":"a tiny concrete revision to try right now","handwriting":"","silly":false,"thoughtful":false,"thoughtWhy":""}`;
+Score 0 to 3: 3 = does everything a strong answer does for their level, 2 = most of it, 1 = a real attempt that misses key parts, 0 = blank or off task. Judge against their level, not an adult's.
+${isWritingItem(it) ? `DETAILS: if their details are thin (general words like good, fun, nice, cool or stuff, or no specific example, fact, number, color, sound, action or feeling where the task needs one), the score is at most 2. Then copy, word for word, the one sentence from their writing that most needs a detail into "thinSentence", and make tryThis tell them exactly what kind of detail to add to that sentence. When the details are strong, thinSentence is "".
+` : ""}${gopts?.points && it.lookFor?.length ? `POINTS: also score each "strong answer" point from 0 to 4 for grade ${k.grade||3} (0 missing, 1 a start, 2 partly there, 3 mostly there, 4 fully done) in "points", in the same order: ${JSON.stringify(it.lookFor)}.
+` : ""}Speak to them directly as "you", in short plain sentences right for their age. Quote their own words in glow. Be specific, kind and honest. No gushing, no em dashes.
+EFFORT FLAGS. "silly" is true ONLY when their answer is clearly a joke or not a real try on purpose (potty humor, random words, a silly name signed on a letter, off topic on purpose). A weak or confused honest attempt is NOT silly. When silly is true give score 0 and make glow a short, warm, light comment. "thoughtful" is true only for real extra effort for their level: longer than needed, specific details or ideas in their own words, and it reads like they cared, not a bare checklist answer. Never true for both. "thoughtWhy" is one short phrase saying what earned it, such as "You used two details from the passage."
+Reply with only JSON: {"score":0,"transcript":"","glow":"one specific thing done well","grow":"the one most important next step","tryThis":"a tiny concrete revision to try right now","handwriting":"","silly":false,"thoughtful":false,"thoughtWhy":"","thinSentence":""${gopts?.points && it.lookFor?.length ? ',"points":[{"point":"text of the point","score":0}]' : ""}}`;
   const opts = {cache:false};
   if (photo) opts.images = photo;
   const r = await S.sample.json(prompt, opts);
   r.score = clamp(Number(r.score)||0, 0, 3);
   r.silly = r.silly===true; r.thoughtful = r.thoughtful===true && !r.silly;
+  r.thinSentence = isWritingItem(it) && typeof r.thinSentence==="string" ? r.thinSentence.trim().slice(0,300) : "";
+  if (r.thinSentence) r.score = Math.min(r.score, 2);
+  if (gopts?.points && it.lookFor?.length) r.points = it.lookFor.map((pt,i) => ({point:pt, score: clamp(Math.round(Number((r.points||[])[i]?.score)||0), 0, 4)}));
+  else delete r.points;
   return r;
 }
+const isWritingItem = it => it.type==="org" || it.type==="proj" || (it.type==="open" && SKILLS[it.skill]?.strand==="write");
 function localFixScore(it, typed){
   // the words that change between the sentence with errors and the fixed one
   const a = norm(it.sentence).split(" "), b = norm(it.answer).split(" ");
@@ -725,9 +830,9 @@ async function checkFix(k, it, response){
 Instructions: ${it.instructions}
 Sentence with errors: ${it.sentence}
 Target correction: ${it.answer}
-Her correction: ${response}
-Count each separate error in the original (each missing capital, comma, apostrophe, quotation mark, end mark, wrong word or verb form is one error). Count how many of those she fixed correctly. An error she fixed in a different but correct way counts as fixed; a new mistake she added counts as one more missed. Small optional differences (an optional comma) are fine.
-Reply with only JSON: {"errors":4,"fixed":3,"missed":["short name of each error she missed, like: capital S in Saturday"],"note":"one short, kind sentence to her: name what she fixed, then the one thing to look for next time"}`;
+Their correction: ${response}
+Count each separate error in the original (each missing capital, comma, apostrophe, quotation mark, end mark, wrong word or verb form is one error). Count how many of those they fixed correctly. An error they fixed in a different but correct way counts as fixed; a new mistake they added counts as one more missed. Small optional differences (an optional comma) are fine.
+Reply with only JSON: {"errors":4,"fixed":3,"missed":["short name of each error they missed, like: capital S in Saturday"],"note":"one short, kind sentence to them: name what they fixed, then the one thing to look for next time"}`;
   return S.sample.json(prompt, {modelTier:"quick", cache:false});
 }
 function sampleErrText(e){
@@ -735,11 +840,12 @@ function sampleErrText(e){
   if (c==="rate_limited") return "Daily Quest needs a short break. Try again in a few minutes.";
   if (c==="daily_limit") return "That's all Daily Quest can do today. Come back tomorrow!";
   if (c==="network") return "The internet connection dropped. Check it and try again.";
-  if (c==="logged_out") return "Your login timed out. Reload the page to log back in.";
+  if (c==="logged_out") return "You've been logged out. Ask a grown-up to reload the page and log back in.";
   if (c==="not_granted" || c==="sampling_disabled") return "Feedback isn't turned on right now, so a grown-up can check this one.";
   return "Something went wrong. Try again.";
 }
 
+const loginLink = () => (MMWL.account || "/my-account/") + ((MMWL.account||"").includes("?") ? "&" : "?") + "dq=1";
 // ====== Rendering ======
 const kidIds = () => (window.MMWL?.children||[]).map(c => c.id);
 const kidColor = id => (S.kids[id]?.color) || ((window.MMWL?.children||[]).find(c=>c.id===id)?.color) || "green";
@@ -754,13 +860,15 @@ function xdecor(){
 }
 function render(){
   const y0 = window.scrollY;
+  try{ document.getElementById("updslot")?.remove(); }catch(e){}
   xdecor();
   const app = $("#app");
-  if (S.view==="consent") app.innerHTML = viewConsent();
+  if (S.view==="consent" || S.view==="onboard") app.innerHTML = viewOnboard();
+  else if (S.view==="landing") app.innerHTML = viewLanding();
   else if (S.view==="pin") app.innerHTML = viewPin();
-  else if (S.view==="error") app.innerHTML = `${topbar("")}<div class="card stack"><h2>${esc(S.errHead||"Something went wrong")}</h2><p>${esc(S.errText||"")}</p><div><a class="btn" href="">Reload</a></div></div>`;
+  else if (S.view==="error") app.innerHTML = `${topbar("")}<div class="card stack"><h2>${esc(S.errHead||"Something went wrong")}</h2><p>${esc(S.errText||"")}</p><div>${S.errLogin ? `<a class="btn" href="${esc(loginLink())}">Log back in</a>` : `<a class="btn" href="">Reload</a>`}</div></div>`;
   else if (S.view==="home") app.innerHTML = viewHome();
-  else if (S.view==="kid") app.innerHTML = viewKid();
+  else if (S.view==="kid"){ app.innerHTML = viewKid(); const kk = S.kid; if (kk && !kk.current && !kk.next && kk.lastDay===dayKey() && !S.prepping) setTimeout(() => { if (S.kid===kk && !kk.current) prepNext(kk); }, 1500); }
   else if (S.view==="gen") app.innerHTML = viewGen();
   else if (S.view==="task") app.innerHTML = viewTask();
   else if (S.view==="done") app.innerHTML = viewDone();
@@ -770,9 +878,11 @@ function render(){
   else if (S.view==="dragon") app.innerHTML = viewDragon();
   else if (S.view==="gram") app.innerHTML = viewGram();
   else if (S.view==="best") app.innerHTML = viewBest();
+  { const ub = updateBanner(); if (ub){ const tb = app.querySelector(".topbar"); const h = `<div id="updslot">${ub}</div>`; if (tb) tb.insertAdjacentHTML("afterend", h); else app.insertAdjacentHTML("afterbegin", h); } }
   sizeGrow();
   // Stay put when only part of the same screen changed (like Part A to Part B); go to the top on a new screen.
   const rk = [S.view, S.kid?.current?.idx ?? "", (typeof RT==="object" && RT) ? RT.stage||"" : "", S.ptab2||"", S.parentTab||""].join("|");
+  if (rk!==S._rk) hush();
   window.scrollTo({top: rk===S._rk ? y0 : 0});
   S._rk = rk;
 }
@@ -843,10 +953,10 @@ function viewHome(){
 
 function bestCard(k){
   const wk = weekKey(), w = (k.best||{})[wk];
-  if (w) return `<div class="note good"><strong>Your Best Work this week: ${esc(w.title||"Writing")}</strong>${w.reply ? `A note from Mom: ${esc(w.reply)}` : "Mom will read it and write you a note."}</div>`;
+  if (w) return `<div class="note good"><strong>Your Best Work this week: ${esc(w.title||"Writing")}</strong>${w.reply ? `A note from your grown-up: ${esc(w.reply)}` : "Your grown-up will read it and write you a note."}</div>`;
   if (!bestCandidates(k).length) return "";
   const fri = new Date().getDay() >= 4 || new Date().getDay() === 0;
-  return `<div class="note k"><strong>${fri ? "It's time to pick your Best Work!" : "Best Work of the week"}</strong>Choose the piece you are proudest of and Mom will write back.<div style="margin-top:8px"><button class="btn soft" data-act="bestpage">Pick my best work</button></div></div>`;
+  return `<div class="note k"><strong>${fri ? "It's time to pick your Best Work!" : "Best Work of the week"}</strong>Choose the piece you are proudest of and your grown-up will write back.<div style="margin-top:8px"><button class="btn soft" data-act="bestpage">Pick my best work</button></div></div>`;
 }
 function viewKid(){
   const k = S.kid; setKidTheme(k.id);
@@ -870,6 +980,7 @@ function viewKid(){
     <div class="hero"><div class="herogrid"><div class="stack" style="gap:14px; min-width:0"><div class="spread"><h1>Hi, ${esc(k.name)}</h1><div class="pillrow"><span class="pill">${STAR} ${starsLeft(k)}</span><span class="pill">${k.streak} day streak</span>${left?`<span class="pill">${left} task${left>1?"s":""} left today</span>`:""}</div></div>${action}</div>
       <button class="herodragon" data-act="shop" aria-label="Dragon shop">${dragonSVG(k.look, 130)}<span>${esc(k.petName||"Dragon shop")}</span></button></div></div>
     ${XMAS_ON(k) ? xmasBar(k) : ""}
+    ${fadeNotes(k)}
     ${S.msg ? `<div class="note warn">${esc(S.msg)}</div>` : ""}
     ${bestCard(k)}
     <div class="row">${(k.recent||[]).length ? `<button class="btn ghost" data-act="past">Look back at past tasks</button>` : ""}<button class="btn ghost" data-act="gram">Dragon Gram &middot; ${Object.keys(k.badges||{}).length} badges</button></div>
@@ -882,7 +993,7 @@ function viewKid(){
 function viewGen(){
   const g = S.gen || {made:0,total:0};
   return `${topbar()}<div class="center"><div class="spinner"></div><h2>Building your quest</h2>
-  <p class="muted">${g.total ? `${g.made} of ${g.total} tasks ready` : "Picking the right skills for you"}</p>
+  <p class="muted" id="gencount" aria-live="polite">${g.total ? `${g.made} of ${g.total} tasks ready` : "Picking the right skills for you"}</p>
   <p class="muted small" style="max-width:420px">Daily Quest is building brand new tasks at your levels. This can take a minute. Next time it will be ready and waiting.</p></div>`;
 }
 
@@ -905,11 +1016,12 @@ function viewTask(){
   else if (it.type==="open") body = taskOpen(it);
   else if (it.type==="paper") body = taskPaper(it);
   else if (it.type==="org") body = taskOrg(it);
+  else if (it.type==="proj") body = taskProj(it);
   return `${topbar(`<button class="link" data-act="kidhome">Pause</button>`)}
   <div class="stack">
     ${progressBar()}
     <div class="taskcard">
-    <div class="taskhead"><div class="spread"><span class="label">${esc(sk?.name||"")} · Level ${lvlLabel(k.skills[it.skill]?.level||1)}</span><span class="row">${!c.checkpoint && isWeak(k, it.skill) ? `<span class="tough">Tough spot · double stars</span>` : ""}${S.combo>=2?`<span class="combo">${S.combo} in a row</span>`:""}${RT.mode==="paper"||it.type==="paper"?`<span class="pencil">${PENCIL} Pencil power</span>`:""}</span></div><h2>${esc(it.title||sk?.name)}</h2></div>
+    <div class="taskhead"><div class="spread"><span class="label">${esc(sk?.name||"")}${it.type==="proj" ? "" : ` · Level ${lvlLabel(k.skills[it.skill]?.level||1)}`}</span><span class="row">${!c.checkpoint && isWeak(k, it.skill) ? `<span class="tough">Tough spot · double stars</span>` : ""}${S.combo>=2?`<span class="combo">${S.combo} in a row</span>`:""}${RT.mode==="paper"||it.type==="paper"?`<span class="pencil">${PENCIL} Pencil power</span>`:""}</span></div><h2>${esc(it.title||sk?.name)}</h2></div>
     ${it.lesson && RT.stage!=="lesson" && !RT.finished ? `<div><button class="link" data-act="lessonagain">See the lesson again</button></div>` : ""}
     ${body}
     </div>
@@ -927,18 +1039,19 @@ function reviseBlock(it){
   const f = RT.feedback, paper = revisePaper(it), cur = RT.revText ?? RT.typed ?? "";
   return `<div class="card revise stack">
     <div class="spread"><h3>Make it even better</h3><span class="pill">${STAR} +1 bonus star</span></div>
+    <p class="small muted">Every writer revises. Make this fix before you go on.</p>
     <div class="note k"><strong>Your fix</strong>${esc(f.tryThis || f.grow || "Use the next step above to improve your writing.")}</div>
     ${paper ? `<p class="muted">Fix it on your paper, then snap a new photo.</p>${photoBlock()}`
-      : `<p class="muted">Change your writing below, then send it again.</p><textarea id="revin" class="grow" rows="4">${esc(cur)}</textarea><div class="convbox" id="revconv">${convHTML(cur)}</div>`}
+      : `<p class="muted">Change your writing below, then send it again.</p><textarea id="revin" class="grow lined" rows="4">${esc(cur)}</textarea><div class="convbox" id="revconv">${convHTML(cur)}</div>`}
     ${RT.err?`<div class="note bad">${esc(RT.err)}</div>`:""}
-    <div class="row"><button class="btn big" data-act="revsend" ${RT.busy?"disabled":""}>${RT.busy?"Reading your fix":"Send my fix"}</button><button class="link" data-act="revskip">Skip for now</button></div>
+    <div class="row"><button class="btn big" data-act="revsend" ${RT.busy?"disabled":""}>${RT.busy?"Reading your fix":"Send my fix"}</button>${(RT.revFails||0)>=2?`<button class="link" data-act="revskip">Skip for now</button>`:""}</div>
   </div>`;
 }
 async function genReteach(k, it, response){
   const s = k.skills[it.skill] || {};
   const task = [it.passage ? "PASSAGE: "+String(it.passage).slice(0,900) : "", it.instructions||"", it.question||"", it.prompt||"", it.sentence ? "Sentence with errors: "+it.sentence : "", it.text ? "Text: "+it.text : ""].filter(Boolean).join("\n");
   const right = it.type==="mc" ? it.choices[it.answer] : it.type==="fix" ? it.answer : it.type==="dictation" ? it.words.map(w=>w.word).join(", ") : (it.example || (it.lookFor||[]).join("; "));
-  const prompt = `You are a patient, skilled teacher reteaching ${k.name}, age ${k.age}, right after she missed a practice task. Teach explicitly: I show you, we try together, you try.
+  const prompt = `You are a patient, skilled teacher reteaching ${k.name}, age ${k.age}, right after they missed a practice task. Teach explicitly: I show you, we try together, you try.
 SKILL: ${SKILLS[it.skill]?.name} at level ${lvlLabel(s.level||3)} (about US grade level).
 THE TASK:
 ${task}
@@ -946,9 +1059,9 @@ A CORRECT ANSWER: ${right}
 ${it.why ? "WHY: "+it.why : ""}
 HER ANSWER: ${String(response||"(blank)").slice(0,800)}
 PARENT NOTES: ${k.notes||"none"}
-Find the ONE most important thing she misunderstood or missed. If she over applied a rule (like an apostrophe on a plain plural, or quotation marks around words nobody said), teach when NOT to use it with a side by side contrast. If she fixed most things but missed one part, teach a short checking routine she can do every time. If she joined two sentences with only a comma, teach splitting with a period and a capital first, then joining with a comma plus and, but or so.
-Reply with only JSON: {"title":"short kid friendly title","whatHappened":"1 or 2 kind sentences naming exactly what she did and what the rule needs, quoting her words","rule":"the rule said simply in a fresh way, 1 to 3 sentences","steps":["2 to 4 short steps of a routine she can use every time"],"examples":[{"text":"an example with the key part wrapped in {curly braces}","note":"what to notice"}],"practice":[{"q":"question","choices":["2 or 3 options"],"answer":0,"why":"one sentence"}]}
-Give 2 examples (one a contrast if it helps) and exactly 3 practice items, easiest first, all different from the original task, with one clearly correct answer each. Plain words for her age, warm and calm, no gushing, no em dashes, and never say she failed.`;
+Find the ONE most important thing they misunderstood or missed. If they over applied a rule (like an apostrophe on a plain plural, or quotation marks around words nobody said), teach when NOT to use it with a side by side contrast. If they fixed most things but missed one part, teach a short checking routine they can do every time. If they joined two sentences with only a comma, teach splitting with a period and a capital first, then joining with a comma plus and, but or so.
+Reply with only JSON: {"title":"short kid friendly title","whatHappened":"1 or 2 kind sentences naming exactly what they did and what the rule needs, quoting their words","rule":"the rule said simply in a fresh way, 1 to 3 sentences, teaching only this one idea with no other grammar words the task does not ask about","steps":["2 to 4 short steps of a routine they can use every time"],"examples":[{"text":"an example with the key part wrapped in {curly braces}","note":"what to notice"}],"practice":[{"q":"question","choices":["2 or 3 options"],"answer":0,"why":"one sentence"}]}
+Give 2 examples (one a contrast if it helps) and exactly 3 practice items, easiest first, all different from the original task, with one clearly correct answer each. Plain words for their age, warm and calm, no gushing, no em dashes, and never say they failed.`;
   const r = await S.sample.json(prompt, {cache:false});
   r.practice = (r.practice||[]).filter(p => p && p.q && Array.isArray(p.choices) && p.choices.length>=2 && Number.isInteger(p.answer) && p.answer>=0 && p.answer<p.choices.length).slice(0,3);
   if (!r.rule) throw {code:"invalid_json"};
@@ -972,11 +1085,10 @@ function reteachCard(it){
     : `<div><button class="btn big" data-act="rtdone">I've got it now!</button></div>`;
   return `<div class="lesson">
     <div class="spread"><span class="lessontag">Let's learn it again</span>${canSpeak?`<button class="play" data-act="sayrt">${SPEAK} Read it to me</button>`:""}</div>
-    <h3>${esc(R.title||"Let's try it a new way")}</h3>
     ${R.whatHappened ? `<div class="note k"><strong>What happened</strong>${esc(R.whatHappened)}</div>` : ""}
-    <div class="lrule">${paras(R.rule)}</div>
+    <div class="wboard"><div class="wbtitle">${esc(R.title||"Let's try it a new way")}</div><div class="lrule">${paras(R.rule)}</div><div class="wbtray"><i style="--m:#e5484d"></i><i style="--m:#3d7be0"></i><i style="--m:#2f9e5b"></i><span></span></div></div>
     ${(R.steps||[]).length ? `<div class="steps">${R.steps.map((s,j)=>`<div class="stp"><span class="num">${j+1}</span><span>${esc(s)}</span></div>`).join("")}</div>` : ""}
-    ${(R.examples||[]).length ? `<div class="lexamples">${R.examples.map(e=>`<div class="lex"><div class="lext">${hl(e.text)}</div>${e.note?`<div class="lexn">${esc(e.note)}</div>`:""}</div>`).join("")}</div>` : ""}
+    ${(R.examples||[]).length ? `<div class="label lexlabel">Look at these examples</div><div class="lexamples">${R.examples.map((e,i)=>`<div class="lex sticky s${i%4}"><div class="lext">${hl(e.text)}</div>${e.note?`<div class="lexn">${esc(e.note)}</div>`:""}</div>`).join("")}</div>` : ""}
     ${practice}
   </div>`;
 }
@@ -984,10 +1096,11 @@ function lessonCard(it){
   const L = it.lesson, ch = L.check;
   return `<div class="lesson">
     <div class="spread"><span class="lessontag">Learn it first</span>${canSpeak?`<button class="play" data-act="saylesson">${SPEAK} Read it to me</button>`:""}</div>
-    <h3>${esc(L.title||"Here's the rule")}</h3>
-    <div class="lrule">${paras(L.rule)}</div>
-    ${(L.examples||[]).length ? `<div class="lexamples">${L.examples.map(e=>`<div class="lex"><div class="lext">${hl(e.text)}</div>${e.note?`<div class="lexn">${esc(e.note)}</div>`:""}</div>`).join("")}</div>` : ""}
-    ${ch ? `<div class="lcheck"><div class="label">Try one with me</div><p style="font-weight:700">${hl(ch.q)}</p>
+    <div class="wboard"><div class="wbtitle">${esc(L.title||"Here's the rule")}</div>
+      <div class="lrule">${paras(L.rule)}</div>
+      <div class="wbtray"><i style="--m:#e5484d"></i><i style="--m:#3d7be0"></i><i style="--m:#2f9e5b"></i><span></span></div></div>
+    ${(L.examples||[]).length ? `<div class="label lexlabel">Look at these examples</div><div class="lexamples">${L.examples.map((e,i)=>`<div class="lex sticky s${i%4}"><div class="lext">${hl(e.text)}</div>${e.note?`<div class="lexn">${esc(e.note)}</div>`:""}</div>`).join("")}</div>` : ""}
+    ${ch ? `<div class="lcheck"><div class="yourturn"><span class="ytdragon">${S.kid?.look ? dragonSVG(S.kid.look, 64) : "🐉"}</span><div><div class="yttag">Your turn! Try one with me</div><p class="ytq">${hl(ch.q)}</p></div></div>
       <div class="choices">${ch.choices.map((c,i)=>{ const picked = RT.lpick===i; const cls = RT.lpick!=null ? (i===ch.answer ? "right" : picked ? "wrong" : "") : "";
         return `<button class="choice ${cls}" data-act="lcheck" data-i="${i}" ${RT.lpick!=null&&RT.lpick===ch.answer?"disabled":""}><b>${"ABC"[i]}</b><span>${hl(c)}</span></button>`; }).join("")}</div>
       ${RT.lpick!=null ? `<div class="note ${RT.lpick===ch.answer?"good":"warn"} pop"><strong>${RT.lpick===ch.answer?"You've got it!":"Look again"}</strong>${RT.lpick===ch.answer?esc(ch.why||""):"Check the rule above and try another one."}</div>` : ""}</div>` : ""}
@@ -996,8 +1109,8 @@ function lessonCard(it){
 }
 function taskMC(it){
   const letters = "ABCDEF", ev = it.evidence && !S.kid.current?.checkpoint ? it.evidence : null, aLocked = RT.finished || RT.aDone;
-  return `${it.passage?`<div class="passage">${richPassage(it.passage)}</div>`:""}
-  ${ev?`<div class="label">Part A</div>`:""}<p class="question">${esc(it.question)}</p>
+  return `${passageCard(it)}
+  <div class="sec qbox">${secTag("❓", ev ? "Part A" : "Question")}<p class="question">${esc(it.question)}</p></div>
   <div class="choices">${it.choices.map((ch,i) => {
     let cls = ""; if (RT.tried?.includes(i)) cls = "wrong"; if (aLocked && i===it.answer) cls = "right";
     return `<button class="choice ${cls}" data-act="choose" data-i="${i}" ${aLocked||RT.tried?.includes(i)?"disabled":""}><b>${letters[i]}</b><span>${esc(ch)}</span></button>`; }).join("")}</div>
@@ -1005,7 +1118,7 @@ function taskMC(it){
   ${RT.hint && !aLocked ? `<div class="note k"><strong>Hint</strong>${esc(it.hint||"Reread the text and look for clues.")}</div>` : ""}
   ${RT.tried?.length && !aLocked ? `<div class="note warn">Not quite. Take another look and try again.</div>` : ""}
   ${ev && aLocked ? `<div class="partb">${!RT.finished ? `<div class="note ${RT.partA>=0.85?"good":"warn"}"><strong>${RT.partA>=0.85?"Part A done!":"That's the Part A answer"}</strong>Now find the proof in the passage.</div>` : ""}
-    <div class="label">Part B</div><p class="question">${esc(ev.question||"Which sentence from the passage best supports your answer to Part A?")}</p>
+    <div class="sec qbox">${secTag("🔍","Part B: find the proof")}<p class="question">${esc(ev.question||"Which sentence from the passage best supports your answer to Part A?")}</p></div>
     <div class="choices">${ev.choices.map((ch,i) => { let cls = ""; if (RT.bTried?.includes(i)) cls = "wrong"; if (RT.finished && i===ev.answer) cls = "right";
       return `<button class="choice quote ${cls}" data-act="chooseb" data-i="${i}" ${RT.finished||RT.bTried?.includes(i)?"disabled":""}><b>${letters[i]}</b><span>${esc(ch)}</span></button>`; }).join("")}</div>
     ${RT.bTried?.length && !RT.finished ? `<div class="note warn">Not quite. Which sentence proves your Part A answer? Reread around it.</div>` : ""}</div>` : ""}
@@ -1022,7 +1135,7 @@ function proofList(it){
 function gateList(items, title, split){
   if (!items || !items.length) return "";
   RT.gate = RT.gate || [];
-  return `<div class="gatebox"><div class="label">${esc(title)}</div>${items.map((c,i)=>`${split>0 && i===split ? '<div class="label gsplit">Then check your work</div>' : ""}<label class="check"><input type="checkbox" class="gate" data-i="${i}" ${RT.gate[i]?"checked":""}><span>${esc(c)}</span></label>`).join("")}</div>`;
+  return `<div class="sec gatebox">${secTag("✅","Check your work")}<div class="gatesub">${esc(title)}</div>${items.map((c,i)=>`${split>0 && i===split ? '<div class="label gsplit">Then check your work</div>' : ""}<label class="check"><input type="checkbox" class="gate" data-i="${i}" ${RT.gate[i]?"checked":""}><span>${esc(c)}</span></label>`).join("")}</div>`;
 }
 const PROOF_ROUTINE = k => (k && (k.grade||4) <= 3)
   ? ["Reread it. Does it answer the question?", "Every sentence starts with a capital letter and ends with . ! or ?", "Look at each word. Fix any you are not sure how to spell.", "Whisper it out loud. Does every sentence sound right?"]
@@ -1032,11 +1145,16 @@ const chkItems = it => needsProof(it) ? (it.lookFor||[]).concat(PROOF_ROUTINE(S.
 const gateDone = items => !items || !items.length || items.every((_,i)=>RT.gate?.[i]);
 function taskFix(it){
   const paper = RT.mode==="paper";
-  return `<p>${esc(it.instructions||"Fix the mistakes.")}</p>
-  <div class="sentence">${esc(it.sentence)}</div>
+  const fixSteps = sentSplit(it.instructions||"Fix the mistakes.").filter(t => !/^(then\s+|now\s+)?(re-?write|write|copy)\b/i.test(t)).concat(RT.finished ? [] : ["Tap the pink note and change the wrong words, then tap Check."]).join(" ");
+  return `${stepsCard(fixSteps)}
+  ${RT.finished || paper ? `<div class="sec fixbox">${secTag("🔎","Find the mistakes")}<div class="sentence">${esc(it.sentence)}</div></div>` : ""}
   ${!RT.finished ? `<div class="row">${modeToggle()}</div>
     ${paper ? `<p class="muted">Write the fixed sentence on your paper. When you're done, check it.</p>${gateList(proofList(it), "Proofread your paper one rule at a time and check each one off.")}<div><button class="btn gated" data-act="fixreveal" ${!gateDone(proofList(it))?"disabled":""}>Check my paper</button></div>`
-      : `<textarea id="fixin" class="grow" rows="2" autocomplete="off" spellcheck="false" placeholder="Type the fixed sentence">${esc(RT.typed||it.sentence)}</textarea>${gateList(proofList(it), "Proofread one rule at a time. Reread your sentence and check each one off.")}<div><button class="btn gated" data-act="fixcheck" ${RT.busy||!gateDone(proofList(it))?"disabled":""}>${RT.busy?"Checking":"Check"}</button></div>`}` : ""}
+      : `<div class="sec fixbox">${secTag("✏️","Fix the mistakes right on the note")}
+        ${RT.fixStarted ? "" : `<label for="fixin" class="fixtap" id="fixtap"><span class="fxhand" aria-hidden="true">👆</span>Tap the sentence, then change the words that are wrong</label>`}
+        <textarea id="fixin" class="grow sentence fixnote" rows="2" autocomplete="off" spellcheck="false" aria-label="The sentence to fix">${esc(RT.typed||it.sentence)}</textarea>
+        <div class="fixtools"><button class="link" data-act="fixreset">Start over</button></div></div>
+      ${RT.fixMsg ? `<div class="note warn pop"><strong>Change the words first</strong>The note still has the mistakes in it. Tap the sentence, fix the wrong words, then tap Check.</div>` : ""}${gateList(proofList(it), "Proofread one rule at a time. Reread your sentence and check each one off.")}<div><button class="btn gated" data-act="fixcheck" ${RT.busy||!gateDone(proofList(it))?"disabled":""}>${RT.busy?"Checking":"Check"}</button></div>`}` : ""}
   ${RT.reveal && !RT.finished ? `<div class="note k"><strong>The fixed sentence</strong><span class="diff">${wordDiff(it.sentence, it.answer)}</span></div>
     <p>Look at your paper. How did you do?</p><div class="row"><button class="btn soft" data-act="fixself" data-v="1">I got every fix</button><button class="btn ghost" data-act="fixself" data-v="0.7">I missed one</button><button class="btn ghost" data-act="fixself" data-v="0.4">I missed a few</button></div>` : ""}
   ${RT.finished ? `<div class="note pop ${RT.score>=0.85?"good":"warn"}"><strong>${RT.score>=0.85?esc(RT.cheer||"Nailed it!"):"Almost"}</strong>${RT.fixed?`<b>You fixed ${RT.fixed.fixed} of ${RT.fixed.total}.</b> `:""}${RT.note?esc(RT.note)+"<br>":""}${RT.fixed?.missed?.length?`<span class="small">Still to fix: ${RT.fixed.missed.map(esc).join("; ")}</span><br>`:""}<span class="diff">${wordDiff(it.sentence, it.answer)}</span><br><span class="muted small">${esc(it.why||"")}</span></div>` : ""}`;
@@ -1060,7 +1178,7 @@ function taskDict(it){
       return `<div class="wordrow"><span class="num">${i+1}</span><div>${mapped}${!paper && !typedOK ? `<div class="small" style="color:var(--bad)">You wrote: ${esc(RT.typed?.[i]||"(blank)")}</div>`:""}</div>
       ${paper && !RT.finished ? `<div class="mark"><button class="yes ${RT.marks[i]===1?"on":""}" data-act="markw" data-i="${i}" data-v="1" aria-label="Got it">Got it</button><button class="no ${RT.marks[i]===0?"on":""}" data-act="markw" data-i="${i}" data-v="0" aria-label="Missed">Missed</button></div>` : `<span class="${(paper?RT.marks[i]===1:typedOK)?"up":"down"}">${(paper?RT.marks[i]===1:typedOK)?"Yes":"Fix"}</span>`}</div>`; }).join("");
   }
-  return `<div class="note k"><strong>${esc(it.pattern||"Spelling")}</strong>${esc(it.teach||"")}</div>
+  return `<div class="sec spellbox">${secTag("🔤","Spelling pattern")}<div class="sticky s1 spellnote"><div class="sptitle">${esc(it.pattern||"Spelling")}</div>${it.teach?`<div class="sptext">${esc(it.teach)}</div>`:""}</div></div>
   ${!RT.reveal ? `<div class="row">${modeToggle()}</div><p class="muted">${canSpeak?"Tap Hear it, then spell the word.":"Ask a grown-up to read each word."} ${paper?"Use your best handwriting.":""}</p>` : `<p class="muted">Each box is one sound. ${paper?"Check each word on your paper.":""}</p>`}
   <div class="words">${list}</div>
   ${!RT.reveal && it.skill==="paper.dictation" ? gateList(DICT_ROUTINE, "Before you check: look at your sentences and check off each step.") : ""}
@@ -1072,7 +1190,7 @@ function photoBlock(){
   if (!S.imgOK || !S.sample) return "";
   return `<div class="photo"><label class="btn soft" for="photoin" style="display:inline-block">${RT.photo?"Change photo":"Add a photo of my paper"}</label>
   <input type="file" id="photoin" accept="image/*" capture="environment" class="hidden">
-  ${RT.photoURL?`<img src="${RT.photoURL}" alt="Photo of her paper">`:""}</div>`;
+  ${RT.photoURL?`<img src="${RT.photoURL}" alt="Photo of their paper">`:""}</div>`;
 }
 // Stop personal details (emails, phone numbers, street addresses, links) before an answer is sent anywhere.
 function personalInfo(t){
@@ -1091,6 +1209,7 @@ function feedbackBlock(){
   <p class="muted small">This feedback was written by AI, not a person.</p>
   <div class="note good"><strong>What's working</strong>${esc(f.glow)}</div>
   <div class="note warn"><strong>Next step</strong>${esc(f.grow)}</div>
+  ${f.thinSentence?`<div class="note warn"><strong>Add a detail to this sentence</strong>“${esc(f.thinSentence)}”</div>`:""}
   ${f.tryThis?`<div class="note k"><strong>Try this now</strong>${esc(f.tryThis)}</div>`:""}
   ${f.handwriting?`<div class="note k"><strong>Handwriting tip</strong>${esc(f.handwriting)}</div>`:""}${rewardBlock()}</div>`;
 }
@@ -1098,6 +1217,7 @@ function selfCheck(list){
   return `<div class="stack" style="gap:8px">${list.map((c,i)=>`<label class="check"><input type="checkbox" id="sc${i}" ${RT.checks?.[i]?"checked":""} data-act="tick" data-i="${i}"><span>${esc(c)}</span></label>`).join("")}</div>`;
 }
 const NAME_BASE = ["Santa","Christmas"];
+const NOT_NAMES = new Set("hello hi hey dear please thank thanks yes yes no okay ok oh wow well love sincerely yours your from merry happy best then also but and the this that there they she he we you it its what when where why how who which first next last finally after before now so if because maybe always never today tomorrow yesterday good great".split(" "));
 const NOUNISH = /^(a|an|the|some|this|that|these|those|my|your|his|her|our|their|green|black|red|pink|sugar|ginger|chocolate|of|two|three|many|more|baked|fresh|warm)$/i;
 function taskNames(){
   const k = S.kid, it = k?.current?.items?.[k.current.idx];
@@ -1105,7 +1225,8 @@ function taskNames(){
   if (k?.petName && /^[A-Z][a-z]+$/.test(k.petName)) names.add(k.petName);
   // Skip titles and headings (they are in Title Case), and any word the task also writes in lowercase, so "octopus" is never treated as a name.
   const src = it ? [it.passage, it.prompt, it.question, it.example].filter(Boolean).join(" \n ").split("\n").filter(l => !/^\s*#/.test(l)).join("\n") : "";
-  for (const m of src.matchAll(/[a-z,;]\s+([A-Z][a-z]{2,})\b/g)) if (!new RegExp(`\\b${m[1].toLowerCase()}\\b`).test(src)) names.add(m[1]);
+  // A name is a word capitalized in the middle of a sentence that never appears in lowercase in the task. Greeting and common words never count.
+  for (const m of src.matchAll(/[a-z,;]\s+([A-Z][a-z]{2,})\b/g)) if (!NOT_NAMES.has(m[1].toLowerCase()) && !new RegExp(`\\b${m[1].toLowerCase()}\\b`).test(src)) names.add(m[1]);
   return [...names];
 }
 function nameLow(x, names){
@@ -1153,6 +1274,22 @@ function convCheck(t, names){
 function convHTML(t){
   return `<div class="label" style="grid-column:1/-1">Conventions check · each one turns green when you use it correctly</div>` + convCheck(t, taskNames()).filter(c => !c.opt || c.ok !== null).map(c => `<div class="orgci ${c.ok===true?"on":""}">${CHECKI}<span>${esc(c.label)}${c.ok===false && c.hint ? `<br><span class="convhint">${esc(c.hint)}</span>` : ""}</span></div>`).join("");
 }
+// ====== Kid-friendly page pieces ======
+const secTag = (icon, label) => `<span class="sectag"><span class="si" aria-hidden="true">${icon}</span>${esc(label)}</span>`;
+function sentSplit(text){
+  return String(text||"").split(/\n+/).map(l => l.replace(/^\s*(\d+[.)]|[-*•])\s*/,"").trim()).filter(Boolean)
+    .flatMap(l => (l.match(/[^.!?]+[.!?]+["”')]*\s*|[^.!?]+$/g)||[l]).map(x=>x.trim()).filter(Boolean));
+}
+// Directions as numbered steps. With tap=true, each step can be tapped to check it off.
+function stepsCard(text, tap, label){
+  const ss = sentSplit(text);
+  if (!ss.length) return "";
+  const body = ss.length === 1 ? `<div class="dirone">${esc(ss[0])}</div>`
+    : `<ol class="dirsteps">${ss.map((t,i)=>`<li class="${tap?"dseg":""} ${tap&&RT.under?.[i]?"on":""}" ${tap?`data-act="undl" data-i="${i}" role="button" tabindex="0"`:""}><span class="dnum">${i+1}</span><span class="dtxt">${esc(t)}</span></li>`).join("")}</ol>`;
+  return `<div class="sec dirbox">${secTag("🎯", label||"What to do")}${body}${tap && ss.length>1 && !RT.finished ? `<div class="dirhint">Tap a step when you've done it.</div>` : ""}</div>`;
+}
+const passageCard = it => it.passage ? `<div class="sec readbox">${secTag("📖","Read this")}<div class="passage">${richPassage(it.passage)}</div></div>` : "";
+const writeBox = (inner, label) => `<div class="sec writebox">${secTag("✏️", label||"Write it here")}${inner}</div>`;
 function dirHTML(text){
   let n = 0;
   const lines = String(text||"").split(/\n+/).filter(l=>l.trim());
@@ -1160,19 +1297,18 @@ function dirHTML(text){
 }
 function taskOpen(it){
   const paper = RT.mode==="paper";
-  return `${it.passage?`<div class="passage">${richPassage(it.passage)}</div>`:""}
-  <div class="question">${!RT.finished ? dirHTML(it.prompt) : paras(it.prompt)}</div>
-  ${!RT.finished ? `<p class="muted small" style="margin-top:-6px">Tap each part of the directions to underline it when you have done it.</p>` : ""}
+  return `${passageCard(it)}
+  ${stepsCard(it.prompt, !RT.finished)}
   ${RT.finished && it.lookFor?.length ? `<div class="note k"><strong>What a strong answer does</strong>${it.lookFor.map(esc).join(" · ")}</div>` : ""}
   ${!RT.finished ? `<div class="row">${modeToggle()}</div>
     ${paper ? `<p class="muted">Write your answer on paper.${S.imgOK&&S.sample?" Then snap a photo of it.":" Then check it against the list."}</p>${photoBlock()}
       ${S.imgOK&&S.sample && !RT.selfMode ? gateList(chkItems(it), "Before you send it, reread your paper and check off each part you did.", needsProof(it)?(it.lookFor||[]).length:0) : ""}
       ${S.imgOK&&S.sample ? `<div class="row"><button class="btn gated" data-act="opensend" ${!RT.photo||RT.busy||!gateDone(chkItems(it))?"disabled":""}>${RT.busy?"Reading your paper":"Get feedback"}</button><button class="link" data-act="openselfmode">No photo? Check it myself</button></div>` : ""}
       ${(!S.imgOK||!S.sample||RT.selfMode) ? `${selfCheck(it.lookFor||["I answered the question","I used details","I wrote complete sentences"])}<div><button class="btn" data-act="openself" ${RT.checks.some(Boolean)?"":"disabled"}>I'm done</button></div>` : ""}`
-    : `<textarea id="openin" placeholder="Write here">${esc(RT.typed||"")}</textarea>
-      <div class="convbox" id="convbox">${convHTML(RT.typed)}</div><p class="muted small">Your writing saves as you go.</p>
+    : `${writeBox(`<textarea id="openin" class="lined" placeholder="Write here">${esc(RT.typed||"")}</textarea>${openNeedsMin(it)?`<div class="wcount" id="wcount">${wcLine(RT.typed, minOpen(S.kid))}</div>`:""}<p class="muted small savenote">Your writing saves as you go.</p>`)}
+      <div class="convbox" id="convbox">${convHTML(RT.typed)}</div>
       ${gateList(chkItems(it), "Before you send it, reread and check off each part you did.", needsProof(it)?(it.lookFor||[]).length:0)}
-      <div><button class="btn gated" data-act="opensend" ${RT.busy||!gateDone(chkItems(it))?"disabled":""}>${RT.busy?"Reading your writing":S.sample?"Get feedback":"I'm done"}</button></div>`}` : ""}
+      <div><button class="btn gated" data-act="opensend" ${RT.busy||!gateDone(chkItems(it))||(openNeedsMin(it)&&wc(RT.typed)<minOpen(S.kid))?"disabled":""}>${RT.busy?"Reading your writing":S.sample?"Get feedback":"I'm done"}</button></div>`}` : ""}
   ${RT.sillyMsg && !RT.finished ? `<div class="note warn"><strong>That made me smile!</strong>${esc(RT.sillyMsg)}</div>` : ""}
   ${RT.err?`<div class="note bad">${esc(RT.err)}</div>`:""}
   ${feedbackBlock()}
@@ -1184,10 +1320,19 @@ const CHECKI = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="
 const APOS_RE = /\b(dont|cant|didnt|doesnt|isnt|wasnt|couldnt|wouldnt|shouldnt|arent|werent|hasnt|havent|hadnt|theyre|youre|thats|whats|im|ive)\b/i;
 const LOWI_RE = /(^|[\s"“(])i(?=[\s.,!?;:'’"”)]|$)/;
 const DAYMON_RE = /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|april|june|july|august|september|october|november|december)\b/;
+// ====== Writing minimums (grade based; a grown-up can change them in settings) ======
+const wc = t => (String(t||"").match(/[A-Za-z0-9][A-Za-z0-9'’-]*/g)||[]).length;
+const MIN_OPEN_BY_G = [0,12,20,30,40,50,60,70,80], MIN_DETAIL_BY_G = [0,4,5,6,7,8,9,10,10];
+const minOpen = k => k?.minOpen > 0 ? k.minOpen : MIN_OPEN_BY_G[clamp(k?.grade||3,1,8)];
+const minDetail = k => k?.minDetail > 0 ? k.minDetail : MIN_DETAIL_BY_G[clamp(k?.grade||3,1,8)];
+const isDetailSlot = s => /^\s*details?\b/i.test(s?.label||"");
+const openNeedsMin = it => it.type==="open" && SKILLS[it.skill]?.strand==="write" && it.skill!=="write.sentences";
+const wcLine = (t, n) => { const w = wc(t); return `<span class="${w>=n?"ok":""}">${w} of ${n} words${w>=n?" ✓":""}</span>`; };
 const orgKey = (p,s) => p+"-"+s;
-function slotCheck(t){
+function slotCheck(t, slot){
   t = String(t||"").trim();
   if (!t) return {ok:false, msg:""};
+  if (isDetailSlot(slot)){ const n = minDetail(S.kid), w = wc(t); if (w < n) return {ok:false, msg:`Add more detail: ${w} of ${n} words.`}; }
   if (t.split(/\s+/).length < 4) return {ok:false, msg:"Keep going, add a few more words."};
   if (!/^["“'‘]?[A-Z]/.test(t)) return {ok:false, msg:"Start with a capital letter."};
   if (!/[.!?]["”'’]?$/.test(t)) return {ok:false, msg:"End with a . or ! or ?"};
@@ -1195,21 +1340,21 @@ function slotCheck(t){
   const ap = t.match(APOS_RE); if (ap) return {ok:false, msg:`${ap[0]} needs an apostrophe.`};
   return {ok:true, msg:""};
 }
-function orgTotals(it){ let done = 0, total = 0; it.paragraphs.forEach((p,pi) => p.slots.forEach((s,si) => { total++; if (slotCheck(RT.org?.[orgKey(pi,si)]).ok) done++; })); return {done, total}; }
+function orgTotals(it){ let done = 0, total = 0; it.paragraphs.forEach((p,pi) => p.slots.forEach((s,si) => { total++; if (slotCheck(RT.org?.[orgKey(pi,si)], s).ok) done++; })); return {done, total}; }
 function taskOrg(it){
   RT.org = RT.org || {};
   if (RT.finished){
-    return `${it.passage?`<div class="passage">${richPassage(it.passage)}</div>`:""}<div class="question">${paras(it.prompt)}</div>
+    return `${passageCard(it)}${stepsCard(it.prompt)}
     <div class="label">What you wrote</div><div class="passage" style="background:#fff;border-style:solid;border-color:var(--line)">${paras(RT.typed||"")}</div>
     ${feedbackBlock()}${it.example ? `<details><summary class="link" style="display:inline">See a strong example</summary><div class="note k" style="margin-top:8px">${esc(it.example)}</div></details>` : ""}`;
   }
   const {done, total} = orgTotals(it), dis = RT.busy ? "disabled" : "";
-  return `${it.passage?`<div class="passage">${richPassage(it.passage)}</div>`:""}
-  <div class="question">${paras(it.prompt)}</div>
+  return `${passageCard(it)}
+  ${stepsCard(it.prompt)}
   <div class="orgprog" aria-live="polite"><b id="orgcount">${done} of ${total} parts done</b><span class="orgbar"><i id="orgbar" style="width:${Math.round(done/total*100)}%"></i></span></div>
-  <div class="orgcheck">${it.paragraphs.map((p,pi)=>`<div class="orgcg"><h4>${esc(p.name)}</h4>${p.slots.map((s,si)=>`<div class="orgci ${slotCheck(RT.org[orgKey(pi,si)]).ok?"on":""}" id="ci-${orgKey(pi,si)}">${CHECKI}<span>${esc(s.label)}</span></div>`).join("")}</div>`).join("")}</div>
-  ${it.paragraphs.map((p,pi)=>`<div class="orgpar"><h3>Paragraph ${pi+1}: ${esc(p.name)}</h3>${p.slots.map((s,si)=>{ const key = orgKey(pi,si), v = RT.org[key]||"", ok = slotCheck(v).ok;
-    return `<div class="orgslot"><label for="o-${key}"><span class="orgbadge ${ok?"on":""}" id="bd-${key}">${CHECKI}</span><span>${esc(s.label)}</span></label>${s.hint?`<div class="small muted">${esc(s.hint)}</div>`:""}<textarea id="o-${key}" class="grow orgin" data-p="${pi}" data-s="${si}" rows="1" autocomplete="off" placeholder="${esc(s.starter||"Type one sentence")}" ${dis}>${esc(v)}</textarea><div class="small orgmsg" id="ms-${key}"></div></div>`; }).join("")}</div>`).join("")}
+  <div class="orgcheck">${it.paragraphs.map((p,pi)=>`<div class="orgcg"><h4>${esc(p.name)}</h4>${p.slots.map((s,si)=>`<div class="orgci ${slotCheck(RT.org[orgKey(pi,si)], s).ok?"on":""}" id="ci-${orgKey(pi,si)}">${CHECKI}<span>${esc(s.label)}</span></div>`).join("")}</div>`).join("")}</div>
+  ${it.paragraphs.map((p,pi)=>`<div class="orgpar op${pi%4}"><h3>Paragraph ${pi+1}: ${esc(p.name)}</h3>${p.slots.map((s,si)=>{ const key = orgKey(pi,si), v = RT.org[key]||"", ok = slotCheck(v, s).ok, det = isDetailSlot(s);
+    return `<div class="orgslot ${det?"detailslot":""}"><label for="o-${key}"><span class="orgbadge ${ok?"on":""}" id="bd-${key}">${CHECKI}</span><span>${esc(s.label)}</span>${det?`<span class="dmin">at least ${minDetail(S.kid)} words</span>`:""}</label>${s.hint?`<div class="small ${det?"dq":"muted"}">${det?"🔍 ":""}${esc(s.hint)}</div>`:""}<textarea id="o-${key}" class="grow orgin" data-p="${pi}" data-s="${si}" rows="1" autocomplete="off" placeholder="${esc(s.starter||"Type one sentence")}" ${dis}>${esc(v)}</textarea><div class="small orgmsg" id="ms-${key}"></div></div>`; }).join("")}</div>`).join("")}
   ${RT.sillyMsg && !RT.finished ? `<div class="note warn"><strong>That made me smile!</strong>${esc(RT.sillyMsg)}</div>` : ""}
   ${RT.err?`<div class="note bad">${esc(RT.err)}</div>`:""}
   ${gateList(PROOF_ROUTINE(S.kid), "Check your work before you send it.")}
@@ -1218,12 +1363,12 @@ function taskOrg(it){
 function updateOrg(ta){
   const c = S.kid?.current, it = c?.items?.[c.idx]; if (!it || it.type!=="org") return;
   RT.org = RT.org || {};
-  const key = orgKey(ta.dataset.p, ta.dataset.s), was = slotCheck(RT.org[key]).ok;
+  const key = orgKey(ta.dataset.p, ta.dataset.s), slot = it.paragraphs[+ta.dataset.p]?.slots?.[+ta.dataset.s], was = slotCheck(RT.org[key], slot).ok;
   RT.org[key] = ta.value;
-  const ok = slotCheck(ta.value).ok;
+  const ok = slotCheck(ta.value, slot).ok;
   document.getElementById("ci-"+key)?.classList.toggle("on", ok);
   document.getElementById("bd-"+key)?.classList.toggle("on", ok);
-  const m = document.getElementById("ms-"+key); if (m) m.textContent = "";
+  const m = document.getElementById("ms-"+key); if (m){ if (isDetailSlot(slot) && ta.value.trim() && !ok) m.innerHTML = wcLine(ta.value, minDetail(S.kid)); else m.textContent = ""; }
   const {done, total} = orgTotals(it);
   const cnt = document.getElementById("orgcount"); if (cnt) cnt.textContent = `${done} of ${total} parts done`;
   const bar = document.getElementById("orgbar"); if (bar) bar.style.width = Math.round(done/total*100)+"%";
@@ -1232,8 +1377,9 @@ function updateOrg(ta){
   if (ok && !was){ FX.tick(); if (done===total) FX.toast("Every part is done! Read it over.", "good"); }
   scheduleDraft();
 }
-function showOrgMsg(ta){ const t = ta.value.trim(), r = slotCheck(t), m = document.getElementById("ms-"+ta.dataset.p+"-"+ta.dataset.s); const nl = t ? nameLow(t, taskNames()).low : null; if (m) m.textContent = t && !r.ok ? r.msg : nl ? `Tip: names start with a capital. Capitalize ${nl}.` : ""; }
+function showOrgMsg(ta){ const c = S.kid?.current, it0 = c?.items?.[c.idx], slot = it0?.paragraphs?.[+ta.dataset.p]?.slots?.[+ta.dataset.s]; const t = ta.value.trim(), r = slotCheck(t, slot), m = document.getElementById("ms-"+ta.dataset.p+"-"+ta.dataset.s); const nl = t ? nameLow(t, taskNames()).low : null; if (m) m.textContent = t && !r.ok ? r.msg : nl ? `Tip: names start with a capital. Capitalize ${nl}.` : ""; }
 document.addEventListener("input", ev => { if (ev.target.classList?.contains("orgin")) updateOrg(ev.target); });
+document.addEventListener("input", ev => { if (ev.target.id==="fixin"){ RT.typed = ev.target.value; if (!RT.fixStarted){ RT.fixStarted = true; document.getElementById("fixtap")?.remove(); } } });
 document.addEventListener("focusout", ev => { if (ev.target.classList?.contains("orgin")) showOrgMsg(ev.target); });
 
 function taskPaper(it){
@@ -1286,7 +1432,34 @@ function ensureDragon(k){
   if (typeof k.spent !== "number") k.spent = 0;
   if (typeof k.petName !== "string") k.petName = "";
 }
-const starsLeft = k => Math.max(0, (k.stars||0) - (k.spent||0));
+const starsLeft = k => Math.max(0, (k.stars||0) - (k.spent||0) - (k.faded||0));
+// ====== Stars that fade if they aren't spent (a grown-up setting, off by default) ======
+// Stars are kept in batches by the day they were earned. Only Daily Quest days (days the child finished a quest) count,
+// so weekends, sick days and breaks never use stars up. Spending takes from the oldest batch first.
+// Quest days after the batch was earned, not counting today, so stars never vanish the moment the shop opens after a quest.
+const wlAfter = (k, day) => { const t = dayKey(); return (k.wlDays||[]).filter(d => d > day && d < t).length; };
+function starFade(k){
+  if (!(k.fadeDays > 0)){ delete k.starBatches; return; }
+  const today = dayKey(); let b = (k.starBatches||[]).filter(x => x && x.n > 0).sort((x,y) => x.day < y.day ? -1 : 1);
+  const left = starsLeft(k), sum = b.reduce((a,x) => a + x.n, 0);
+  if (left > sum){ const t = b.find(x => x.day===today); if (t) t.n += left - sum; else b.push({day:today, n:left - sum}); } // newly earned stars
+  let spend = sum - left; while (spend > 0 && b.length){ const t = Math.min(b[0].n, spend); b[0].n -= t; spend -= t; if (!b[0].n) b.shift(); } // spent: oldest first
+  let gone = 0; b = b.filter(x => { if (wlAfter(k, x.day) >= k.fadeDays){ gone += x.n; return false; } return true; });
+  if (gone){ k.faded = (k.faded||0) + gone; k.fadeNote = {day:today, n:(k.fadeNote?.day===today ? k.fadeNote.n : 0) + gone}; }
+  k.starBatches = b;
+}
+function fadeNotes(k){
+  if (!(k.fadeDays > 0)) return "";
+  const today = dayKey(), didToday = (k.wlDays||[]).includes(today) ? 1 : 0;
+  let out = k.fadeNote?.day===today ? `<div class="note fadenote"><strong>${k.fadeNote.n} old star${k.fadeNote.n===1?"":"s"} faded away</strong>Stars last ${k.fadeDays} Daily Quest days. Spend them sooner next time!</div>` : "";
+  const soon = (k.starBatches||[]).map(x => ({n:x.n, r:k.fadeDays - wlAfter(k, x.day) - (x.day < today ? didToday : 0)})).filter(x => x.r <= 2 && x.n > 0);
+  if (soon.length){
+    const r = Math.min(...soon.map(x => x.r)), n = soon.filter(x => x.r===r).reduce((a,x) => a + x.n, 0);
+    const when = r <= 0 ? "tonight" : r === 1 ? (didToday ? "after your next quest" : "after today's quest") : "in 2 Daily Quest days";
+    out += `<div class="note fadewarn"><strong>⏳ ${n} of your stars will fade ${when}</strong>Spend them in the dragon shop before they fade away!</div>`;
+  }
+  return out;
+}
 let GID = 0;
 
 function dragonSVG(look, px){
@@ -1540,12 +1713,13 @@ async function storePhoto(file){
 // called after every finished task
 async function portfolioRecord(k, it, score, response, minutes, checkpoint, snap){
   ensurePortfolio(k);
-  const fam = famFor(it.skill);
+  const fam = it._fam || famFor(it.skill);
   if (!checkpoint) updateStdProg(k, fam);
   if (!k.portfolio.on || !S.db) return;
   const code = codeFor(k, fam);
   pfAdd(k, "log", {date:dayKey(), ts:Date.now(), minutes, kind: checkpoint ? "checkpoint" : "task", skill:it.skill, skillName:SKILLS[it.skill]?.name||"", fam, code, title:it.title||"", score:Math.round(score*100)/100});
   if (it.type === "mc") return;
+  if (it.type === "proj" && !snap.published) return;
   const photoId = snap.photo ? await storePhoto(snap.photo) : null;
   const fb = snap.feedback;
   pfAdd(k, "samples", {date:dayKey(), ts:Date.now(), skill:it.skill, skillName:SKILLS[it.skill]?.name||"", fam, code, group: sampleGroup(fam, it.skill),
@@ -1560,7 +1734,7 @@ function checkpointPrompt(k){
   const g = k.grade || 3;
   const spellMix = g >= 5 ? "multisyllable words with suffixes like tion, sion, ous, able and ible, words built from Greek and Latin parts, and unstressed vowel sounds" : g === 4 ? "less common vowel teams, dge and tch, multisyllable words and adding endings" : "vowel teams, r controlled vowels, dge and tch, and adding endings";
   const writeLook = g >= 5 ? '["States a clear claim","Gives at least two reasons","Supports each reason with a specific example or evidence","Uses varied transitions","Ends with a conclusion that ties back to the claim"]' : '["Says your opinion clearly","Gives two reasons","Adds a detail for each reason","Uses a linking word like because or also","Ends with a closing sentence"]';
-  return `Build a FIXED FORMAT English language arts checkpoint for ${k.name}, grade ${g}. This checkpoint is given in fall, winter and spring in the same format so growth can be compared, so every item must be at grade ${g} difficulty exactly (not above, not below). All content ORIGINAL. Theme passages and prompts around: ${k.interests||"kid friendly topics"}. No em dashes. Talk to her as "you".
+  return `Build a FIXED FORMAT English language arts checkpoint for ${k.name}, grade ${g}. This checkpoint is given in fall, winter and spring in the same format so growth can be compared, so every item must be at grade ${g} difficulty exactly (not above, not below). All content ORIGINAL. Theme passages and prompts around: ${k.interests||"kid friendly topics"}. No em dashes. Talk to them as "you".
 Return a JSON array of EXACTLY 14 items in this order. Every item also has "part" set as shown, and mc items have "hint":"".
 1 to 3: ONE original story passage of 180 to 300 words, repeated in the "passage" of all three; mc; part "Reading: stories". Item 1 skill "std.theme" (a theme of the story). Item 2 skill "read.character" (how a character changes or why). Item 3 skill "read.figurative" (meaning of a metaphor, personification or hyperbole in the passage).
 4 to 6: ONE original informational passage of 180 to 300 words with text features written with the PASSAGE FORMAT markers (# title, ## headings, **bold** words, [picture] plus [caption], [sidebar]), repeated in all three; mc; part "Reading: nonfiction". Item 4 skill "std.centralidea". Item 5 skill "std.features" (what a feature or the text structure shows). Item 6 skill "std.purpose" (author's purpose).
@@ -1587,7 +1761,9 @@ async function saveCheckpointResult(k, c){
   const parts = {};
   c.items.forEach((it,i) => { const r = c.results[i]; if (!r) return; const p = it.part || "Other"; if (p==="Handwriting") return; (parts[p] = parts[p] || []).push(r.score); });
   const summary = {}; for (const [p,arr] of Object.entries(parts)) summary[p] = Math.round(arr.reduce((a,b)=>a+b,0)/arr.length*100);
-  const doc = {season:c.checkpoint.season, label:c.checkpoint.label, date:dayKey(), grade:k.grade, parts:summary,
+  const wp = c.items.map((it,i) => it.part==="Writing" ? c.results[i]?.points : null).find(Boolean) || null;
+  const missed = [...new Set(c.items.map((it,i) => (c.results[i] && c.results[i].score < 0.6) ? it.skill : null).filter(Boolean))];
+  const doc = {season:c.checkpoint.season, label:c.checkpoint.label, date:dayKey(), grade:k.grade, parts:summary, writingPoints: wp, missed,
     total: Math.round(Object.values(summary).reduce((a,b)=>a+b,0)/Math.max(1,Object.keys(summary).length))};
   k.portfolio.checkpoints = Object.assign({}, k.portfolio.checkpoints||{}, {[c.checkpoint.season]: doc});
   await pfAdd(k, "checkpoints", doc, c.checkpoint.id);
@@ -1647,14 +1823,17 @@ function cpCard(k){
   const cps = P.checkpoints || {};
   const parts = [...new Set(Object.values(cps).flatMap(c=>Object.keys(c.parts||{})))];
   const cpRows = parts.map(p => `<tr><td><b>${esc(p)}</b></td>${SEASONS.map(s=>`<td class="n">${cps[s.id]?.parts?.[p]!=null?cps[s.id].parts[p]+"%":"–"}</td>`).join("")}</tr>`).join("");
+  const wpoints = [...new Set(SEASONS.flatMap(s => (cps[s.id]?.writingPoints||[]).map(x => x.point)))];
+  const wpRows = wpoints.map(pt => `<tr><td>${esc(pt)}</td>${SEASONS.map(s => { const x = (cps[s.id]?.writingPoints||[]).find(y => y.point===pt); return `<td class="n">${x ? `<span class="wpdots" aria-label="${x.score} of 4">${"●".repeat(x.score)}<i>${"●".repeat(4-x.score)}</i></span> ${x.score} of 4` : "–"}</td>`; }).join("")}</tr>`).join("");
   const queued = k.next?.checkpoint;
   const cpButtons = SEASONS.map(s => cps[s.id] ? `<div class="cpcell done"><b>${s.name}</b><span>Taken ${esc(fmtDay(cps[s.id].date))}</span><span>${cps[s.id].total}% overall</span></div>`
-    : `<div class="cpcell"><b>${s.name}</b>${queued && queued.season===s.id ? `<span>Ready for ${esc(k.name)}. It's her next quest.</span>` : `<button class="btn soft" data-act="pfcp" data-s="${s.id}" ${S.pfBusy?"disabled":""}>${S.pfBusy===s.id?"Building...":"Set up "+s.name.toLowerCase()+" checkpoint"}</button>`}</div>`).join("");
+    : `<div class="cpcell"><b>${s.name}</b>${queued && queued.season===s.id ? `<span>Ready for ${esc(k.name)}. It's their next quest.</span>` : `<button class="btn soft" data-act="pfcp" data-s="${s.id}" ${S.pfBusy?"disabled":""}>${S.pfBusy===s.id?"Building...":"Set up "+s.name.toLowerCase()+" checkpoint"}</button>`}</div>`).join("");
   return `<div class="card stack"><h3>Checkpoints</h3>
-    <p class="small muted">The same format each time, at grade ${g} level, with no hints or lessons, so growth is easy to compare. It doesn't change her practice levels.</p>
+    <p class="small muted">The same format each time, at grade ${g} level, with no hints or lessons, so growth is easy to compare. It doesn't change their practice levels.</p>
     <div class="cpgrid">${cpButtons}</div>
     ${S.pfErr?`<p class="small" style="color:var(--bad)">${esc(S.pfErr)}</p>`:""}
     ${parts.length ? `<div class="tablewrap"><table><thead><tr><th>Part</th>${SEASONS.map(s=>`<th>${s.name}</th>`).join("")}</tr></thead><tbody>${cpRows}</tbody></table></div>` : ""}
+    ${wpRows ? `<h4 style="margin:6px 0 0">Writing, point by point</h4><p class="small muted">Each point of a strong answer is scored 0 to 4, so you can see exactly which writing moves are growing.</p><div class="tablewrap"><table><thead><tr><th>Writing point</th>${SEASONS.map(s=>`<th>${s.name}</th>`).join("")}</tr></thead><tbody>${wpRows}</tbody></table></div>` : ""}
   </div>`;
 }
 function viewPortfolio(k){
@@ -1677,13 +1856,13 @@ function viewPortfolio(k){
   const stdOptions = PF_STDS.filter(f=>BEST[f]).map(f=>`<option value="${f}">${esc(codeFor(k,f))} ${esc(BEST[f].name)}</option>`).join("");
   const sampleCards = SAMPLE_GROUPS.map(grp => { const list = samples.filter(s=>s.group===grp.id).slice(0,12);
     return `<div class="sgroup"><h4>${esc(grp.name)} <span class="muted small">${samples.filter(s=>s.group===grp.id).length} saved</span></h4>${list.length ? `<div class="sgrid">${list.map(s=>`<div class="scard ${s.starred?"starred":""}">
-      ${s.photoId?`<img src="/_blob/${esc(s.photoId)}" alt="Photo of her work" loading="lazy">`:""}
+      ${s.photoId?`<img src="/_blob/${esc(s.photoId)}" alt="Photo of their work" loading="lazy">`:""}
       <div class="small"><b>${esc(s.title||s.skillName||"Work sample")}</b><br><span class="muted">${esc(s.date)} · ${esc(s.code||s.skillName||"")}${s.checkpoint?" · "+esc(s.checkpoint):""}</span></div>
       ${s.text&&!s.photoId?`<div class="stext">${esc(String(s.text).slice(0,220))}${String(s.text).length>220?"…":""}</div>`:""}
       <button class="starbtn ${s.starred?"on":""}" data-act="pfstar" data-id="${esc(s._id)}" aria-label="${s.starred?"Remove from packet":"Use in packet"}">${STAR}<span>${s.starred?"In packet":"Use in packet"}</span></button></div>`).join("")}</div>` : `<p class="muted small">Nothing yet.</p>`}</div>`; }).join("");
   return `<div class="card stack">
     <div class="spread"><h3>${esc(k.name)}'s homeschool portfolio</h3><span class="muted small">${log.length} log entries · ${fmtMin(totalMin)} timed</span></div>
-    <p class="small muted">Everything she does in Daily Quest is logged with the date, minutes and skill${isFL(k)?" and Florida B.E.S.T. code":""}. Her writing, sentence fixes and spelling are saved as work samples. Tasks from before the portfolio was turned on are included without minutes.</p>
+    <p class="small muted">Everything they do in Daily Quest is logged with the date, minutes and skill${isFL(k)?" and Florida B.E.S.T. code":""}. Their writing, sentence fixes and spelling are saved as work samples. Tasks from before the portfolio was turned on are included without minutes.</p>
     <div class="grid2">
       <div class="field"><label for="pf-name">Name to print on the packet (only used in the PDF, never saved)</label><input type="text" id="pf-name" value="${esc(S.pfName||"")}" placeholder="${esc(k.name)}"></div>
       <div class="field"><label for="pf-year">School year</label><input type="text" id="pf-year" value="${esc(P.schoolYear||"")}"></div>
@@ -1694,29 +1873,29 @@ function viewPortfolio(k){
   </div>
   ${cpCard(k)}
   <div class="card stack"><h3>Grade ${g} ${isFL(k)?"standards":"skills"} progress</h3>
-    <p class="small muted">Introduced after her first task on a standard, practicing after three, mastered after five or more with about 80% right at grade level. Standards she works on away from the app (like reading aloud or presenting) can be set by hand.</p>
+    <p class="small muted">Introduced after their first task on a standard, practicing after three, mastered after five or more with about 80% right at grade level. Standards they work on away from the app (like reading aloud or presenting) can be set by hand.</p>
     <div class="tablewrap"><table><thead><tr>${isFL(k)?"<th>Benchmark</th>":""}<th>What it asks</th><th>Status</th><th>Set by hand</th></tr></thead><tbody>${stdRows}</tbody></table></div>
   </div>
   <div class="card stack"><h3>Activity log</h3>
-    ${months.length ? `<div class="tablewrap"><table><thead><tr><th>Month</th><th>Tasks</th><th>Daily Quest time</th><th>Offline time</th><th>Main skills</th></tr></thead><tbody>${monthRows}</tbody></table></div>` : `<p class="muted">Her finished tasks will show up here.</p>`}
-    <details><summary class="link" style="display:inline">Add something she did away from the app</summary>
+    ${months.length ? `<div class="tablewrap"><table><thead><tr><th>Month</th><th>Tasks</th><th>Daily Quest time</th><th>Offline time</th><th>Main skills</th></tr></thead><tbody>${monthRows}</tbody></table></div>` : `<p class="muted">Their finished tasks will show up here.</p>`}
+    <details><summary class="link" style="display:inline">Add something they did away from the app</summary>
       <div class="stack" style="margin-top:10px"><div class="grid2">
         <div class="field"><label for="off-date">Date</label><input type="date" id="off-date" value="${dayKey()}"></div>
         <div class="field"><label for="off-min">Minutes</label><input type="text" id="off-min" inputmode="numeric" placeholder="30"></div>
         <div class="field"><label for="off-std">${isFL(k)?"Standard":"Skill area"}</label><select id="off-std"><option value="">None</option>${stdOptions}</select></div></div>
-        <div class="field"><label for="off-what">What she did</label><input type="text" id="off-what" placeholder="Read two chapters aloud"></div>
+        <div class="field"><label for="off-what">What they did</label><input type="text" id="off-what" placeholder="Read two chapters aloud"></div>
         <div class="row"><button class="btn soft" data-act="pfoff">Add to the log</button><span class="muted small" id="offsaved"></span></div></div></details>
     ${logRows ? `<details><summary class="link" style="display:inline">See the latest entries</summary><div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Date</th><th>Activity</th><th>Code</th><th>Time</th></tr></thead><tbody>${logRows}</tbody></table></div></details>` : ""}
   </div>
   <div class="card stack"><h3>Work samples</h3>
-    <p class="small muted">Tap "Use in packet" on her best pieces. If you don't pick, the packet uses her strongest piece from different months, up to 3 per group.</p>
+    <p class="small muted">Tap "Use in packet" on their best pieces. If you don't pick, the packet uses their strongest piece from different months, up to 3 per group.</p>
 
     ${sampleCards}
   </div>
   <div class="card stack"><h3>Portfolio packet</h3>
     <p class="small muted">One PDF with a cover page, hours and activities by month, the ${isFL(k)?"standards":"skills"} progress chart, checkpoint results side by side, 2 or 3 dated work samples per group, and your parent narrative.</p>
-    <div class="field"><label for="pf-narr">Parent narrative</label><textarea id="pf-narr" style="min-height:160px" placeholder="A short summary of her strengths and growth this year">${esc(P.narrative||"")}</textarea></div>
-    <div class="row"><button class="btn ghost" data-act="pfnarr" ${S.pfNarr?"disabled":""}>${S.pfNarr?"Drafting...":"Draft it from her data"}</button><button class="btn" data-act="pfpdf" ${S.pfPdf?"disabled":""}>${S.pfPdf?"Building the PDF...":"Download the packet"}</button></div>
+    <div class="field"><label for="pf-narr">Parent narrative</label><textarea id="pf-narr" style="min-height:160px" placeholder="A short summary of their strengths and growth this year">${esc(P.narrative||"")}</textarea></div>
+    <div class="row"><button class="btn ghost" data-act="pfnarr" ${S.pfNarr?"disabled":""}>${S.pfNarr?"Drafting...":"Draft it from their data"}</button><button class="btn" data-act="pfpdf" ${S.pfPdf?"disabled":""}>${S.pfPdf?"Building the PDF...":"Download the packet"}</button></div>
     ${S.pfMsg?`<p class="small">${esc(S.pfMsg)}</p>`:""}
   </div>`;
 }
@@ -1727,7 +1906,7 @@ async function draftNarrative(k){
   const stds = PF_STDS.filter(f=>BEST[f]).map(f=>`${BEST[f].name}: ${STATUS_WORD[stdStatus(k,f).status||"none"]}`).join("; ");
   const cps = Object.values(k.portfolio.checkpoints||{}).map(c=>`${c.label} (${c.date}): ${Object.entries(c.parts).map(([p,v])=>p+" "+v+"%").join(", ")}`).join(" | ");
   const work = samples.slice(0,12).map(s=>`${s.date} ${s.skillName}: "${String(s.text||s.transcript||"").slice(0,160)}" feedback: ${String(s.feedback||"").slice(0,160)}`).join("\n");
-  const prompt = `Write a parent narrative for a ${isFL(k)?"Florida ":""}homeschool portfolio and annual evaluation. The parent is writing about their child, grade ${k.grade}, English language arts this school year. Never use a name; say "my child" or "she".
+  const prompt = `Write a parent narrative for a ${isFL(k)?"Florida ":""}homeschool portfolio and annual evaluation. The parent is writing about their child, grade ${k.grade}, English language arts this school year. Never use a name; say "my child" or "they".
 DATA:
 Activity by month: ${months||"just started"}
 Standards: ${stds}
@@ -1735,7 +1914,7 @@ Checkpoints: ${cps||"none yet"}
 Recent work:
 ${work||"none yet"}
 Parent notes: ${k.notes||""}
-Write 150 to 250 words in the parent's voice (first person, "she" for the child), warm and factual, in plain paragraphs. Describe strengths, growth and what she is working on next, with concrete examples from the data. Do not invent anything that is not in the data. Do not use hyphens, em dashes or level numbers. Plain text only.`;
+Write 150 to 250 words in the parent's voice (first person, "they" for the child), warm and factual, in plain paragraphs. Describe strengths, growth and what they are working on next, with concrete examples from the data. Do not invent anything that is not in the data. Do not use hyphens, em dashes or level numbers. Plain text only.`;
   const {text} = await S.sample(prompt, {cache:false});
   return text.replace(/[*#]/g,"").trim();
 }
@@ -1796,8 +1975,8 @@ async function buildPacket(k){
         if (data){ const props = doc.getImageProperties(data); const w = Math.min(320, W-2*M), h = w*props.height/props.width; need(h+10); doc.addImage(data, "JPEG", M, y, w, h); y += h + 8; }
         else para("(Photo could not be included.)", 9); }
       let body = s.transcript || s.text;
-      if (body) para("Her work: " + body, 10.5, 2);
-      if (s.feedback) para("Feedback she got: " + String(s.feedback).slice(0,320) + (String(s.feedback).length>320?"...":""), 9, 2);
+      if (body) para("Their work: " + body, 10.5, 2);
+      if (s.feedback) para("Feedback they got: " + String(s.feedback).slice(0,320) + (String(s.feedback).length>320?"...":""), 9, 2);
       y += 10;
     }
   }
@@ -1893,7 +2072,7 @@ function reportHTML(k){
   const tried = on.filter(([,s])=>s.n).length, tasks = on.reduce((a,[,s])=>a+s.n,0);
   const chip = ([sid,s]) => `<span class="rchip" style="--sc:${STRAND_COLOR[SKILLS[sid].strand]}"><b>${esc(SKILLS[sid].name)}</b><span>L${lvlLabel(s.level)} · ${gradeWord(k,s.level)}${s.n?` · ${s.n} done`:""}${lowN[sid]>=1 && s.acc>=0.55 ? ` · ${lowN[sid]} of last 5 under 70%` : ""}</span></span>`;
   const col = key => `<div class="rcol ${key}"><h4><span class="stat ${key}">${FEEL[key]}</span> <span class="muted small">${groups[key].length}</span></h4><div class="rchips">${groups[key].map(chip).join("") || `<span class="muted small">None right now</span>`}</div></div>`;
-  // Florida standards for her grade
+  // Florida standards for their grade
   const g = k.grade || 4;
   const fams = Object.keys(BEST).filter(f => BEST[f][g] || (f==="R.3.4" && g>=5));
   const rows = fams.map(f => {
@@ -1911,30 +2090,30 @@ function reportHTML(k){
     ${weekReport(k)}
     ${bestWorkHTML(k)}
     <div class="spread"><h3>How it's going for ${esc(k.name)}</h3><span class="muted small">${tasks} tasks across ${tried} skills so far</span></div>
-    <p class="muted small">"Feels easy" means she's getting about 80% or more right lately. "Tricky" means under about 55%, or two of her last five tasks in that skill scored under 70%, or it is one of this week's tough spots. Levels are compared to grade ${g}. With only a few tasks in a skill, treat it as a first look.</p>
+    <p class="muted small">"Feels easy" means they're getting about 80% or more right lately. "Tricky" means under about 55%, or two of their last five tasks in that skill scored under 70%, or it is one of this week's tough spots. Levels are compared to grade ${g}. With only a few tasks in a skill, treat it as a first look.</p>
     <div class="rgrid">${col("easy")}${col("right")}${col("tricky")}</div>
     ${groups.none.length ? `<p class="small"><b>Not tried yet:</b> ${groups.none.map(([sid])=>esc(SKILLS[sid].name)).join(", ")}</p>` : ""}
     <div class="note k"><strong>Written summary</strong>
-      ${rep?.text ? `<div class="rtext">${paras(rep.text)}</div><p class="muted small" style="margin-top:8px">Written ${esc(fmtDay(rep.day))}</p>` : `<p>Daily Quest can read her recent answers and feedback and write up what's easy, what's tricky and any patterns it sees.</p>`}
+      ${rep?.text ? `<div class="rtext">${paras(rep.text)}</div><p class="muted small" style="margin-top:8px">Written ${esc(fmtDay(rep.day))}</p>` : `<p>Daily Quest can read their recent answers and feedback and write up what's easy, what's tricky and any patterns it sees.</p>`}
       <div style="margin-top:10px"><button class="btn soft" data-act="preport" ${S.reportBusy?"disabled":""}>${S.reportBusy?"Writing...":rep?.text?"Write a fresh summary":"Write me a summary"}</button></div>
       ${S.reportErr?`<p class="small" style="color:var(--bad)">${esc(S.reportErr)}</p>`:""}
     </div>
     <h3>Florida B.E.S.T. standards, grade ${g}</h3>
     <div class="tablewrap"><table><thead><tr><th>Benchmark</th><th>What it asks</th><th>Practiced by</th><th>How it's going</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="muted small">Benchmark wording is shortened in places. Once she's working a full level above grade in a standards skill, her tasks pull from the next grade's benchmark.</p>
+    <p class="muted small">Benchmark wording is shortened in places. Once they're working a full level above grade in a standards skill, their tasks pull from the next grade's benchmark.</p>
   </div>`;
 }
 async function writeReport(k){
   const skills = Object.entries(k.skills).filter(([sid,s])=>s.on && s.n && SKILLS[sid]).map(([sid,s])=>`${SKILLS[sid].name} [${stdCode(k,sid)||"no FL code"}]: level ${lvlLabel(s.level)}, recent accuracy ${Math.round(s.acc*100)}%, ${s.n} tasks`).join("\n");
-  const work = (k.recent||[]).slice(0,30).map(r=>`- ${r.day} | ${SKILLS[r.skill]?.name} | ${r.type} | score ${Math.round((r.score||0)*100)}% | task: ${(r.item?.prompt||r.item?.question||r.item?.instructions||r.title||"").slice(0,200)} | her answer: ${String(r.response||"").slice(0,300)} | feedback: ${String(r.feedback||"").slice(0,300)}`).join("\n");
-  const prompt = `You are helping a homeschooling mom (a former elementary teacher) understand how her daughter is doing in an adaptive ELA practice app.
+  const work = (k.recent||[]).slice(0,30).map(r=>`- ${r.day} | ${SKILLS[r.skill]?.name} | ${r.type} | score ${Math.round((r.score||0)*100)}% | task: ${(r.item?.prompt||r.item?.question||r.item?.instructions||r.title||"").slice(0,200)} | their answer: ${String(r.response||"").slice(0,300)} | feedback: ${String(r.feedback||"").slice(0,300)}`).join("\n");
+  const prompt = `You are helping a homeschooling parent understand how their child is doing in an adaptive ELA practice app.
 CHILD: ${k.name}, age ${k.age}, Florida grade ${k.grade}. Level numbers roughly equal US grade level.
 SKILL STATS:
 ${skills || "none yet"}
 RECENT WORK (newest first):
 ${work || "none yet"}
-Write a short report for her mom, under 250 words, with these four headings on their own lines: What feels easy, What feels tricky, Patterns, Next steps.
-Under each heading write 2 to 4 short plain sentences (no bullet symbols). Be specific: name the exact punctuation rule, spelling pattern or writing move, and quote her words briefly when it helps. Look for patterns such as missing parts of multi part directions versus true skill gaps. Only use what is in the data; say so when there is too little to tell. Warm, honest, teacher to teacher. Do not use hyphens or em dashes. Plain text only, no markdown symbols.`;
+Write a short report for the parent, under 250 words, with these four headings on their own lines: What feels easy, What feels tricky, Patterns, Next steps.
+Under each heading write 2 to 4 short plain sentences (no bullet symbols). Be specific: name the exact punctuation rule, spelling pattern or writing move, and quote their words briefly when it helps. Look for patterns such as missing parts of multi part directions versus true skill gaps. Only use what is in the data; say so when there is too little to tell. Warm, honest, teacher to teacher. Do not use hyphens or em dashes. Plain text only, no markdown symbols.`;
   const {text} = await S.sample(prompt, {cache:false});
   return text.replace(/[*#]/g,"").trim();
 }
@@ -1944,8 +2123,9 @@ function viewParent(){
   const tabs = `<div class="tabs">${kidIds().map(t=>`<button class="${t===id?"on":""}" data-kid="${kidColor(t)}" data-act="ptab" data-id="${t}">${esc(S.kids[t]?.name||t)}</button>`).join("")}<button class="${id==="family"||!k?"on":""}" data-act="ptab" data-id="family">Family and privacy</button></div>`;
   if (!k) return `${topbar(kidIds().length ? `<button class="link" data-act="home">Back to kids</button>` : "")}<div class="stack"><h1>Grown-up dashboard</h1>${tabs}${familyHTML()}</div>`;
   const rows = STRANDS.map(st => {
-    const sk = Object.entries(k.skills).filter(([sid]) => SKILLS[sid]?.strand===st.id);
-    return `<tr><td colspan="6" style="padding-top:16px"><b>${st.name}</b></td></tr>` + sk.map(([sid,s]) => `<tr>
+    const sk = Object.entries(k.skills).filter(([sid]) => SKILLS[sid]?.strand===st.id && !SKILLS[sid].hidden && (SKILLS[sid].season!=="xmas" || (k.holidays||[]).includes("christmas")));
+    if (!sk.length) return "";
+    return `<tr class="strandrow" style="--sc:${STRAND_COLOR[st.id]||"#397e83"}"><td colspan="6"><span>${st.name}</span></td></tr>` + sk.map(([sid,s]) => `<tr>
       <td>${esc(SKILLS[sid].name)}</td>
       <td><input type="checkbox" class="tog" data-act="ptog" data-f="on" data-s="${sid}" ${s.on?"checked":""} aria-label="Practice ${esc(SKILLS[sid].name)}"></td>
       <td><input type="checkbox" class="tog" data-act="ptog" data-f="focus" data-s="${sid}" ${s.focus?"checked":""} aria-label="Focus on ${esc(SKILLS[sid].name)}"></td>
@@ -1953,10 +2133,11 @@ function viewParent(){
       <td class="n">${s.n?Math.round(s.acc*100)+"%":"–"}</td><td class="n">${s.n}</td></tr>`).join("");
   }).join("");
   const work = (k.recent||[]).map((r,i) => `<details class="work"><summary><span><b>${esc(r.title||"")}</b> <span class="muted small">${esc(SKILLS[r.skill]?.name||"")}</span></span><span class="muted small">${esc(r.day||"")} · ${Math.round((r.score||0)*100)}%</span></summary>
-    ${r.response?`<pre>${esc(r.response)}</pre>`:""}${r.feedback?`<pre>${esc(r.feedback)}</pre>`:""}${r.revision?`<div class="label">Her fix (${Math.round((r.revision.score||0)*100)}%)</div><pre>${esc(r.revision.response)}</pre><pre>${esc(r.revision.feedback)}</pre>`:""}${r.min?`<p class="muted small">About ${fmtMin(r.min)}</p>`:""}<div style="margin-top:8px"><button class="btn soft" data-act="preview" data-i="${i}">Open full task</button></div></details>`).join("") || `<p class="muted">Finished tasks show up here, including everything she writes.</p>`;
+    ${r.response?`<pre>${esc(r.response)}</pre>`:""}${r.feedback?`<pre>${esc(r.feedback)}</pre>`:""}${r.revision?`<div class="label">Their fix (${Math.round((r.revision.score||0)*100)}%)</div><pre>${esc(r.revision.response)}</pre><pre>${esc(r.revision.feedback)}</pre>`:""}${r.min?`<p class="muted small">About ${fmtMin(r.min)}</p>`:""}<div style="margin-top:8px"><button class="btn soft" data-act="preview" data-i="${i}">Open full task</button></div></details>`).join("") || `<p class="muted">Finished tasks show up here, including everything they write.</p>`;
   return `${topbar(`<button class="link" data-act="home">Back to kids</button>`)}
   <div class="stack">
     <h1>Grown-up dashboard</h1>
+    ${whatsNew()}
     ${parentBanner()}
     ${tabs}
     <div class="ptabs">${[["report","Report"],["checkpoints","Checkpoints"],["portfolio","Portfolio"],["settings","Settings and skills"]].map(([v,n])=>`<button class="${(S.ptab2||"report")===v?"on":""}" data-act="ptab2" data-v="${v}">${n}</button>`).join("")}</div>
@@ -1964,47 +2145,299 @@ function viewParent(){
     ${S.ptab2==="checkpoints" ? cpCard(k) : ""}
     ${S.ptab2==="portfolio" ? viewPortfolio(k) : ""}
     
-    ${S.ptab2==="settings" ? `<div class="card stack">
-      <h3>${esc(k.name)}'s settings</h3>
+    ${S.ptab2==="settings" ? `<div class="card stack setcard">
+      <div class="sethead"><h3>${esc(k.name)}'s settings</h3><span class="muted small">Changes start with the next quest.</span></div>
+      <section class="setsec" style="--sc:#397e83"><div class="setsechead"><span class="seticon">🎒</span><div><b>About ${esc(k.name)}</b><span>Grade sets where every skill starts. Levels then adjust on their own.</span></div></div>
       <div class="grid2">
         <div class="field"><label for="p-age">Age</label><input type="text" id="p-age" inputmode="numeric" value="${k.age}"></div>
         <div class="field"><label for="p-grade">Grade</label><select id="p-grade">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}" ${n===k.grade?"selected":""}>Grade ${n}</option>`).join("")}</select></div>
         <div class="field"><label for="p-per">Tasks per quest</label><select id="p-per">${[3,4,5,6,7,8,9,10].map(n=>`<option ${n===k.perSession?"selected":""}>${n}</option>`).join("")}</select></div>
-      </div>
-      <div class="field"><label for="p-boost">Reading challenge (passages harder than her skill level)</label><select id="p-boost">${[[0,"None"],[1,"+1 grade level"],[2,"+2 grade levels"],[3,"+3 grade levels"]].map(([n,t])=>`<option value="${n}" ${(k.readBoost||0)===n?"selected":""}>${t}</option>`).join("")}</select></div>
+      </div></section>
+      <section class="setsec" style="--sc:#ed758a"><div class="setsechead"><span class="seticon">📚</span><div><b>Learning supports</b><span>How much help ${esc(k.name)} gets before and during tasks.</span></div></div>
       <div class="field"><label for="p-lesson">Mini lessons before tasks</label><select id="p-lesson">
         <option value="always" ${k.lessonMode==="always"?"selected":""}>Before every task</option>
         <option value="auto" ${k.lessonMode==="auto"?"selected":""}>Only for new, tricky or tough spot skills</option>
         <option value="off" ${k.lessonMode==="off"?"selected":""}>Off</option></select></div>
       <div class="field"><label for="p-scaf">Writing organizer boxes</label><select id="p-scaf">
-        <option value="boxes" ${k.scaffold==="boxes"?"selected":""}>For all longer writing (each skill moves to a plain box once she does well)</option>
+        <option value="boxes" ${k.scaffold==="boxes"?"selected":""}>For all longer writing (each skill moves to a plain box once they do well)</option>
         <option value="essay" ${k.scaffold!=="boxes"?"selected":""}>Only for multi paragraph essays</option></select></div>
-      <label class="check"><input type="checkbox" id="p-lock" ${k.lockShop!==false?"checked":""}><span><b>Lock the dragon shop until the day's quest is done</b> (school days only).</span></label>
-      <label class="check"><input type="checkbox" id="p-xmas" ${k.xmas===true?"checked":""}><span><b>Christmas theme (Dec 1 to 25).</b> Christmas stories and tasks, letters to Santa and Christmas dragon items.</span></label>
-      <div class="field"><label for="p-trad">Family holiday traditions to include (optional, no names)</label><input type="text" id="p-trad" value="${esc(k.traditions||"")}" placeholder="For example: our elf on the shelf, baking cookies, Christmas Eve service"></div>
-      <div class="field"><label for="p-lens">How history is told</label><select id="p-lens">
-        <option value="neutral" ${k.lens!=="proud"?"selected":""}>Balanced and factual</option>
-        <option value="proud" ${k.lens==="proud"?"selected":""}>Proud, America first, with practice answering common criticisms of America</option></select></div>
+      <div class="grid2">
+        <div class="field"><label for="p-minopen">Words before a writing answer can be sent</label><input type="text" id="p-minopen" inputmode="numeric" value="${k.minOpen>0?k.minOpen:""}" placeholder="${MIN_OPEN_BY_G[clamp(k.grade||3,1,8)]} (grade ${k.grade||3} default)"></div>
+        <div class="field"><label for="p-mindet">Words in each Detail box</label><input type="text" id="p-mindet" inputmode="numeric" value="${k.minDetail>0?k.minDetail:""}" placeholder="${MIN_DETAIL_BY_G[clamp(k.grade||3,1,8)]} (grade ${k.grade||3} default)"></div>
+      </div>
+      <div class="field"><label for="p-boost">Reading challenge (passages harder than their skill level)</label><select id="p-boost">${[[0,"None"],[1,"+1 grade level"],[2,"+2 grade levels"],[3,"+3 grade levels"]].map(([n,t])=>`<option value="${n}" ${(k.readBoost||0)===n?"selected":""}>${t}</option>`).join("")}</select></div>
+      </section>
+      ${mixSection(k)}
+      ${projSection(k)}
+      <section class="setsec" style="--sc:#e0a91a"><div class="setsechead"><span class="seticon">💡</span><div><b>Interests and notes</b><span>Passages and writing prompts are themed around what ${esc(k.name)} loves.</span></div></div>
+      <div class="field"><label for="p-int">Interests (no names or places)</label><input type="text" id="p-int" value="${esc(k.interests)}" placeholder="For example: horses, space, baking, soccer"></div>
+      <div class="field"><label for="p-notes">Notes for Daily Quest (what to push, what to avoid)</label><textarea id="p-notes" style="min-height:90px" placeholder="For example: needs more practice with commas, avoid scary stories">${esc(k.notes)}</textarea></div>
+      </section>
+      <section class="setsec" style="--sc:#8f6bd6"><div class="setsechead"><span class="seticon">🎉</span><div><b>Holidays your family celebrates</b><span>Tasks are themed around a checked holiday in the two weeks before it. Unchecked holidays never come up.</span></div></div>
+      ${holidayChecks(k, "p")}
+      <div class="field"><label for="p-trad">Other holidays or family traditions (optional, no names)</label><input type="text" id="p-trad" value="${esc(k.traditions||"")}" placeholder="For example: Diwali, baking cookies with grandma, a birthday trip"></div>
+      </section>
+      <section class="setsec" style="--sc:#5e9b6a"><div class="setsechead"><span class="seticon">🗺️</span><div><b>Standards</b><span>What the skills progress chart and portfolio line up to.</span></div></div>
       <div class="field"><label for="p-std">Standards</label><select id="p-std">
         <option value="none" ${k.stdSet!=="fl"?"selected":""}>General grade-level goals</option>
         <option value="fl" ${k.stdSet==="fl"?"selected":""}>Florida B.E.S.T. benchmarks</option></select></div>
-      <div class="field"><label for="p-int">Interests (passages are themed around these; no names or places)</label><input type="text" id="p-int" value="${esc(k.interests)}"></div>
-      <div class="field"><label for="p-notes">Notes for Daily Quest (what to push, what to avoid)</label><textarea id="p-notes" style="min-height:90px">${esc(k.notes)}</textarea></div>
+      </section>
+      <section class="setsec" style="--sc:#4f86c6"><div class="setsechead"><span class="seticon">🐉</span><div><b>Dragon shop</b><span>Stars from finished tasks buy dragon outfits and extras.</span></div></div>
+      <label class="check"><input type="checkbox" id="p-lock" ${k.lockShop!==false?"checked":""}><span><b>Lock the dragon shop until the day's quest is done</b> (school days only).</span></label>
+      <div class="fadeset"><label class="check"><input type="checkbox" id="p-fadeon" ${k.fadeDays>0?"checked":""}><span><b>Stars fade if they aren't spent</b> after
+        <select id="p-fadedays" aria-label="Daily Quest days before stars fade">${[5,10,15,20].map(n => `<option value="${n}" ${(k.fadeDays>0?k.fadeDays:10)===n?"selected":""}>${n}</option>`).join("")}</select> Daily Quest days</span></label>
+        <p class="small muted">This stops saving up stars forever. Only days ${esc(k.name)} finishes a quest count, so weekends, sick days and breaks never use stars up. When you turn it on, the stars they have now get a full fresh window. ${esc(k.name)} sees a warning 2 Daily Quest days before any stars fade.${k.fadeDays>0 ? ` Stars faded so far: ${k.faded||0}.` : ""}</p></div>
+      </section>
       <div class="row"><button class="btn" data-act="psave">Save settings</button><button class="btn ghost" data-act="pfresh">Build a fresh quest</button><span class="muted small" id="psaved"></span></div>
     </div>
-    <div class="card"><div class="spread"><h3>Skills</h3><span class="muted small">Level is roughly grade level. It moves on its own; nudge it if it's off.</span></div>
+    <div class="card skillscard"><div class="spread"><h3>Skills</h3><span class="muted small">Level is roughly grade level. It moves on its own; nudge it if it's off.</span></div>
       <div class="tablewrap"><table><thead><tr><th>Skill</th><th>On</th><th>Focus</th><th>Level</th><th>Lately</th><th>Done</th></tr></thead><tbody>${rows}</tbody></table></div></div>
     <div class="card"><h3>Recent work</h3>${work}</div>` : ""}
   </div>`;
 }
 
+// ====== Weekly writing project: Plan, Draft 1, Draft 2, Revise, Edit and publish (one step a day) ======
+const PROJ_STEPS = ["Plan", "Draft part 1", "Draft part 2", "Revise", "Edit and publish"];
+const PROJ_GENRES = [
+  {id:"opinion", name:"Opinion piece", fam:"C.1.3", topics:["Should kids get to plan dinner one night a week?","What is the best season of the year?","Should every family have a pet?"],
+   plan:[["opinion","My opinion","What do you think? Say it in one clear sentence."],["r1","Reason 1","What is your first reason?"],["d1","Detail for reason 1","What example, fact or little story shows reason 1 is true?",1],
+         ["r2","Reason 2","What is your second reason?"],["d2","Detail for reason 2","What example, fact or little story shows reason 2 is true?",1],["close","Closing","How will you remind your reader of your opinion?"]],
+   parts:[["opinion","r1","d1"],["r2","d2","close"]], partJob:["Write your opinion and your first reason with its detail.","Write your second reason with its detail, then your closing."]},
+  {id:"narrative", name:"Story", fam:"C.1.2", topics:["A day when everything went backwards","The mystery of the missing sneaker","An animal that could talk for one day"],
+   plan:[["chars","Characters","Who is your main character? What do they look like and care about?"],["setting","Setting","Where and when does it happen? What can you see and hear there?",1],["begin","Beginning","How does the story start? What is the problem?"],
+         ["e1","Event 1","What happens first? What does your character do and say?",1],["e2","Event 2","What happens next? How does it get more exciting?",1],["end","Ending","How is the problem solved? How does your character feel?"]],
+   parts:[["chars","setting","begin","e1"],["e2","end"]], partJob:["Write the beginning: introduce your character, the setting and the problem, then the first event.","Write the middle and the end: the next event, and how the problem gets solved."]},
+  {id:"informational", name:"Informational piece", fam:"C.1.4", topics:["How to take care of a garden","All about an animal you love","How a favorite food is made"],
+   plan:[["topic","Topic","What are you teaching your reader about?"],["f1","Big idea 1","What is the first big thing to know?"],["d1","Details for idea 1","What facts, numbers or examples explain idea 1?",1],
+         ["f2","Big idea 2","What is the second big thing to know?"],["d2","Details for idea 2","What facts, numbers or examples explain idea 2?",1],["close","Closing","What do you want your reader to remember?"]],
+   parts:[["topic","f1","d1"],["f2","d2","close"]], partJob:["Write your introduction and your first big idea with its details.","Write your second big idea with its details, then your closing."]},
+];
+const projGenre = p => PROJ_GENRES.find(g => g.id===p?.genre) || PROJ_GENRES[0];
+const weekOf = d => weekKey(new Date((d||dayKey())+"T12:00"));
+const PROJ_EDIT = ["Every sentence starts with a capital letter.","Names and the word I have capitals.","Every sentence ends with . ? or !","Commas go in lists and after words like First or Then.","I fixed words I wasn't sure how to spell.","My writing is in paragraphs."];
+function projEligible(k, day){
+  if (k.projOn===false || k.projPaused || (k.grade||3) < 2) return false;
+  const p = k.project; day = day || dayKey();
+  if (!p) return true;
+  if (p.done) return weekOf(day) !== p.week;
+  return p.lastStepDay !== day;
+}
+function ensureProject(k){
+  let p = k.project;
+  if (!p || (p.done && weekKey() !== p.week)){
+    const last = p ? PROJ_GENRES.findIndex(g => g.id===p.genre) : -1;
+    p = k.project = {id:Date.now(), week:weekKey(), genre:PROJ_GENRES[(last+1)%PROJ_GENRES.length].id, step:0, topics:[], topic:"", plan:{}, d1:"", d2:"", revised:"", jobs:[], title:"", final:"", lastStepDay:"", done:false};
+    k.projCount = (k.projCount||0) + 1;
+  }
+  return p;
+}
+function projPlanNotes(p, keys){
+  const G = projGenre(p);
+  return `<div class="plannotes"><div class="pnhead">📝 Your plan notes</div>${G.plan.filter(x => keys.includes(x[0])).map(([key,label]) => `<div class="pn"><b>${esc(label)}</b><span>${esc(p.plan[key]||"")}</span></div>`).join("")}</div>`;
+}
+function taskProj(it){
+  const k = S.kid, p = ensureProject(k), G = projGenre(p), step = RT.projStep ?? p.step, mo = minOpen(k), md = minDetail(k);
+  const head = `<div class="projsteps">${PROJ_STEPS.map((n,i) => `<span class="${i<step||(i===step&&RT.finished)?"done":i===step?"now":""}"><b>${i+1}</b>${esc(n)}</span>`).join("")}</div>
+    <div class="note k"><strong>This week's ${esc(G.name.toLowerCase())}${p.topic ? ": "+esc(p.topic) : ""}</strong>You do one step each day. On the last step you publish it for your Dragon Gram.</div>`;
+  if (RT.finished) return head + `<div class="note good pop"><strong>${esc(RT.projMsg||"Step done!")}</strong>${step+1 < PROJ_STEPS.length ? `Next time: ${esc(PROJ_STEPS[step+1])}.` : "You're a published author!"}</div>`;
+  if (step===0){
+    if (!p.topics.length && !RT.topicBusy) loadProjTopics(k, p);
+    const topics = p.topics.length ? p.topics : G.topics, cur = RT.pTopic ?? p.topic ?? "";
+    return head + stepsCard(`Pick a topic for your ${G.name.toLowerCase()}. Then fill in every box of your plan. Short notes are fine, but the Detail boxes need at least ${md} words each.`) + `
+    <div class="sec qbox">${secTag("💡","Choose your topic")}${RT.topicBusy ? `<p class="muted">Finding topics you'll like...</p>` : ""}
+      <div class="topicpick">${topics.map((t,i) => `<label class="topicopt ${cur===t?"on":""}"><input type="radio" name="ptopic" value="${esc(t)}" ${cur===t?"checked":""} data-act="ptopic"><span>${esc(t)}</span></label>`).join("")}</div>
+      <div class="field"><label for="ptopicown">Or write your own topic</label><input type="text" id="ptopicown" value="${topics.includes(cur)?"":esc(cur)}" placeholder="Your own idea"></div></div>
+    <div class="sec writebox">${secTag("📝","Plan it")}${G.plan.map(([key,label,q,det]) => `<div class="orgslot ${det?"detailslot":""}"><label for="pp-${key}"><span>${esc(label)}</span>${det?`<span class="dmin">at least ${md} words</span>`:""}</label><div class="small ${det?"dq":"muted"}">${det?"🔍 ":""}${esc(q)}</div><textarea id="pp-${key}" class="grow pplan" data-k="${key}" data-det="${det?1:0}" rows="1">${esc(p.plan[key]||"")}</textarea><div class="small orgmsg" id="pm-${key}">${det && p.plan[key] && wc(p.plan[key])<md ? wcLine(p.plan[key], md) : ""}</div></div>`).join("")}</div>
+    ${RT.err?`<div class="note bad">${esc(RT.err)}</div>`:""}
+    <div class="row"><button class="btn big" id="projbtn" data-act="projdone" ${projReady(k)?"":"disabled"}>I'm done planning</button></div>`;
+  }
+  if (step===1 || step===2){
+    const part = step-1, key = part ? "d2" : "d1", v = RT.typed ?? p[key] ?? "";
+    return head + stepsCard(`${G.partJob[part]} Use your plan notes under the box. Write at least ${mo} words.`) + `
+    ${part ? `<details class="sofar"><summary class="link">Read what you wrote last time</summary><div class="passage">${paras(p.d1)}</div></details>` : ""}
+    ${writeBox(`<textarea id="projtext" class="lined grow" rows="6" placeholder="Start writing here">${esc(v)}</textarea><div class="wcount" id="wcount">${wcLine(v, mo)}</div>${projPlanNotes(p, G.parts[part])}`, `Draft part ${part+1}`)}
+    <div class="convbox" id="convbox">${convHTML(v)}</div>
+    ${RT.err?`<div class="note bad">${esc(RT.err)}</div>`:""}
+    <div class="row"><button class="btn big" id="projbtn" data-act="projdone" ${wc(v)>=mo?"":"disabled"}>Finish this part</button></div>`;
+  }
+  if (step===3){
+    if (!p.jobs.length && !RT.jobBusy) loadProjJobs(k, p);
+    const orig = [p.d1, p.d2].filter(Boolean).join("\n\n"), v = RT.typed ?? (p.revised || orig);
+    const jobs = p.jobs.length ? p.jobs : [];
+    return head + stepsCard(`Revising means making your writing better by adding and changing words. Do each revision job below right in your draft. You need to add words before you can finish.`) + `
+    <div class="sec gatebox">${secTag("🛠️","Revision jobs")}${RT.jobBusy && !jobs.length ? `<p class="muted">Reading your draft to find the best jobs...</p>` : jobs.map((j,i) => `<label class="check"><input type="checkbox" class="gate" data-i="${i}" ${RT.gate?.[i]?"checked":""}><span>${esc(j)}</span></label>`).join("")}</div>
+    ${writeBox(`<textarea id="projtext" class="lined grow" rows="10">${esc(v)}</textarea><div class="wcount" id="wcount">${projRevCount(v, orig)}</div>`, "Your whole draft")}
+    ${RT.err?`<div class="note bad">${esc(RT.err)}</div>`:""}
+    <div class="row"><button class="btn big" id="projbtn" data-act="projdone" ${projReady(k)?"":"disabled"}>I'm done revising</button></div>`;
+  }
+  const v = RT.typed ?? (p.final || p.revised || "");
+  return head + stepsCard(`Last step! Edit your writing for capitals, punctuation and spelling, check off each item, give it a title, then publish it.`) + `
+    <div class="field"><label for="projtitle"><b>Title</b></label><input type="text" id="projtitle" value="${esc(RT.pTitle ?? p.title ?? "")}" placeholder="A great title"></div>
+    ${writeBox(`<textarea id="projtext" class="lined grow" rows="10">${esc(v)}</textarea>`, "Edit it")}
+    <div class="convbox" id="convbox">${convHTML(v)}</div>
+    ${gateList(PROJ_EDIT, "Read it slowly and check each one off.")}
+    ${RT.err?`<div class="note bad">${esc(RT.err)}</div>`:""}
+    <div class="row"><button class="btn big" id="projbtn" data-act="projdone" ${projReady(k)?"":"disabled"}>📚 Publish it</button></div>`;
+}
+const projRevCount = (v, orig) => { const add = wc(v) - wc(orig); return `<span class="${add>0?"ok":""}">${add>0 ? `You added ${add} word${add===1?"":"s"} ✓` : "Add words to make it better"}</span>`; };
+function projReady(k){
+  const p = k.project; if (!p) return false;
+  const step = RT.projStep ?? p.step;
+  if (step===0){
+    const topic = (RT.pTopic ?? p.topic ?? "").trim(); if (!topic) return false;
+    return projGenre(p).plan.every(([key,,,det]) => { const t = p.plan[key]||""; return det ? wc(t) >= minDetail(k) : wc(t) >= 2; });
+  }
+  if (step===1 || step===2) return wc(RT.typed ?? p[step===1?"d1":"d2"]) >= minOpen(k);
+  if (step===3){ const orig = [p.d1, p.d2].filter(Boolean).join("\n\n"); return p.jobs.length > 0 && wc(RT.typed ?? (p.revised || orig)) > wc(orig) && gateDone(p.jobs); }
+  return !!String(RT.pTitle ?? p.title ?? "").trim() && wc(RT.typed ?? (p.final || p.revised)) > 0 && gateDone(PROJ_EDIT);
+}
+function projUpdate(){
+  const c = S.kid?.current, it = c?.items?.[c.idx]; if (!it || it.type!=="proj" || RT.finished) return;
+  const b = document.getElementById("projbtn"); if (b) b.disabled = !!RT.busy || !projReady(S.kid);
+}
+async function loadProjTopics(k, p){
+  if (!S.sample) return;
+  RT.topicBusy = true; const myRT = RT, G = projGenre(p);
+  try{
+    const out = await S.sample.json(`Give 3 kid-friendly topics for a ${G.name.toLowerCase()} that ${k.name}, grade ${k.grade||3}, would love to write about. Theme them around: ${k.interests||"everyday kid life"}. All original, no copyrighted characters, no real people, nothing scary. Each one under 12 words: ${G.id==="opinion" ? "a question kids can take a side on" : G.id==="narrative" ? "a story idea" : "a How to or All about topic they could explain"}. No em dashes. Reply with only a JSON array of 3 strings.`, {modelTier:"quick", cache:false, timeoutMs:60000});
+    const list = (Array.isArray(out) ? out : []).map(x => String(x||"").trim()).filter(Boolean).slice(0,3);
+    if (list.length===3){ p.topics = list; saveKid(k); }
+  }catch(e){}
+  myRT.topicBusy = false; if (RT===myRT && !RT.finished) render();
+}
+async function loadProjJobs(k, p){
+  RT.jobBusy = true; const myRT = RT, G = projGenre(p), draft = [p.d1, p.d2].filter(Boolean).join("\n\n");
+  const fallback = ["Find a sentence that tells, and add a detail that shows what it looked, sounded or felt like.", "Add one more fact, example or reason where your writing is thin.", "Change one plain word (good, fun, nice, big) to a stronger, more exact word.", "Add a linking word like First, Also, Next or Finally to connect two ideas."];
+  let jobs = null;
+  if (S.sample){ try{
+    const out = await S.sample.json(`Here is a grade ${k.grade||3} child's draft ${G.name.toLowerCase()} about "${p.topic}".\n"""${draft.slice(0,3000)}"""\nGive 3 or 4 short revision jobs made just for this draft. Each job quotes a few words from one of their sentences and says exactly what to ADD or change (a detail that shows, a fact or example, a stronger word, a linking word, a better ending). Revising means adding and improving, not fixing spelling. Talk to them as "you", in kid words, under 30 words each. No em dashes. Reply with only a JSON array of strings.`, {modelTier:"quick", cache:false, timeoutMs:60000});
+    const list = (Array.isArray(out) ? out : []).map(x => String(x||"").trim()).filter(Boolean).slice(0,4);
+    if (list.length >= 3) jobs = list;
+  }catch(e){} }
+  p.jobs = jobs || fallback; saveKid(k);
+  myRT.jobBusy = false; if (RT===myRT && !RT.finished) render();
+}
+async function projDone(k, it){
+  const p = k.project, step = RT.projStep ?? p.step, G = projGenre(p);
+  if (!projReady(k)){ RT.err = "Finish every part first."; render(); return; }
+  const orig = [p.d1, p.d2].filter(Boolean).join("\n\n");
+  const text = RT.typed ?? (step===1 ? p.d1 : step===2 ? p.d2 : step===3 ? (p.revised || orig) : (p.final || p.revised || "")) ?? "";
+  if (step>0){ const pi = personalInfo(text); if (pi){ RT.err = personalMsg(pi); render(); return; } }
+  RT.projPublished = false;
+  if (step===0){ p.topic = (RT.pTopic ?? p.topic).trim().slice(0,140); RT.projMsg = "Your plan is ready!"; }
+  else if (step===1){ p.d1 = text; RT.projMsg = "Part 1 of your draft is done!"; }
+  else if (step===2){ p.d2 = text; RT.projMsg = "Your whole draft is done!"; }
+  else if (step===3){ p.revised = text; RT.projMsg = "Your revision made it stronger!"; }
+  else {
+    p.final = text; p.title = String(RT.pTitle ?? p.title).trim().slice(0,90); p.done = true; p.publishedDay = dayKey();
+    RT.projMsg = "Published! It's on your Dragon Gram now."; RT.projPublished = true;
+    bump(k, "published");
+  }
+  p.step = step + 1; p.lastStepDay = dayKey();
+  it.title = `Writing project: ${PROJ_STEPS[step]}`; it._fam = G.fam;
+  if (RT.projPublished){ it.prompt = `Weekly writing project (${G.name}): ${p.topic}`; it.title = p.title; }
+  RT.typed = step===4 ? p.final : step===0 ? G.plan.map(([key,label]) => `${label}: ${p.plan[key]||""}`).join("\n") : text;
+  await finishTask(1, RT.typed, "");
+  if (RT.projPublished){ // the published piece goes to the top of the Dragon Gram
+    k.album = k.album || [];
+    k.album.unshift({id: Date.now()+7, day: dayKey(), pub:{title:p.title, text:p.final.slice(0,4000), genre:G.name}, bg: GRAM_BGS[k.album.length % GRAM_BGS.length], cap:`I published my ${G.name.toLowerCase()}!`, liked:false});
+    k.album = k.album.slice(0,80); await saveKid(k);
+  }
+}
+function pubPost(k, po, vis, me, sis){
+  const t = po.pub.text || "";
+  return `<article class="post"><div class="phead"><span class="pav">${dragonSVG(k.look,40)}</span><b>${esc(gramHandle(k))}</b><span class="muted small">${esc(fmtDay(po.day))}</span></div>
+    <div class="pubpage"><div class="pubtag">📚 Published ${esc(po.pub.genre||"writing")}</div><div class="pubtitle">${esc(po.pub.title||"My writing")}</div><div class="pubtext">${paras(t.length > 900 ? t.slice(0,900)+"..." : t)}</div><div class="pubby">by ${esc(gramHandle(k))}</div></div>
+    <div class="pact">${vis ? (()=>{ const on = !!me.likesGiven?.[k.id]?.includes(po.id); return `<button class="heart ${on?"on":""}" data-act="sisterlike" data-id="${po.id}" aria-label="Like">${on?"♥":"♡"}</button>`; })()
+      : `<button class="heart ${po.liked?"on":""}" data-act="gramlike" data-id="${po.id}" aria-label="Like">${po.liked?"♥":"♡"}</button>${sis?.likesGiven?.[me.id]?.includes(po.id) ? `<span class="small" style="font-weight:800">${esc(sis.name)} liked this</span>` : ""}`}</div>
+    <p class="pcap"><b>${esc(gramHandle(k))}</b> ${esc(po.cap)} <span class="muted">#publishedauthor</span></p></article>`;
+}
+function projSection(k){
+  const p = k.project, G = p ? projGenre(p) : null, on = k.projOn!==false;
+  const status = !p ? "The first project starts with the next quest." : p.done ? `Last published: ${esc(p.title||G.name)} (${esc(fmtDay(p.publishedDay))}). The next project starts the week after.` : `This week: ${esc(G.name.toLowerCase())}${p.topic?` about "${esc(p.topic)}"`:""}, step ${Math.min(p.step+1,5)} of 5 (${esc(PROJ_STEPS[Math.min(p.step,4)])}).`;
+  return `<section class="setsec" style="--sc:#c2577a"><div class="setsechead"><span class="seticon">📚</span><div><b>Weekly writing project</b><span>One step a day takes one slot in the quest: plan, draft part 1, draft part 2, revise, then edit and publish. Opinion, story and informational take turns each week.</span></div></div>
+    <label class="check"><input type="checkbox" id="p-proj" ${on?"checked":""}><span><b>Include the weekly writing project</b></span></label>
+    <label class="check"><input type="checkbox" id="p-projpause" ${k.projPaused?"checked":""}><span><b>Pause it for now</b> (it picks up where ${esc(k.name)} left off)</span></label>
+    <p class="small muted">${status}</p></section>`;
+}
+document.addEventListener("input", ev => {
+  const t = ev.target, k = S.kid, c = k?.current, it = c?.items?.[c.idx];
+  if (!it || it.type!=="proj" || RT.finished || !k.project) return;
+  if (t.classList?.contains("pplan")){ k.project.plan[t.dataset.k] = t.value; const m = document.getElementById("pm-"+t.dataset.k); if (m) m.innerHTML = t.dataset.det==="1" && t.value.trim() && wc(t.value) < minDetail(k) ? wcLine(t.value, minDetail(k)) : ""; }
+  else if (t.id==="ptopicown"){ RT.pTopic = t.value; document.querySelectorAll('input[name="ptopic"]').forEach(r => { r.checked = false; r.closest(".topicopt")?.classList.remove("on"); }); }
+  else if (t.id==="projtitle") RT.pTitle = t.value;
+  else if (t.id==="projtext"){ RT.typed = t.value; const p = k.project, st = RT.projStep ?? p.step;
+    const w = document.getElementById("wcount"); if (w) w.innerHTML = st===3 ? projRevCount(t.value, [p.d1, p.d2].filter(Boolean).join("\n\n")) : wcLine(t.value, minOpen(k));
+    const cb = document.getElementById("convbox"); if (cb) cb.innerHTML = convHTML(t.value);
+  }
+  else return;
+  projUpdate(); clearTimeout(S.projSaveT); S.projSaveT = setTimeout(() => saveKid(k), 1500);
+});
+
+// ====== Update banner: shows only after a grown-up clicks "Tell families to refresh" in the admin page ======
+const ANN0 = (window.MMWL?.announce?.id) || 0;
+function noteAnnounce(id){ if (id && id > ANN0 && !S.updateReady){ S.updateReady = id; if (safeForBanner()) render(); } }
+const safeForBanner = () => S.view!=="task" || !!RT.finished;
+const updateBanner = () => S.updateReady && safeForBanner() ? `<div class="updbanner"><span>✨ <b>Daily Quest got an update!</b> Tap to get it. You'll come right back here.</span><button class="btn soft" data-act="doupdate">Get the update</button></div>` : "";
+function whatsNew(){
+  const a = window.MMWL?.announce; if (!a?.id || !a.notes) return "";
+  let seen = 0; try{ seen = +localStorage.getItem("mmwl_seen_notes") || 0; }catch(e){}
+  if (seen >= a.id) return "";
+  const lines = a.notes.split(/\n+/).map(x => x.trim()).filter(Boolean);
+  return `<div class="card whatsnew"><div class="spread"><h3>What's new in Daily Quest</h3><span class="muted small">${esc(a.day||"")}</span></div><ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul><div><button class="btn soft" data-act="seennotes">Got it</button></div></div>`;
+}
+
+// ====== Daily mix settings ======
+const STRAND_SHORT = {spell:"Spelling", gram:"Grammar and punctuation", read:"Reading and vocabulary", deep:"Deep reading", trick:"Spot the trick", std:"Standards practice", kitchen:"Kitchen smarts", write:"Writing", paper:"Listen and write"};
+const CP_STRAND = {"Reading: stories":"read", "Reading: nonfiction":"read", "Vocabulary":"read", "Spelling":"spell", "Conventions":"gram", "Writing":"write"};
+function mixSuggestion(k){
+  const cps = k.portfolio?.checkpoints || {}, last = [...SEASONS].reverse().map(s => cps[s.id]).find(Boolean);
+  if (!last) return null;
+  const low = Object.entries(last.parts||{}).filter(([p,v]) => CP_STRAND[p] && v < 75).sort((a,b) => a[1]-b[1]);
+  if (!low.length) return {last, none:true};
+  const strands = [...new Set(low.map(([p]) => CP_STRAND[p]))].slice(0, 2);
+  const pri = (last.missed||[]).filter(id => k.skills[id]?.on && SKILLS[id] && !SKILLS[id].hidden).slice(0, 3);
+  return {last, low: low.slice(0,2), strands, pri};
+}
+function mixSection(k){
+  const mix = mixOf(k), on = STRANDS.filter(st => Object.entries(k.skills).some(([id,s]) => s.on && SKILLS[id]?.strand===st.id && !SKILLS[id].hidden));
+  const sug = mixSuggestion(k);
+  const opts = (cur, list, none) => `<option value="0">${none}</option>` + list.map(n => `<option value="${n}" ${cur===n?"selected":""}>${n}</option>`).join("");
+  const skillOpts = cur => `<option value="">None</option>` + Object.entries(k.skills).filter(([id,s]) => s.on && SKILLS[id] && !SKILLS[id].hidden).map(([id]) => `<option value="${id}" ${cur===id?"selected":""}>${esc(SKILLS[id].name)}</option>`).join("");
+  return `<section class="setsec" style="--sc:#2f9e8f"><div class="setsechead"><span class="seticon">🎯</span><div><b>Daily mix and focus</b><span>Choose how each quest is balanced. Leave a box on "Any" to let Daily Quest decide.</span></div></div>
+    ${sug && !sug.none ? `<div class="mixsug"><b>Suggested from the ${esc(sug.last.label.toLowerCase())}:</b> ${sug.low.map(([p,v]) => `${esc(p)} was ${v}%`).join(" and ")}. Try ${sug.strands.map(st => `2 ${esc(STRAND_SHORT[st].toLowerCase())} tasks`).join(" and ")} in every quest${sug.pri.length ? `, with ${sug.pri.map(id => esc(SKILLS[id].name)).join(", ")} as priority skills` : ""}.
+      <div style="margin-top:8px"><button class="btn soft" data-act="mixsug">Use this suggestion</button></div></div>`
+      : sug?.none ? `<div class="mixsug">Every part of the ${esc(sug.last.label.toLowerCase())} was 75% or higher, so no focus is needed right now.</div>`
+      : `<p class="small muted">After a checkpoint, a suggested focus shows here.</p>`}
+    <div class="tablewrap"><table class="mixtable"><thead><tr><th>Strand</th><th>Tasks in every quest</th><th>At most</th><th>Lesson first</th></tr></thead><tbody>
+    ${on.map(st => `<tr><td><b>${esc(STRAND_SHORT[st.id]||st.name)}</b></td>
+      <td><select id="mq-${st.id}" aria-label="Tasks in every quest">${opts(mix.quota?.[st.id]||0, [1,2,3], "Any")}</select></td>
+      <td><select id="mc-${st.id}" aria-label="At most">${opts(mix.cap?.[st.id]||0, [1,2,3,4], "2 (usual)")}</select></td>
+      <td><input type="checkbox" class="tog" id="ml-${st.id}" ${(mix.lessonFirst||[]).includes(st.id)?"checked":""} aria-label="Always teach a lesson first"></td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="field"><label>Priority skills (they come first, up to two per quest)</label><div class="grid3">${[0,1,2].map(i => `<select id="mp-${i}" aria-label="Priority skill ${i+1}">${skillOpts((mix.priority||[])[i]||"")}</select>`).join("")}</div></div>
+  </section>`;
+}
+function readMix(kk){
+  const quota = {}, cap = {}, lessonFirst = [];
+  for (const st of STRANDS){
+    const q = +($("#mq-"+st.id)?.value||0), c = +($("#mc-"+st.id)?.value||0);
+    if (q > 0) quota[st.id] = q; if (c > 0) cap[st.id] = c;
+    if ($("#ml-"+st.id)?.checked) lessonFirst.push(st.id);
+  }
+  const priority = [0,1,2].map(i => $("#mp-"+i)?.value).filter(Boolean);
+  kk.mix = {quota, cap, priority: [...new Set(priority)], lessonFirst};
+}
+
 // ====== Task flow ======
 function startRT(it){
   const k = S.kid;
+  { const c = k.current; if (c && !c.checkpoint && !k.next && c.items && c.idx >= c.items.length - 1 && !S.prepping) setTimeout(() => { if (S.kid===k && !k.next) prepNext(k); }, 4000); }
   const paperDefault = k.pencilFirst;
   RT = {mode: it.type==="paper" ? "paper" : (paperDefault && ["fix","dictation","open"].includes(it.type) ? "paper" : "type"),
         tried:[], marks: it.words ? it.words.map(()=>null) : [], checks:[]};
-  RT.stage = it.lesson && k.lessonMode !== "off" && !k.current?.checkpoint ? "lesson" : "task";
+  RT.stage = it.lesson && (k.lessonMode !== "off" || lessonFirst(k, it.skill)) && !k.current?.checkpoint ? "lesson" : "task";
+  if (it.type==="proj"){ const pj = ensureProject(k); RT.projStep = pj.step; RT.stage = "task"; it.title = `Writing project: ${PROJ_STEPS[pj.step]}`; }
   RT.t0 = Date.now();
   if (it._draft){ if (it.type==="org") RT.org = Object.assign({}, it._draft); else if (it._draft.typed!=null){ RT.typed = it._draft.typed; RT.mode = "type"; } }
 }
@@ -2012,20 +2445,21 @@ async function beginSession(){
   const k = S.kid; S.msg = ""; S.combo = 0; S.sessBadges = [];
   if (k.next && (k.next.made||0) < LESSON_RELEASE) k.next = null;
   const bonus = k.lastDay===dayKey();
+  if (k.next?.items?.length && !k.next.checkpoint) k.next.items = k.next.items.filter(it => it.type!=="proj" || projEligible(k, dayKey()));
   if (k.next?.items?.length){ k.current = {items:k.next.items, idx:0, results:[], checkpoint:k.next.checkpoint||null, bonus}; k.next = null; await saveKid(k); startRT(k.current.items[0]); S.view="task"; render(); return; }
   S.gen = {made:0,total:k.perSession||6}; S.view = "gen"; render();
   try{
-    const {items} = await generateSession(k, (m,t)=>{ S.gen={made:m,total:t}; if (S.view==="gen") render(); });
+    const {items} = await generateSession(k, (m,t)=>{ S.gen={made:m,total:t}; const el = document.getElementById("gencount"); if (S.view==="gen" && el) el.textContent = `${m} of ${t} tasks ready`; });
     k.current = {items, idx:0, results:[], bonus}; await saveKid(k);
     startRT(items[0]); S.view = "task"; render();
   }catch(e){
     if (e?.code==="not_granted" || e?.code==="sampling_disabled"){ S.sample = null; return beginSession(); }
-    S.msg = ["rate_limited","daily_limit","network","logged_out"].includes(e?.code) ? sampleErrText(e) : "The quest didn't build that time. Tap start to try again.";
+    S.msg = e?.code==="no_starter" ? "You've done every task in the starter set! A grown-up can check that Daily Quest is set up, then new quests will come back." : ["rate_limited","daily_limit","network","logged_out"].includes(e?.code) ? sampleErrText(e) : "Daily Quest couldn't build your quest just now. Wait a minute, then tap start to try again.";
     S.view = "kid"; render();
   }
 }
 async function prepNext(k){
-  if (!S.sample || k.next) return;
+  if (!S.sample || k.next || S.prepping) return;
   S.prepping = true;
   try{ const {items} = await generateSession(k, null, tomorrowKey()); k.next = {items, made:Date.now()}; await saveKid(k); }catch(e){}
   S.prepping = false; if (S.view==="done") render();
@@ -2035,12 +2469,12 @@ async function finishTask(score, response, feedback){
   delete it._draft; clearTimeout(RT.draftT);
   RT.finished = true; RT.score = score; RT.cheer = pickOne(CHEERS);
   const before = k.skills[it.skill]?.level || 1;
-  const d = c.checkpoint ? 0 : applyResult(k, it.skill, score);
+  const d = c.checkpoint || it.type==="proj" ? 0 : applyResult(k, it.skill, score);
   const minutes = clamp(Math.round((Date.now() - (RT.t0||Date.now()))/30000)/2, 0.5, 30);
-  portfolioRecord(k, it, score, response, minutes, c.checkpoint, {photo:RT.photo, feedback:RT.feedback, typed:RT.typed, note:RT.note}).catch(()=>{});
+  portfolioRecord(k, it, score, response, minutes, c.checkpoint, {photo:RT.photo, feedback:RT.feedback, typed:RT.typed, note:RT.note, published:!!RT.projPublished}).catch(()=>{});
   S.combo = score >= 0.85 ? (S.combo||0)+1 : 0;
   const tough = !c.checkpoint && isWeak(k, it.skill), got = starsFor(score) * (tough ? 2 : 1);
-  c.results.push({skill:it.skill, score, d, to:k.skills[it.skill]?.level, stars:got});
+  c.results.push({skill:it.skill, score, d, to:k.skills[it.skill]?.level, stars:got, ...(RT.feedback?.points ? {points: RT.feedback.points} : {})});
   k.stars += got;
   RT.thoughtful = !!(RT.feedback && RT.feedback.thoughtful && !RT.feedback.silly && score >= 0.6 && !c.checkpoint);
   if (RT.thoughtful){ k.stars += 1; c.results[c.results.length-1].stars += 1; bump(k,"thoughtful"); }
@@ -2060,12 +2494,13 @@ async function finishTask(score, response, feedback){
   if (score < 0.6 && !c.checkpoint && it.type!=="paper")
     k.review = (k.review||[]).filter(r => r.skill !== it.skill).concat([{skill:it.skill, due: dayKey(new Date(Date.now()+2*864e5)), title: it.title||"", what: String(it.question||it.prompt||it.instructions||it.sentence||it.pattern||it.title||"").slice(0,240)}]).slice(-8);
   const ans = {mode:RT.mode, tried:RT.tried||[], typed:RT.typed??null, marks:RT.marks||[], note:RT.note||"", feedback:RT.feedback||null, partA:RT.partA, bTried:RT.bTried||null};
-  k.recent = [{id:Date.now(), day:dayKey(), skill:it.skill, type:it.type, title:it.title||"", score:Math.round(score*100)/100, min:minutes, tough,
+  if (it._starter) k.starterSeen = [...new Set([...(k.starterSeen||[]), it.title])].slice(-60);
+  k.recent = [{id:Date.now(), day:dayKey(), skill:it.skill, type:it.type, title:it.title||"", topic: String(it.passage||it.prompt||it.question||it.sentence||"").replace(/[#*\[\]{}]/g,"").replace(/\s+/g," ").slice(0,90), score:Math.round(score*100)/100, min:minutes, tough,
     response: String(response||"").slice(0,3000), feedback: String(feedback||"").slice(0,1500),
     item: JSON.parse(JSON.stringify(it)), ans: JSON.parse(JSON.stringify(ans))}, ...(k.recent||[])].slice(0,30);
   const sk = k.skills[it.skill];
   if (sk && score >= 0.85 && sk.reteach){ delete sk.reteach; delete sk.lastMiss; }
-  if (score < 0.6 && it.type!=="paper" && !c.checkpoint){
+  if (score < 0.6 && it.type!=="paper" && !c.checkpoint && !SKILLS[it.skill]?.season){
     RT.needReteach = true; if (sk) sk.reteach = true;
     if (S.sample){ const myRT = RT; genReteach(k, it, response).then(r => { myRT.rt = r; if (sk && r.whatHappened) sk.lastMiss = String(r.whatHappened).slice(0,240); if (RT===myRT && RT.stage==="reteach") render(); })
       .catch(e => { myRT.rtErr = true; if (RT===myRT && RT.stage==="reteach") render(); }); }
@@ -2088,6 +2523,7 @@ async function nextTask(){
   if (c.idx >= c.items.length){
     const today = dayKey();
     if (k.lastDay !== today){ k.streak = (k.lastDay && daysBetween(k.lastDay, today)===1) ? k.streak+1 : 1; k.lastDay = today; }
+    k.wlDays = [...new Set([...(k.wlDays||[]), today])].sort().slice(-60); // a Daily Quest day, for stars that fade
     S.sessBadges = (S.sessBadges||[]).concat(checkBadges(k).map(b=>b.id));
     const merged = {};
     for (const r of c.results){ merged[r.skill] = merged[r.skill] ? {...r, d: merged[r.skill].d + r.d} : {...r}; }
@@ -2101,6 +2537,57 @@ async function nextTask(){
   }
   await saveKid(k);
   startRT(c.items[c.idx]); render();
+}
+
+// ====== First-time setup: one question per screen, then the two-button landing ======
+const OB_STEPS = ["Welcome","Grown-up PIN","Add your child","All set"];
+function obHead(i){ return `<div class="obsteps">${OB_STEPS.map((t,j)=>`<span class="obstep ${j<i?"done":j===i?"on":""}"><b>${j<i?"✓":j+1}</b><span>${t}</span></span>`).join("")}</div>`; }
+const INTEREST_IDEAS = ["animals","space","horses","baking","soccer","dinosaurs","art and drawing","ocean life","building and LEGO","gardening","music","bugs"];
+function viewOnboard(){
+  setKidTheme(null);
+  const ob = S.ob || (S.ob = {step:0, added:[]}), st = ob.step, err = S.formErr ? `<p class="warnline">${esc(S.formErr)}</p>` : "";
+  let body = "";
+  if (st===0) body = `<div class="card stack obcard">
+      <span class="obicon">👋</span><h1>Welcome to Daily Quest!</h1>
+      <p>Each day your child gets a short quest of reading, writing, spelling and grammar tasks that match their level and interests, and you get a grown-up dashboard to see how it's going. Setup takes about two minutes.</p>
+      <h3>First, a quick note about privacy</h3>
+      <div class="stack notice obnotice">${MMWL.notice}</div>
+      <label class="check"><input type="checkbox" id="c-agree" ${ob.agree?"checked":""}><span><b>I am this child's parent or guardian, and I agree</b> to Daily Quest keeping and using my child's work as described above.</span></label>
+      ${err}<div class="obnav"><span></span><button class="btn" data-act="ob-next0">Next</button></div></div>`;
+  if (st===1) body = `<div class="card stack obcard">
+      <span class="obicon">🔒</span><h1>Make a grown-up PIN</h1>
+      <p>The PIN keeps kids out of the grown-up dashboard, where you add children, change settings and read their work. Pick 4 to 8 numbers you'll remember.</p>
+      <div class="grid2">
+        <div class="field"><label for="c-pin">PIN</label><input type="password" id="c-pin" inputmode="numeric" autocomplete="new-password" maxlength="8"></div>
+        <div class="field"><label for="c-pin2">Type it again</label><input type="password" id="c-pin2" inputmode="numeric" autocomplete="new-password" maxlength="8"></div>
+      </div>
+      ${err}<div class="obnav"><button class="btn ghost" data-act="ob-back">Back</button><button class="btn" data-act="ob-next1">Next</button></div></div>`;
+  if (st===2){ const tmp = {holidays: ob.holidays||[]}; body = `<div class="card stack obcard">
+      <span class="obicon">🧒</span><h1>${ob.added.length ? "Add another child" : "Add your child"}</h1>
+      <p class="muted">Daily Quest gives each child a fun made-up game name, so no real names are stored.</p>
+      <div class="grid2">
+        <div class="field"><label for="o-grade">Grade</label><select id="o-grade">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}" ${n===(ob.grade||3)?"selected":""}>Grade ${n}</option>`).join("")}</select></div>
+        <div class="field"><label for="o-age">Age</label><input type="text" id="o-age" inputmode="numeric" value="${esc(ob.age||"")}" placeholder="For example: 8"></div>
+      </div>
+      <div class="field"><label for="o-int">What do they love? Reading passages are themed around these.</label><input type="text" id="o-int" value="${esc(ob.interests||"")}" placeholder="Type a few, or tap the ideas below">
+        <div class="idearow">${INTEREST_IDEAS.map(t=>`<button class="ideachip" data-act="ob-idea" data-v="${esc(t)}">+ ${esc(t)}</button>`).join("")}</div></div>
+      <div class="field"><label>Holidays your family celebrates (optional)</label>${holidayChecks(tmp, "o")}<span class="muted small">Tasks are themed around these in the two weeks before each one. Holidays you don't check never come up.</span></div>
+      ${err}<div class="obnav">${ob.added.length ? `<button class="btn ghost" data-act="ob-skip">Skip</button>` : `<span></span>`}<button class="btn" data-act="ob-add" ${S.busyAdd?"disabled":""}>${S.busyAdd?"Adding...":"Add child"}</button></div></div>`; }
+  if (st===3){ const max = MMWL.maxKids||4, n = (MMWL.children||[]).length; body = `<div class="card stack obcard">
+      <span class="obicon">🎉</span><h1>You're all set!</h1>
+      <div class="stack">${(MMWL.children||[]).map(c=>`<div class="obkid" data-kid="${c.color}"><b>${esc(c.username)}</b><span class="muted small">Grade ${c.grade}</span></div>`).join("")}</div>
+      <p class="muted small">You can change any of this later in the grown-up dashboard under Settings and skills, including mini lessons, writing supports and which skills to focus on.</p>
+      <div class="obnav">${n < max ? `<button class="btn ghost" data-act="ob-more">Add another child</button>` : `<span></span>`}<button class="btn" data-act="ob-done">I'm done</button></div></div>`; }
+  return `${topbar("")}<div class="stack obwrap">${obHead(st)}${body}</div>`;
+}
+function viewLanding(){
+  setKidTheme(null);
+  return `${topbar("")}<div class="stack obwrap">
+    <h1 style="text-align:center">Where would you like to go?</h1>
+    <div class="landgrid">
+      <button class="landpill kids" data-act="home"><span class="landicon">🐉</span><b>Kids' dashboard</b><span>Pick a kid and start today's quest</span></button>
+      <button class="landpill grown" data-act="parent"><span class="landicon">📋</span><b>Grown-up dashboard</b><span>Reports, settings, checkpoints and portfolio</span></button>
+    </div></div>`;
 }
 
 // ====== Grown-up gate, privacy agreement and family setup (website version) ======
@@ -2161,6 +2648,36 @@ async function openParent(){
   S.view = "parent"; render();
 }
 async function familyAct(act, el){
+  if (act && act.startsWith("ob-")){
+    const ob = S.ob || (S.ob = {step:0, added:[]}); S.formErr = "";
+    const keep = () => { if ($("#o-grade")){ ob.grade = +$("#o-grade").value; ob.age = $("#o-age").value.trim(); ob.interests = $("#o-int").value.trim(); ob.holidays = HOLIDAYS.map(h=>h[0]).filter(h => $("#o-hol-"+h)?.checked); } };
+    if (act==="ob-next0"){ ob.agree = $("#c-agree").checked; if (!ob.agree){ S.formErr = "Please check the box to agree."; render(); return true; } ob.step = 1; render(); setTimeout(()=>$("#c-pin")?.focus(), 50); return true; }
+    if (act==="ob-back"){ ob.step = Math.max(0, ob.step-1); render(); return true; }
+    if (act==="ob-next1"){
+      const pin = $("#c-pin").value.trim(), pin2 = $("#c-pin2").value.trim();
+      if (!/^\d{4,8}$/.test(pin)){ S.formErr = "Choose a PIN of 4 to 8 numbers."; render(); return true; }
+      if (pin !== pin2){ S.formErr = "The two PINs don't match."; render(); return true; }
+      el.disabled = true;
+      try{ await API.req("POST", "/consent", {agree:true, pin}); MMWL.consent = true; MMWL.hasPin = true; S.pin = pin; S.parentOK = true; ob.step = (MMWL.children||[]).length ? 3 : 2; }
+      catch(e){ S.formErr = e.message || "That didn't save. Try again."; }
+      render(); return true;
+    }
+    if (act==="ob-idea"){ const t = $("#o-int"); const cur = t.value.split(",").map(x=>x.trim()).filter(Boolean); if (!cur.includes(el.dataset.v)) cur.push(el.dataset.v); t.value = cur.join(", "); el.classList.add("on"); return true; }
+    if (act==="ob-add"){
+      keep(); S.busyAdd = true; render();
+      try{
+        const r = await API.req("POST", "/children", {grade: ob.grade||3, pin: S.pin});
+        MMWL.children = r.children;
+        if (r.child){ await loadKid(r.child.id); const kk = S.kids[r.child.id];
+          if (kk){ const a = parseInt(ob.age); if (a) kk.age = clamp(a, 4, 18); kk.interests = ob.interests || kk.interests; kk.holidays = ob.holidays||[]; kk.xmas = kk.holidays.includes("christmas"); kk.lessonMode = "always"; await saveKid(kk); } }
+        ob.added.push(r.child?.id); ob.grade = 3; ob.age = ""; ob.interests = ""; ob.holidays = []; ob.step = 3;
+      }catch(e){ S.formErr = e.message || "That didn't work. Try again."; }
+      S.busyAdd = false; render(); return true;
+    }
+    if (act==="ob-more"){ ob.step = 2; render(); return true; }
+    if (act==="ob-skip"){ ob.step = 3; render(); return true; }
+    if (act==="ob-done"){ S.ob = null; S.parentTab = kidIds()[0] || "family"; S.view = "landing"; render(); return true; }
+  }
   if (act==="consent"){
     const agree = $("#c-agree").checked, pin = $("#c-pin").value.trim(), pin2 = $("#c-pin2").value.trim();
     if (!agree){ S.formErr = "Please check the box to agree."; render(); return true; }
@@ -2173,7 +2690,8 @@ async function familyAct(act, el){
   }
   if (act==="pinok"){
     const pin = $("#g-pin").value.trim(); el.disabled = true;
-    try{ await API.req("POST", "/pin", {pin}); S.pin = pin; S.parentOK = true; S.formErr = ""; await openParent(); }
+    try{ await API.req("POST", "/pin", {pin}); S.pin = pin; S.parentOK = true; S.formErr = "";
+      if (S.afterPin==="onboard"){ S.afterPin = null; S.ob = {step:2, added:[]}; S.view = "onboard"; render(); } else await openParent(); }
     catch(e){ S.formErr = e.code==="mmwl_pin" ? "That PIN isn't right. Try again." : (e.message||"Try again."); render(); }
     return true;
   }
@@ -2228,6 +2746,7 @@ new MutationObserver(() => hydratePhotos(document.getElementById("app"))).observ
 document.addEventListener("click", async (ev) => {
   const el = ev.target.closest("[data-act]"); if (!el) return;
   const act = el.dataset.act;
+  if (el.classList.contains("choice") || /next|done|send|check|submit|fix|pick|close|home|kid/i.test(act) && !/^(read|say|speak)/i.test(act)) hush();
   const k = S.kid, it = k?.current?.items?.[k.current.idx];
   if (["kidhome","home","parent","past","shop","shopfrom","review","preview"].includes(act)) flushDraft();
   if (act==="tick"){ RT.checks[+el.dataset.i] = el.checked; const b = document.querySelector('[data-act="paperdone"],[data-act="openself"]'); if (b && !RT.photo) b.disabled = !RT.checks.some(Boolean); return; }
@@ -2266,6 +2785,12 @@ document.addEventListener("click", async (ev) => {
   if (act==="start"){ beginSession(); return; }
   if (act==="resume"){ startRT(k.current.items[k.current.idx]); S.view = "task"; render(); return; }
   if (act==="next"){ nextTask(); return; }
+  if (act==="doupdate"){ el.disabled = true; try{ flushDraft(); }catch(e){} try{ if (S.kid) await saveKid(S.kid); }catch(e){}
+    try{ sessionStorage.setItem("mmwl_back", JSON.stringify({kid:S.kid?.id||"", view:S.view, parent:S.parentTab||"", ptab2:S.ptab2||""})); }catch(e){}
+    location.reload(); return; }
+  if (act==="seennotes"){ try{ localStorage.setItem("mmwl_seen_notes", String(window.MMWL?.announce?.id||0)); }catch(e){} render(); return; }
+  if (act==="ptopic"){ RT.pTopic = el.value; const own = $("#ptopicown"); if (own) own.value = ""; document.querySelectorAll(".topicopt").forEach(o => o.classList.toggle("on", o.querySelector("input")===el)); projUpdate(); return; }
+  if (act==="projdone"){ if (RT.busy) return; RT.busy = true; try{ await projDone(k, it); } finally { RT.busy = false; } return; }
   if (act==="mode"){ saveTyped(it); RT.mode = el.dataset.v; render(); return; }
   if (act==="say"){ const w = it.words[+el.dataset.i]; say(`${w.word}. ${w.sentence||""} ${w.word}.`); return; }
   if (act==="sayw"){ const w = it.words[+el.dataset.i]; const ws = dictWords(w.word); say(ws[+el.dataset.j]||"", .75); return; }
@@ -2304,10 +2829,13 @@ document.addEventListener("click", async (ev) => {
     else { RT.bTried.push(i); if (RT.bTried.length >= 2) finishTask(sum(0), `Part A: ${it.choices[it.answer]}\nPart B missed: ${ev.choices[i]}`); else { render(); FX.oops(); } }
     return;
   }
+  if (act==="fixreset"){ RT.typed = it.sentence; RT.fixStarted = false; RT.fixMsg = false; render(); return; }
   if (act==="fixreveal"){ RT.reveal = true; render(); return; }
   if (act==="fixself"){ finishTask(+el.dataset.v, "(on paper) self-checked"); return; }
   if (act==="fixcheck"){
     const v = $("#fixin").value; RT.typed = v;
+    if (norm(v)===norm(it.sentence)){ RT.fixMsg = true; render(); return; }
+    RT.fixMsg = false;
     if (norm(v)===norm(it.answer)){ RT.note = ""; finishTask(1, v); return; }
     const local = localFixScore(it, v);
     if (!S.sample){ RT.note = "Compare yours with the fixed sentence."; RT.fixed = local; finishTask(local.score, v); return; }
@@ -2346,7 +2874,7 @@ document.addEventListener("click", async (ev) => {
     RT.busy = true; RT.err = ""; render();
     try{
       const labels = it.paragraphs.flatMap((p,pi)=>p.slots.map(x=>`Paragraph ${pi+1}, ${p.name}: ${x.label}`));
-      const it2 = Object.assign({}, it, {lookFor: labels, prompt: it.prompt+"\n(She typed this into a graphic organizer with one box for each sentence job. Judge whether each sentence does its job, whether the paragraphs hold together, and her ideas.)"});
+      const it2 = Object.assign({}, it, {lookFor: labels, prompt: it.prompt+"\n(They typed this into a graphic organizer with one box for each sentence job. Judge whether each sentence does its job, whether the paragraphs hold together, and their ideas.)"});
       const f = await gradeOpen(k, it2, text, null);
       if (f.silly && !RT.sillyUsed && !RT.photoMode){ RT.sillyUsed = true; RT.busy = false; RT.sillyMsg = "That one was funny. Now try the real version, with your best serious try, and you can earn a Thoughtful Writer star. No stars were lost."; render(); return; }
       if (RT.sillyUsed && !f.silly) RT.redoUsed = true;
@@ -2359,16 +2887,19 @@ document.addEventListener("click", async (ev) => {
     const photo = RT.mode==="paper" || it.type==="paper" ? RT.photo : null;
     if (photo) RT.sentPhoto = photo;
     const text = photo ? "" : ($("#openin")?.value || "");
-    if (!photo){ RT.typed = text; if (!text.trim()){ RT.err = "Write something first."; render(); return; } const pi = personalInfo(text); if (pi){ RT.err = personalMsg(pi); render(); return; } }
+    if (!photo){ RT.typed = text; if (!text.trim()){ RT.err = "Write something first."; render(); return; }
+      if (openNeedsMin(it) && wc(text) < minOpen(k)){ RT.err = `Keep going! Write at least ${minOpen(k)} words. You have ${wc(text)}.`; render(); return; } const pi = personalInfo(text); if (pi){ RT.err = personalMsg(pi); render(); return; } }
     if (!S.sample){ finishTask(0.6, text); return; }
     RT.busy = true; RT.err = ""; render();
     try{
-      const f = await gradeOpen(k, it, text, photo);
+      const cpw = !!(k.current?.checkpoint && it.lookFor?.length);
+      const f = await gradeOpen(k, it, text, photo, cpw ? {points:true} : null);
       RT.photoMode = !!photo;
       if (f.silly && !RT.sillyUsed && !RT.photoMode){ RT.sillyUsed = true; RT.busy = false; RT.sillyMsg = "That one was funny. Now try the real version, with your best serious try, and you can earn a Thoughtful Writer star. No stars were lost."; render(); return; }
       if (RT.sillyUsed && !f.silly) RT.redoUsed = true;
       RT.busy = false; RT.feedback = f; RT.sillyMsg = "";
-      finishTask(f.score/3, photo ? "(photo) "+(f.transcript||"") : text, [f.glow, f.grow, f.tryThis, f.handwriting].filter(Boolean).join("\n"));
+      const sc = cpw && f.points?.length ? f.points.reduce((a,x)=>a+x.score,0) / (4*f.points.length) : f.score/3;
+      finishTask(sc, photo ? "(photo) "+(f.transcript||"") : text, [f.glow, f.grow, f.tryThis, f.handwriting].filter(Boolean).join("\n"));
     }catch(e){ RT.busy = false; RT.err = sampleErrText(e); render(); }
     return;
   }
@@ -2381,7 +2912,7 @@ document.addEventListener("click", async (ev) => {
     RT.busy = true; RT.err = ""; render();
     try{
       const before = String(RT.typed || f0.transcript || "").slice(0,1500);
-      const it2 = Object.assign({}, it, {prompt: (it.prompt||it.instructions||"") + `\nThis is her REVISION. The earlier feedback asked her to: ${f0.grow||""} ${f0.tryThis||""}\nHer first try was:\n"""${before}"""\nScore the revised piece as a whole against the same bar. In glow, say exactly what got better (quote it). In grow, give the next step for another day, briefly.`});
+      const it2 = Object.assign({}, it, {prompt: (it.prompt||it.instructions||"") + `\nThis is their REVISION. The earlier feedback asked them to: ${f0.grow||""} ${f0.tryThis||""}\nHer first try was:\n"""${before}"""\nScore the revised piece as a whole against the same bar. In glow, say exactly what got better (quote it). In grow, give the next step for another day, briefly.`});
       if (it.type==="org") it2.lookFor = it.paragraphs.flatMap((p,pi)=>p.slots.map(x=>`Paragraph ${pi+1}, ${p.name}: ${x.label}`));
       const f = await gradeOpen(k, it2, text, photo);
       RT.busy = false; RT.revDone = true; RT.revFeedback = f;
@@ -2391,7 +2922,7 @@ document.addEventListener("click", async (ev) => {
       if (sk && f.score > f0.score){ sk.acc = Math.round(clamp(sk.acc + 0.3*(f.score - f0.score)/3, 0, 1)*100)/100; if (f.score===3) sk.level = clamp(Math.round((sk.level + 0.1)*100)/100, 1, 12); }
       if (k.recent?.[0]) k.recent[0].revision = {response: photo ? "(photo) "+(f.transcript||"") : text.slice(0,3000), score: Math.round(f.score/3*100)/100, feedback: [f.glow, f.grow].filter(Boolean).join("\n").slice(0,1200)};
       render(); FX.win(f.score >= 3); FX.toast("Bonus star for fixing it!", "level"); saveKid(k);
-    }catch(e){ RT.busy = false; RT.err = sampleErrText(e); render(); }
+    }catch(e){ RT.busy = false; RT.revFails = (RT.revFails||0)+1; RT.err = sampleErrText(e); render(); }
     return;
   }
   // parent
@@ -2412,7 +2943,7 @@ document.addEventListener("click", async (ev) => {
     S.pfBusy = null; if (S.view==="parent") render(); return; }
   if (act==="pfstar"){ const kk = S.kids[S.parentTab]; const s = S.pf?.samples?.find(x=>x._id===el.dataset.id); if (!s) return;
     s.starred = !s.starred; render(); try{ await pfCol(kk,"samples").doc(s._id).update({starred:s.starred}); }catch(e){} return; }
-  if (act==="pfoff"){ const kk = S.kids[S.parentTab]; const what = $("#off-what").value.trim(); if (!what){ $("#offsaved").textContent = "Add what she did first."; return; }
+  if (act==="pfoff"){ const kk = S.kids[S.parentTab]; const what = $("#off-what").value.trim(); if (!what){ $("#offsaved").textContent = "Add what they did first."; return; }
     const fam = $("#off-std").value, date = $("#off-date").value || dayKey(), minutes = Math.max(0, parseInt($("#off-min").value)||0);
     const e = {date, ts: Date.parse(date+"T12:00")||Date.now(), minutes, kind:"offline", title:what, fam, code:codeFor(kk,fam), skillName:""};
     const id = await pfAdd(kk, "log", e); if (id){ S.pf.log.unshift(Object.assign({_id:id}, e)); S.pf.log.sort((a,b)=>(b.ts||0)-(a.ts||0)); }
@@ -2439,9 +2970,20 @@ document.addEventListener("click", async (ev) => {
   if (act==="ptab"){ S.parentTab = el.dataset.id; S.formErr = ""; S.delAsk = null; render(); return; }
   if (act==="plvl"){ const kk = S.kids[S.parentTab]; const s = kk.skills[el.dataset.s]; s.level = clamp(Math.round((s.level + +el.dataset.v)*2)/2, 1, 12); kk.next = null; render(); saveKid(kk); return; }
   if (act==="psave"){ const kk = S.kids[S.parentTab];
-    kk.age = clamp(parseInt($("#p-age").value)||kk.age, 4, 18); kk.grade = +$("#p-grade").value || kk.grade; kk.perSession = +$("#p-per").value; kk.xmas = $("#p-xmas").checked; kk.traditions = $("#p-trad").value.trim().slice(0,200); kk.lens = $("#p-lens").value; kk.stdSet = $("#p-std").value; kk.lessonMode = $("#p-lesson").value; kk.readBoost = +$("#p-boost").value || 0; kk.scaffold = $("#p-scaf").value; kk.lockShop = $("#p-lock").checked;
+    kk.age = clamp(parseInt($("#p-age").value)||kk.age, 4, 18); kk.grade = +$("#p-grade").value || kk.grade; kk.perSession = +$("#p-per").value; kk.holidays = HOLIDAYS.map(h=>h[0]).filter(h => $("#p-hol-"+h)?.checked); kk.xmas = kk.holidays.includes("christmas"); kk.traditions = $("#p-trad").value.trim().slice(0,200); delete kk.lens; kk.stdSet = $("#p-std").value; kk.lessonMode = $("#p-lesson").value; kk.readBoost = +$("#p-boost").value || 0; kk.scaffold = $("#p-scaf").value; kk.lockShop = $("#p-lock").checked;
     kk.interests = $("#p-int").value.trim(); kk.notes = $("#p-notes").value.trim(); kk.next = null;
-    await saveKid(kk); $("#psaved").textContent = "Saved"; return; }
+    kk.minOpen = clamp(parseInt($("#p-minopen").value)||0, 0, 400); kk.minDetail = clamp(parseInt($("#p-mindet").value)||0, 0, 60);
+    { const on = !!$("#p-fadeon")?.checked, days = +($("#p-fadedays")?.value||10);
+      if (on && !(kk.fadeDays > 0)){ kk.fadeDays = days; kk.starBatches = starsLeft(kk) ? [{day:dayKey(), n:starsLeft(kk)}] : []; }
+      else if (on) kk.fadeDays = days;
+      else { kk.fadeDays = 0; delete kk.starBatches; } }
+    readMix(kk); kk.projOn = !!$("#p-proj")?.checked; kk.projPaused = !!$("#p-projpause")?.checked;
+    await saveKid(kk); $("#psaved").textContent = "Saved!"; FX.toast("Settings saved", "good"); return; }
+  if (act==="mixsug"){ const kk = S.kids[S.parentTab], sg = mixSuggestion(kk); if (!sg || sg.none) return;
+    kk.mix = Object.assign({quota:{}, cap:{}, priority:[], lessonFirst:[]}, kk.mix||{});
+    for (const st of sg.strands){ kk.mix.quota[st] = 2; if ((kk.mix.cap[st]||0) && kk.mix.cap[st] < 2) kk.mix.cap[st] = 2; }
+    if (sg.pri.length) kk.mix.priority = sg.pri;
+    kk.next = null; await saveKid(kk); render(); FX.toast("Focus saved", "good"); return; }
   if (act==="pfresh"){ const kk = S.kids[S.parentTab]; kk.current = null; kk.next = null; await saveKid(kk); $("#psaved").textContent = "Next quest will be built fresh"; return; }
 });
 document.addEventListener("input", ev => { if (ev.target.id==="pf-narr"){ const kk = S.kids[S.parentTab]; if (kk?.portfolio) kk.portfolio.narrative = ev.target.value; } });
@@ -2452,8 +2994,9 @@ document.addEventListener("change", (ev) => {
     saveKid(kk); render(); return; }
   if (el.classList?.contains("gate")){ RT.gate = RT.gate || []; RT.gate[+el.dataset.i] = el.checked;
     const all = [...document.querySelectorAll("input.gate")].every(x=>x.checked);
-    document.querySelectorAll(".gated").forEach(b => { if (b.dataset.act==="opensend" && RT.mode==="paper" && !RT.photo) return; if (b.id==="orgsend"){ const c=S.kid?.current, it=c?.items?.[c.idx]; if (it){ const t=orgTotals(it); if (t.done<t.total){ b.disabled=true; return; } } } b.disabled = !all || !!RT.busy; });
-    if (el.checked) FX.tick(); return; }
+    document.querySelectorAll(".gated").forEach(b => { if (b.dataset.act==="opensend" && RT.mode==="paper" && !RT.photo) return;
+      if (b.dataset.act==="opensend" && RT.mode!=="paper"){ const c=S.kid?.current, it=c?.items?.[c.idx]; if (it && openNeedsMin(it) && wc($("#openin")?.value) < minOpen(S.kid)){ b.disabled = true; return; } } if (b.id==="orgsend"){ const c=S.kid?.current, it=c?.items?.[c.idx]; if (it){ const t=orgTotals(it); if (t.done<t.total){ b.disabled=true; return; } } } b.disabled = !all || !!RT.busy; });
+    projUpdate(); if (el.checked) FX.tick(); return; }
   if (el.id==="petname" && S.kid){ S.kid.petName = el.value.trim().slice(0,24); saveKid(S.kid); }
   if (el.dataset?.act==="ptog"){ const kk = S.kids[S.parentTab]; kk.skills[el.dataset.s][el.dataset.f] = el.checked; kk.next = null; saveKid(kk); render(); }
   if (el.id==="photoin" && el.files?.[0]){ RT.photo = el.files[0]; if (RT.photoURL) URL.revokeObjectURL(RT.photoURL); RT.photoURL = URL.createObjectURL(RT.photo); RT.err=""; render(); }
@@ -2479,7 +3022,9 @@ function scheduleDraft(){ clearTimeout(RT.draftT); RT.draftT = setTimeout(flushD
 document.addEventListener("input", ev => {
   const id = ev.target.id || "", c = S.kid?.current, it = c?.items?.[c.idx];
   if (!it || RT.finished) return;
-  if (id==="openin"){ RT.typed = ev.target.value; const cb = document.getElementById("convbox"); if (cb) cb.innerHTML = convHTML(ev.target.value); scheduleDraft(); }
+  if (id==="openin"){ RT.typed = ev.target.value; const cb = document.getElementById("convbox"); if (cb) cb.innerHTML = convHTML(ev.target.value);
+    if (openNeedsMin(it)){ const n = minOpen(S.kid), w = document.getElementById("wcount"); if (w) w.innerHTML = wcLine(ev.target.value, n); const b = document.querySelector('[data-act="opensend"]'); if (b) b.disabled = !!RT.busy || wc(ev.target.value) < n || ![...document.querySelectorAll("input.gate")].every(x=>x.checked); }
+    scheduleDraft(); }
   else if (id==="fixin" || /^dw\d+$/.test(id)){ saveTyped(it); scheduleDraft(); }
 });
 document.addEventListener("input", ev => { if (ev.target.id==="revin"){ RT.revText = ev.target.value; const cb = document.getElementById("revconv"); if (cb) cb.innerHTML = convHTML(ev.target.value); } });
@@ -2495,11 +3040,30 @@ function saveTyped(it){
 }
 
 // ====== Boot ======
+S.loadDay = dayKey(); S.hiddenAt = 0;
+function comeBackCheck(){
+  const away = S.hiddenAt ? Date.now() - S.hiddenAt : 0;
+  if (dayKey() !== S.loadDay || away > 3*3600*1000){
+    try{ flushDraft(); }catch(e){}
+    const go = () => { try{ sessionStorage.setItem("mmwl_back", JSON.stringify({kid:S.kid?.id||"", view:S.view})); }catch(e){} location.reload(); };
+    (S.kid ? saveKid(S.kid).catch(()=>{}) : Promise.resolve()).finally(go);
+    return true;
+  }
+  return false;
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) S.hiddenAt = Date.now(); else { comeBackCheck(); S.hiddenAt = 0; } });
+window.addEventListener("pageshow", ev => { if (ev.persisted && dayKey() !== S.loadDay) location.reload(); });
 (async function boot(){
   await initCaps();
-  if (!MMWL.consent){ S.view = "consent"; render(); return; }
+  if (!MMWL.consent){ S.ob = {step:0, added:[]}; S.view = "onboard"; render(); return; }
+  if (!kidIds().length){ S.afterPin = "onboard"; S.view = "pin"; render(); return; }
   try{ await Promise.all(kidIds().map(loadKid)); }
-  catch(e){ S.view = "error"; S.errHead = e.code==="logged_out" ? "Please log in again" : "Daily Quest didn't open"; S.errText = e.code==="logged_out" ? "Your login timed out. Reload the page to log back in." : "Check your internet connection and reload the page."; render(); return; }
+  catch(e){ S.view = "error"; S.errLogin = e.code==="logged_out"; S.errHead = e.code==="logged_out" ? "Please log in again" : "Daily Quest didn't open"; S.errText = e.code==="logged_out" ? "Your login timed out. Reload the page to log back in." : "Check your internet connection and reload the page."; render(); return; }
   S.parentTab = kidIds()[0] || "family";
+  S.view = "landing";
+  // coming back from "Get the update": return to the same kid and screen
+  let back = null; try{ back = JSON.parse(sessionStorage.getItem("mmwl_back")||"null"); sessionStorage.removeItem("mmwl_back"); }catch(e){}
+  if (back?.kid && S.kids[back.kid] && back.view!=="parent"){ S.kid = S.kids[back.kid];
+    if (S.kid.current && (back.view==="task" || back.view==="kid")){ startRT(S.kid.current.items[S.kid.current.idx]); S.view = "task"; } else S.view = "kid"; }
   render();
 })();
