@@ -73,7 +73,13 @@ add_action( 'template_redirect', function () {
 			set_transient( $ki, (int) get_transient( $ki ) + count( $oids ), HOUR_IN_SECONDS );
 			set_transient( $ke, (int) get_transient( $ke ) + count( $oids ), HOUR_IN_SECONDS );
 			$res['other_account'] = false;
-			if ( ! $uid ) {
+			$real                 = array_filter( $oids, function ( $o ) {
+				return '' === mmtc_number_kind( $o ) || mmtc_sales_for_order( $o );
+			} );
+			if ( ! $real ) {
+				// Only TPT product numbers: nothing is saved, no account is made, and the answers stay in the form to fix.
+				$res['error'] = mmtc_t( count( $oids ) > 1 ? 'pn_title_many' : 'pn_title' ) . ' (' . implode( ', ', $oids ) . '). ' . mmtc_t( 'pn_text' );
+			} elseif ( ! $uid ) {
 				$existing = get_user_by( 'email', $email );
 				if ( $existing ) {
 					$uid                  = $existing->ID; // Added to her existing account; she logs in to see them.
@@ -88,7 +94,7 @@ add_action( 'template_redirect', function () {
 					}
 				}
 			}
-			if ( $uid ) {
+			if ( $uid && $real ) {
 				foreach ( array( 'first_name' => $first, 'last_name' => $last, 'billing_first_name' => $first, 'billing_last_name' => $last ) as $mk => $mv ) {
 					if ( ! get_user_meta( $uid, $mk, true ) ) {
 						update_user_meta( $uid, $mk, $mv );
@@ -193,12 +199,13 @@ add_shortcode( 'mm_tpt_claim', function () {
 			'already_yours' => array( 'ok', 'Already in your account.' ),
 			'pending'       => array( 'wait', 'I don\'t have this order in my records yet. I\'ve saved it, and you\'ll get an email as soon as it\'s added (double check the number too, just in case).' ),
 			'unmapped'      => array( 'wait', 'Found it! This one needs me to set it up on the website first. You\'ll get an email as soon as it\'s in your account.' ),
+			'product'       => array( 'no', mmtc_t( 'pn_after' ) ),
 			'name'          => array( 'no', 'That last name doesn\'t match the name on this order. Use the last name on the TPT account you bought with.' ),
 			'taken'         => array( 'no', 'This order is already connected to a different account. If that wasn\'t you, reply to any of my emails and I\'ll help.' ),
 		);
 		foreach ( $res['rows'] as $r ) {
 			$m = isset( $msgs[ $r[1] ] ) ? $msgs[ $r[1] ] : array( 'no', 'Something went wrong with this one.' );
-			echo '<p style="margin:0 0 8px"><strong>Order ' . esc_html( $r[0] ) . ':</strong> <span class="' . esc_attr( $m[0] ) . '">' . esc_html( $m[1] ) . '</span></p>';
+			echo '<p style="margin:0 0 8px"><strong>' . ( 'product' === $r[1] ? 'Number ' : 'Order ' ) . esc_html( $r[0] ) . ':</strong> <span class="' . esc_attr( $m[0] ) . '">' . esc_html( $m[1] ) . '</span></p>';
 		}
 		if ( $res['new'] ) {
 			echo '<p style="margin:16px 0 8px;font-weight:700;font-size:18px">Now in your account:</p><ul style="margin:0;padding-left:20px">';
@@ -275,6 +282,7 @@ add_shortcode( 'mm_tpt_claim', function () {
 		</select>
 		<label class="l" for="mmtc_orders">Your TPT order number(s)</label>
 		<textarea id="mmtc_orders" name="mmtc_orders" required style="<?php echo esc_attr( $in ); ?>;min-height:96px" placeholder="One per line, or separated by commas"><?php echo esc_textarea( isset( $f['raw'] ) ? $f['raw'] : '' ); ?></textarea>
+		<?php mmtc_number_note(); ?>
 		<label class="optin"><input type="checkbox" name="mmtc_freebies" value="1" <?php checked( ! $f || ! empty( $f['free'] ) ); ?> style="width:22px;height:22px;margin-top:1px;flex:none;accent-color:#ED758A"><span><?php echo esc_html( mmtc_t( 'freebies' ) ); ?></span></label>
 		<button class="btn" type="submit"><?php echo esc_html( mmtc_t( 'button' ) ); ?></button>
 	</form>

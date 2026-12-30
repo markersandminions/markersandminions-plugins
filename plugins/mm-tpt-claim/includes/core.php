@@ -163,6 +163,7 @@ function mmtc_import_csv( $path ) {
 	$flush();
 	fclose( $fh ); // phpcs:ignore
 	update_option( 'mmtc_titles', $titles, false );
+	delete_transient( 'mmtc_known' );
 	return array( $read, $added );
 }
 
@@ -253,20 +254,23 @@ function mmtc_claim_row( $oid ) {
 
 /**
  * Checks one TPT order number for a user. Returns array( code, data ).
- * Codes: granted, already_yours, taken, name, pending (order not loaded yet), unmapped, nothing_new.
+ * Codes: granted, already_yours, taken, name, pending (order not loaded yet), unmapped, nothing_new, product (a TPT product number, not saved).
  */
 function mmtc_check_order( $uid, $oid, $last ) {
 	global $wpdb;
-	$hash = mmtc_hash( $last );
-	$row  = mmtc_claim_row( $oid );
+	$hash  = mmtc_hash( $last );
+	$row   = mmtc_claim_row( $oid );
+	$sales = mmtc_sales_for_order( $oid );
+	if ( ! $sales && '' !== mmtc_number_kind( $oid ) ) {
+		return array( 'product', array() ); // A product number can never match an order, so it isn't kept waiting.
+	}
 	if ( $row && (int) $row->user_id !== (int) $uid ) {
 		return array( 'taken', array() );
 	}
 	if ( $row && 'granted' === $row->status ) {
 		return array( 'already_yours', array() );
 	}
-	$sales = mmtc_sales_for_order( $oid );
-	$now   = current_time( 'mysql' );
+	$now = current_time( 'mysql' );
 	if ( ! $sales ) {
 		// Not in the imported reports yet (newer than the last import, or a typo). Keep it and check again after the next import.
 		if ( ! $row ) {
