@@ -139,7 +139,8 @@ function mmtc_number_note() {
 			show(!pasted);
 			if(!pasted){timer=setTimeout(function(){show(false)},900)}
 		});
-		box.addEventListener('blur',function(){clearTimeout(timer);show(false)});
+		/* A short wait, so the note opening doesn't move the button out from under a click. */
+		box.addEventListener('blur',function(){clearTimeout(timer);timer=setTimeout(function(){show(false)},250)});
 		box.form.addEventListener('submit',function(e){
 			var r=show(false);
 			/* Only product numbers in the box: stop here so the teacher can fix it with everything else still filled in. */
