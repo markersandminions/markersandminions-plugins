@@ -81,6 +81,7 @@ function mmtc_number_note() {
 	.mmtc .pn-r div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 0;font-size:16px}
 	.mmtc .pn-r div+div{border-top:1px solid #f1ead6}
 	.mmtc .pn-r .g{color:#2a6b4f;font-weight:700}.mmtc .pn-r .b{color:#8a7b62}.mmtc .pn-r .b em{font-style:normal;font-weight:600;color:#b0413e}
+	@media(max-width:480px){.mmtc .pn{padding:16px}.mmtc .pn-r div{flex-direction:column}}
 	.mmtc textarea.pn-on{border-color:#ED758A!important}
 	@media(prefers-reduced-motion:no-preference){.mmtc .pn:not([hidden]){animation:mmtcpn .25s ease-out}@keyframes mmtcpn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}}
 	</style>
