@@ -71,7 +71,7 @@ function mmtc_number_note() {
 	?>
 	<style>
 	.mmtc .pn{margin-top:12px;padding:18px 20px;background:#FFF8E1;border:1px solid #f0d48a;border-left:6px solid #ED758A;border-radius:16px;color:#4a3a1c}
-	.mmtc .pn[hidden]{display:none}
+	.mmtc .pn[hidden],.mmtc .pn-n[hidden]{display:none}
 	.mmtc .pn-t{margin:0 0 6px;font-size:18px;font-weight:700;color:#1f2a2a}
 	.mmtc .pn-n{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 	.mmtc .pn-n span{background:#FDEBEF;color:#9e3347;font-weight:600;font-size:15px;border-radius:999px;padding:3px 12px}
@@ -121,6 +121,7 @@ function mmtc_number_note() {
 				if(bad.length){
 					q('t').textContent=bad.length>1?D.many:D.one;
 					q('n').textContent='';
+					q('n').hidden=bad.length<2; /* One number already shows in the Item ID line. */
 					bad.forEach(function(r){var s=document.createElement('span');s.textContent=r[0];q('n').appendChild(s)});
 					q('b').textContent=D.bad.replace('{number}',bad[0][0]);
 					q('o').hidden=!bad.some(function(r){return r[1]==='maybe'});
