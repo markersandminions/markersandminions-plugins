@@ -22,7 +22,7 @@ function mmrd_on( $which ) {
 function mmrd_photo( $file ) {
 	// Versions with classroom supplies on the tables come with the plugin.
 	if ( false !== strpos( $file, '-supplies.jpg' ) || 0 === strpos( $file, 'block-' ) ) {
-		return plugins_url( 'assets/redesign/' . $file, __DIR__ ) . '?v=7';
+		return plugins_url( 'assets/redesign/' . $file, __DIR__ ) . '?v=8';
 	}
 	return 'https://markersandminions.com/wp-content/uploads/2026/12/' . $file;
 }
@@ -460,7 +460,7 @@ html{scroll-behavior:smooth}
 <section class="s white"><div class="w step" id="mxb-word">
  <div class="top"><p class="min">First 20 minutes, whole group</p><h2>Word study</h2><p>Teach the week&#8217;s phonics or spelling skill, then let students practice it right away.</p></div>
  <div class="rcs two"><?php
-	echo $card( 'block-teaching-slides-phonics.jpg', 'A Teaching Slides word study lesson sorting long vowel words on a classroom display', 'Teaching Slides', 'The week\'s phonics and spelling lessons, ready to project.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
+	echo $card( 'block-teaching-slides-phonics.jpg', 'A Teaching Slides word study lesson on vowel-consonant-e words on a classroom display', 'Teaching Slides', 'The week\'s phonics and spelling lessons, ready to project.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
 	echo $card( 'block-word-work-pamphlets.jpg', 'The front and back of a Word Work Pamphlet on a student desk', 'Word Work Pamphlets', 'Introduce the skill together. The spelling, vocabulary and grammar for the week fit on one folded page.', $shop . 'benchmark-word-work-pamphlets' ); // phpcs:ignore
  ?></div>
 </div></section>
@@ -468,7 +468,7 @@ html{scroll-behavior:smooth}
 <section class="s"><div class="w step" id="mxb-read">
  <div class="top"><p class="min">Next 20 minutes, whole group</p><h2>Close reading</h2><p>Go back into the text for one skill. Students fill in their page while you work through it together, then answer a question on their own before they put it away.</p></div>
  <div class="rcs"><?php
-	echo $card( 'block-teaching-slides-close-reading.jpg', 'A Teaching Slides close reading lesson comparing points of view at the front of a classroom', 'Teaching Slides', 'The close reading lesson, up where everyone can see it.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
+	echo $card( 'block-teaching-slides-close-reading.jpg', 'A Teaching Slides close reading lesson on third person point of view at the front of a classroom', 'Teaching Slides', 'The close reading lesson, up where everyone can see it.', $shop . 'benchmark-teaching-slides' ); // phpcs:ignore
 	echo $card( 'close-reading-table-supplies.jpg', 'Close Reading Companion pages on a classroom table', 'Close Reading Companions', 'A student page for each close reading lesson.', $shop . 'benchmark-close-reading-companions' ); // phpcs:ignore
 	echo $card( 'block-comprehension-quizzes.jpg', 'Comprehension Quizzes on two student desks', 'Comprehension Quizzes', 'A quick exit ticket about that week\'s text.', $shop . 'apply-it-comprehension-questions' ); // phpcs:ignore
  ?></div>
