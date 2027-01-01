@@ -33,7 +33,7 @@ function mmsf2_cats() {
 			'faq'   => array(
 				array( 'Where should I start if I&#8217;m new to Benchmark Advance?', 'Start with the part of the day that&#8217;s giving you the most trouble. If planning takes over your week, look at Planned for Me. If you want your lessons ready to put on the board, look at the Teaching Slides. If your students need something to do with the close reading lesson, look at the Close Reading Companions.' ),
 				array( 'Do these replace my Benchmark Advance teacher&#8217;s guide?', 'No. They go with the lessons you already have. They give you slides, student pages and planning help so the lessons are easier to teach.' ),
-				array( 'Which editions of Benchmark Advance do you have resources for?', 'Most of them come in versions for the 2017 California, 2018 National, 2021, 2022, 2026 and Florida editions. The Teaching Slides are the exception, since they&#8217;re only for the 2021, 2022 and 2026 National editions and the 2026 Florida edition. Each listing tells you which editions it goes with.' ),
+				array( 'Which editions of Benchmark Advance do you have resources for?', 'Most of them come in versions for the 2017 California, 2018 National, 2021, 2022, 2026 and Florida editions. The Teaching Slides are the exception, since they&#8217;re only for the 2021, 2022 and 2026 National editions, and the 2026 Florida edition for Kindergarten to 5th grade. Each listing tells you which editions it goes with.' ),
 				array( 'Are you part of Benchmark Education Company?', 'No, I&#8217;m not affiliated with them. I&#8217;m a former second and third grade teacher who makes resources for teachers using the program.' ),
 			),
 		),
@@ -47,7 +47,7 @@ function mmsf2_cats() {
 			'in'    => array( 'Slides for every lesson in the unit', 'A clean, simple design with one step at a time', 'Everything is editable, so you can change the wording or add your own examples', 'Single units, half year sets and full year sets, plus Foundations and Routines' ),
 			'faq'   => array(
 				array( 'Do the slides cover every Benchmark Advance lesson?', 'Yes. Each unit has slides for every lesson. That&#8217;s roughly 100 to 180 slides a unit, depending on the grade.' ),
-				array( 'Which editions do the Teaching Slides go with?', 'They go with the 2021, 2022 and 2026 National editions and the 2026 Florida edition. Every unit comes with a separate copy for each, so you can grab the one that matches your books. They won&#8217;t match the older California or National editions, and I can&#8217;t promise an exact match for 2022 Florida.' ),
+				array( 'Which editions do the Teaching Slides go with?', 'They go with the 2021, 2022 and 2026 National editions, and the 2026 Florida edition for Kindergarten to 5th grade. There isn&#8217;t a Florida version for 6th grade. Each edition has its own copy, so you can grab the one that matches your books. They won&#8217;t match the older California or National editions, and I can&#8217;t promise an exact match for 2022 Florida.' ),
 				array( 'Can I change the slides?', 'Yes. You get your own copy in Google Slides, and you can edit all of it.' ),
 				array( 'Can I use them in PowerPoint?', 'Yes. Open your copy in Google Slides, then download it as a PowerPoint file.' ),
 				array( 'Can I buy just one unit?', 'Yes. Units are sold one at a time, or you can get half the year or the whole year in one set.' ),
